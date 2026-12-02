@@ -1213,9 +1213,7 @@ def sponsorship_view(request):
             try:
                 from accounts.models import User
 
-                from goodtip.mail import team_recipients
-
-                staff_emails = team_recipients(
+                staff_emails = list(
                     User.objects.filter(is_staff=True, is_active=True)
                     .exclude(email="")
                     .values_list("email", flat=True)

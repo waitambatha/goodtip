@@ -20,6 +20,9 @@ from django.utils import timezone
 
 logger = logging.getLogger(__name__)
 
+# Automatic attempts per winner before the job leaves it to an admin.
+AUTO_TRIES = 3
+
 
 def _since():
     raw = getattr(settings, "CERTIFICATE_AUTOSEND_SINCE", "2026-11-17")
@@ -112,6 +115,21 @@ def auto_send_due(log=None) -> int:
                     year=org.season.year,
                 ).values_list("user_id", "group_id")
             )
+            # GIVE UP AFTER A FEW TRIES (3 Dec 2026). A failure used to be
+            # retried on every jobs tick for ever: staging re-sent ~300
+            # certificates to addresses Postmark had already marked inactive
+            # (bounced test and demo accounts) every few minutes -- 24,000
+            # refused sends in five days, on the same Postmark account as the
+            # live site. The failures stay on the deliveries screen, where an
+            # admin can send by hand.
+            from collections import Counter
+            tries = Counter(
+                CertificateDelivery.objects.filter(
+                    org=org, series=series, status=CertificateDelivery.STATUS_FAILED,
+                    year=org.season.year, trigger=CertificateDelivery.TRIGGER_AUTO,
+                ).values_list("user_id", "group_id")
+            )
+            done |= {key for key, n in tries.items() if n >= AUTO_TRIES}
             for group in [None, *Group.objects.filter(org=org)]:
                 for cert in certs.placegetters(org, series, group=group):
                     if (cert.user_id, group.id if group else None) in done:

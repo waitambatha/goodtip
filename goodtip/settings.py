@@ -323,11 +323,10 @@ CSRF_TRUSTED_ORIGINS += [
 EMAIL_ALLOWLIST = os.environ.get("EMAIL_ALLOWLIST", "")
 
 # Who hears about the system itself (2 Dec 2026): the developer, and only the
-# developer. Comma-separated, kept in .env. Feed-check alerts go here on every
-# environment, and on staging so does every "tell the team" message (new
-# enquiry, sponsorship application, custom-price request), because staging's
-# database is a verbatim copy of live and its staff are the real team. Unset
-# means those messages go to nobody -- never to every staff account.
+# developer. Comma-separated, kept in .env. System alerts (the feed check:
+# "this needs fixing") go here on every environment and nowhere else. Mail
+# meant for people -- codes, invites, results, certificates, enquiries to the
+# team -- is not affected. Unset means alerts go to nobody, never to staff.
 OPS_ALERT_EMAILS = [
     a.strip() for a in os.environ.get("OPS_ALERT_EMAILS", "").split(",") if a.strip()
 ]

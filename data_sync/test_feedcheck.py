@@ -426,19 +426,6 @@ class AlertGoesToTheDeveloperOnlyTests(_Base):
         send.assert_not_called()
 
 
-class TeamMailOnStagingTests(_Base):
-    def test_staging_sends_team_mail_to_the_developer(self):
-        from django.test import override_settings
-
-        from goodtip.mail import team_recipients
-
-        team = ["a@example.com", "b@example.com"]
-        with override_settings(IS_STAGING=True, OPS_ALERT_EMAILS=["dev@example.com"]):
-            self.assertEqual(team_recipients(team), ["dev@example.com"])
-        with override_settings(IS_STAGING=False, OPS_ALERT_EMAILS=["dev@example.com"]):
-            self.assertEqual(team_recipients(team), team)
-
-
 class EspnHostFallbackTests(_Base):
     def test_a_refused_host_falls_back_to_its_twin(self):
         import io

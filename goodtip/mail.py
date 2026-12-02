@@ -131,13 +131,6 @@ def ops_recipients() -> list[str]:
     return list(getattr(settings, "OPS_ALERT_EMAILS", []) or [])
 
 
-def team_recipients(emails) -> list[str]:
-    """Who a "tell the team" message goes to: the team live, the developer on staging."""
-    if getattr(settings, "IS_STAGING", False):
-        return ops_recipients()
-    return [e for e in emails if e]
-
-
 # A message one person asked for, for that person alone: a sign-in, admin,
 # confirmation or reset code. Staging's allowlist lets these through to their
 # single recipient (goodtip.email_backends.AllowlistEmailBackend) so anyone let

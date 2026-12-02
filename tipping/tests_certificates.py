@@ -477,6 +477,20 @@ class CertificateEmailTests(CertFixture):
         self.assertEqual(auto_send_due(), 0)
         self.assertEqual(len(mail.outbox), 2)
 
+    def test_a_refused_address_is_tried_a_few_times_then_left_to_the_admin(self):
+        from unittest.mock import patch
+
+        from .certificate_mail import AUTO_TRIES, auto_send_due
+        from .models import CertificateDelivery
+
+        self._finished_season(ann=3, bob=1)
+        # The mail server refuses every message (a Postmark "inactive" 406).
+        with patch("django.core.mail.EmailMultiAlternatives.send", return_value=0):
+            for _ in range(AUTO_TRIES + 4):
+                self.assertEqual(auto_send_due(), 0)
+        per_winner = CertificateDelivery.objects.filter(status="failed", trigger="auto").count() / 2
+        self.assertEqual(per_winner, AUTO_TRIES)
+
     def test_nothing_is_sent_mid_season(self):
         from django.core import mail
 
