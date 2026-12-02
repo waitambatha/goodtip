@@ -120,6 +120,24 @@ def scene_url(name: str) -> str:
         return ""
 
 
+def ops_recipients() -> list[str]:
+    """The developer: the only people a system alert may go to.
+
+    Never derived from the user table. Staging's users are a copy of live's,
+    so "every staff account with sync access" there is the client's whole
+    team -- which is how a feed-check alert from staging reached eleven people
+    on 2 Dec 2026. An unset OPS_ALERT_EMAILS sends to nobody.
+    """
+    return list(getattr(settings, "OPS_ALERT_EMAILS", []) or [])
+
+
+def team_recipients(emails) -> list[str]:
+    """Who a "tell the team" message goes to: the team live, the developer on staging."""
+    if getattr(settings, "IS_STAGING", False):
+        return ops_recipients()
+    return [e for e in emails if e]
+
+
 # A message one person asked for, for that person alone: a sign-in, admin,
 # confirmation or reset code. Staging's allowlist lets these through to their
 # single recipient (goodtip.email_backends.AllowlistEmailBackend) so anyone let

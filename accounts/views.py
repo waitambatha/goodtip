@@ -2009,7 +2009,7 @@ def contact_submit_view(request):
     from django.core.validators import validate_email
 
     from admin_panel.models import Enquiry
-    from goodtip.mail import send_template, site_url
+    from goodtip.mail import send_template, site_url, team_recipients
 
     back = request.POST.get("source") or "/"
     if not back.startswith("/"):
@@ -2086,7 +2086,7 @@ def contact_submit_view(request):
         # Everyone who can act on it. Staff rather than superusers only: the
         # point is that somebody answers, and narrowing it to one account
         # means one person's holiday is an unanswered enquiry.
-        staff_emails = list(
+        staff_emails = team_recipients(
             User.objects.filter(is_staff=True, is_active=True)
             .exclude(email="")
             .values_list("email", flat=True)

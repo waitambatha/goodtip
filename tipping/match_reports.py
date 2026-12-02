@@ -12,7 +12,7 @@ import json
 import logging
 import urllib.request
 
-from data_sync.scrapers.espn import BASE, LEAGUES
+from data_sync.scrapers.espn import BASE, LEAGUES, open_json
 
 logger = logging.getLogger(__name__)
 
@@ -33,9 +33,8 @@ GOAL_KINDS = {"Goal": "goal", "Goal - Header": "goal", "Goal - Free-kick": "goal
 
 
 def _get(url: str) -> dict:
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (GoodTip match reports)"})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return json.loads(r.read().decode("utf-8"))
+    raw = open_json(url, timeout=20, headers={"User-Agent": "Mozilla/5.0 (GoodTip match reports)"})
+    return json.loads(raw.decode("utf-8"))
 
 
 def _side(team_name: str, match) -> str | None:

@@ -46,10 +46,12 @@ def team_emails() -> list[str]:
     from accounts.models import User
     from sysadmin import access as admin_access
 
-    return [
+    from goodtip.mail import team_recipients
+
+    return team_recipients(
         u.email for u in User.objects.filter(is_staff=True, is_active=True).exclude(email="")
         if admin_access.can(u, "billing.custom_pricing")
-    ]
+    )
 
 
 def page_link(req: CustomPriceRequest) -> str:

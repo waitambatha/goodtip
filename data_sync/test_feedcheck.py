@@ -382,3 +382,93 @@ class AlertTests(_Base):
             sent = feedcheck._alert(second)
         self.assertFalse(sent)
         send.assert_not_called()
+
+
+class AlertGoesToTheDeveloperOnlyTests(_Base):
+    """2 Dec 2026: a staging feed-check alert went to every staff account with
+    sync access -- eleven real people, because staging's users are a copy of
+    live's. Alerts now go to OPS_ALERT_EMAILS and nowhere else."""
+
+    def _problem(self):
+        from accounts.models import User
+        from data_sync.models import FeedCheck
+
+        for n in range(3):
+            User.objects.create_user(
+                email=f"team{n}@example.com", password="x",
+                is_staff=True, is_superuser=True, is_active=True,
+            )
+        check = FeedCheck.objects.create(
+            finished_at=timezone.now(),
+            unresolved=[feedcheck._issue("missing_round", series="AFL", year=2098, round_number=1)],
+        )
+        check.signature = feedcheck._signature(check.unresolved_errors)
+        return check
+
+    def test_alert_goes_only_to_the_ops_address(self):
+        from django.core import mail as outbox
+        from django.test import override_settings
+
+        check = self._problem()
+        with override_settings(OPS_ALERT_EMAILS=["dev@example.com"],
+                               EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"), \
+                patch("goodtip.mail.email_configured", return_value=True):
+            self.assertTrue(feedcheck._alert(check))
+        self.assertEqual(len(outbox.outbox), 1)
+        self.assertEqual(outbox.outbox[0].recipients(), ["dev@example.com"])
+
+    def test_no_ops_address_means_nobody_not_the_staff_list(self):
+        from django.test import override_settings
+
+        check = self._problem()
+        with override_settings(OPS_ALERT_EMAILS=[]), patch("goodtip.mail.send_template") as send:
+            self.assertFalse(feedcheck._alert(check))
+        send.assert_not_called()
+
+
+class TeamMailOnStagingTests(_Base):
+    def test_staging_sends_team_mail_to_the_developer(self):
+        from django.test import override_settings
+
+        from goodtip.mail import team_recipients
+
+        team = ["a@example.com", "b@example.com"]
+        with override_settings(IS_STAGING=True, OPS_ALERT_EMAILS=["dev@example.com"]):
+            self.assertEqual(team_recipients(team), ["dev@example.com"])
+        with override_settings(IS_STAGING=False, OPS_ALERT_EMAILS=["dev@example.com"]):
+            self.assertEqual(team_recipients(team), team)
+
+
+class EspnHostFallbackTests(_Base):
+    def test_a_refused_host_falls_back_to_its_twin(self):
+        import io
+        import urllib.error
+
+        from .scrapers import espn
+
+        tried = []
+
+        def fake_urlopen(req, timeout=None):
+            tried.append(req.full_url)
+            if req.full_url.startswith(espn.HOSTS[0]):
+                raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, None)
+            resp = io.BytesIO(b'{"events": []}')
+            resp.headers = {}
+            resp.__enter__ = lambda s=resp: s
+            return _Ctx(resp)
+
+        with patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            data = espn.EspnScraper()._get(f"{espn.BASE}/basketball/nba/scoreboard?dates=202612")
+        self.assertEqual(data, {"events": []})
+        self.assertEqual([u.split("/apis/")[0] for u in tried], list(espn.HOSTS))
+
+
+class _Ctx:
+    def __init__(self, resp):
+        self.resp = resp
+
+    def __enter__(self):
+        return self.resp
+
+    def __exit__(self, *a):
+        return False

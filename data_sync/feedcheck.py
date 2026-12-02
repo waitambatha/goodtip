@@ -307,10 +307,8 @@ def _signature(errors) -> str:
 
 def _alert(check) -> bool:
     """Email the people who run syncs, once per distinct problem. True if sent."""
-    from accounts.models import User
     from django.urls import reverse
-    from goodtip.mail import send_template, site_url
-    from sysadmin import access as admin_access
+    from goodtip.mail import ops_recipients, send_template, site_url
 
     from .models import FeedCheck
 
@@ -332,11 +330,10 @@ def _alert(check) -> bool:
         subject = "Fixtures back in step with the feeds"
         template = "feed_check_clear"
 
-    to = [
-        u.email for u in User.objects.filter(is_staff=True, is_active=True).exclude(email="")
-        if admin_access.can(u, "data.sync")
-    ]
+    # The developer only, never the staff list -- see goodtip.mail.ops_recipients.
+    to = ops_recipients()
     if not to:
+        logger.warning("feed check %s: OPS_ALERT_EMAILS is not set; alert not sent", check.pk)
         return False
     try:
         send_template(template, subject=subject, to=to, context={

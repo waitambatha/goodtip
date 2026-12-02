@@ -322,6 +322,16 @@ CSRF_TRUSTED_ORIGINS += [
 # staging is allowed to mail. Consulted only by AllowlistEmailBackend.
 EMAIL_ALLOWLIST = os.environ.get("EMAIL_ALLOWLIST", "")
 
+# Who hears about the system itself (2 Dec 2026): the developer, and only the
+# developer. Comma-separated, kept in .env. Feed-check alerts go here on every
+# environment, and on staging so does every "tell the team" message (new
+# enquiry, sponsorship application, custom-price request), because staging's
+# database is a verbatim copy of live and its staff are the real team. Unset
+# means those messages go to nobody -- never to every staff account.
+OPS_ALERT_EMAILS = [
+    a.strip() for a in os.environ.get("OPS_ALERT_EMAILS", "").split(",") if a.strip()
+]
+
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
