@@ -1515,11 +1515,16 @@ def leaderboard_view(request, org_id: int):
         wide_board = rankings.everyone_board(request.user, org, series=selected_comp)
     from . import certificates as certs
 
-    progress = certs.certificate_progress(request.user, org)
+    # Only the COUNT of downloadable certificates is shown here (the badge on
+    # the Certificates button). certificate_progress() also built a full
+    # leaderboard for every competition the organisation tips — nineteen of
+    # them on staging — to describe progress this page never draws; asking
+    # for the certificates alone is the same number at a fraction of the work.
+    cert_ready = len(certs.member_certificates(request.user, org))
     return render(request, "leaderboard.html", {
         # Gold in the middle, whatever the places either side of it are.
         "podium": ([podium[1], podium[0], *podium[2:3]] if len(podium) > 1 else podium),
-        "cert_ready": sum(len(p["certificates"]) for p in progress),
+        "cert_ready": cert_ready,
         "board_view": board_view,
         "wide_board": wide_board,
         "org": org, "rounds": rounds, "selected_round_id": selected_round_id or "all",

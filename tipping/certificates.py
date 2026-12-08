@@ -420,6 +420,15 @@ def member_certificates(user, org) -> list[dict]:
         id__in=GroupMember.objects.filter(user=user, group__org=org).values("group_id")))
     out = []
     for series in competitions_for(org):
+        # SPEED (8 Dec 2026). Nothing in a competition can be downloaded until
+        # this organisation's season in it is final: placegetters() returns []
+        # otherwise, and national_top_three() needs every organisation in its
+        # pool final, this one included. Asking once here skips the per-group
+        # boards and the national pool scan — which alone walked every public
+        # organisation's competitions — for every season still in progress.
+        # On staging that was most of the leaderboard's 855 queries.
+        if not season_state(org, series).final:
+            continue
         for group in [None, *groups]:
             for cert in placegetters(org, series, group=group):
                 if cert.user_id == user.id:

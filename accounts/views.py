@@ -959,7 +959,7 @@ def dashboard_view(request):
         # Picking a round on the rail still shows exactly that round.
         live_from = now - timezone.timedelta(hours=4)
         feed_more = None
-        base = upcoming.select_related("home_team", "away_team", "round", "round__series")
+        base = upcoming.select_related("home_team", "away_team", "round", "round__series__sport")
         if round_nav and not round_nav["is_week"]:
             games_q = base.filter(round__round_number=round_nav["current_number"])
             # THE LINE THAT FIXES THE CLIENT'S SCREEN. Without it, "round 4" in
