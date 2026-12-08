@@ -32803,3 +32803,15 @@ body.mc-page .page-scenes .scene { width: var(--gt-strip) !important; }
 @media (min-width: 1181px) {
   body.mc-page .app-main { max-width: min(1480px, calc(100vw - 2 * var(--gt-strip) - 40px)) !important; }
 }
+
+/* SPEED (8 Dec 2026). The dashboard slate can hold well over a hundred
+   fixture cards — about 12,500 elements — and the browser laid every one of
+   them out before the page settled, seconds after the HTML had arrived. A
+   card off screen is now skipped until it scrolls near: same markup, same
+   form, same scrolling, only the work moves to when it is seen. The first few
+   cards draw as before so the top of the page never waits. Nothing on a card
+   is positioned outside it, so the containment this implies clips nothing. */
+.fixtures > .fxc:nth-of-type(n+7) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+}
