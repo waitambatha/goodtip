@@ -32781,3 +32781,14 @@ body.sheet-page .page-scenes .scene { width: var(--gt-strip) !important; }
   }
   body.sheet-page.wiz-page .page-sheet { max-width: min(1180px, calc(100vw - 2 * var(--gt-strip) - 40px)) !important; }
 }
+
+/* ONE WIDTH FOR EVERY SHEET PAGE (8 Dec 2026, "ensure things are the same
+   size"). The dashboard family had a 1480px column; every other sheet page —
+   Sports, Profile, Search, Members — still wore the original 1160px cap on
+   .app-main, so walking from the dashboard to Sports the page visibly shrank
+   and left 240px of empty green either side on a wide screen. The column is
+   now the panel width above on all of them. The organisation builder keeps
+   its narrower measure; a step-by-step form reads worse the wider it gets. */
+@media (min-width: 1181px) {
+  body.sheet-page:not(.wiz-page) .app-main { max-width: min(1480px, calc(100vw - 2 * var(--gt-strip) - 40px)); }
+}
