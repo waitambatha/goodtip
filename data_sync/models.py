@@ -54,6 +54,10 @@ class SyncRun(models.Model):
         ordering = ["-started_at"]
         indexes = [
             models.Index(fields=["kind", "-started_at"]),
+            # "The last sync", whatever its kind — HQ, the sync panel and the
+            # services page all ask it, and without this each sorted the whole
+            # table (a row every couple of minutes since launch) to find it.
+            models.Index(fields=["-started_at"], name="syncrun_started_desc"),
         ]
 
     def __str__(self):
