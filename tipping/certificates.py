@@ -37,6 +37,8 @@ change the top of the board, so a certificate would be a guess.
 """
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import io
 import os
 import threading
@@ -128,8 +130,37 @@ class SeasonState:
     last_round_label: str
 
 
+#: Answers already worked out inside one remember_season_states() block.
+_season_memo = contextvars.ContextVar("season_state_memo", default=None)
+
+
+@contextlib.contextmanager
+def remember_season_states():
+    """Inside this block each (organisation, competition) season is worked out
+    once. The leaderboard's certificate count asks the same question dozens of
+    times — once per competition, again per group board, and again for every
+    organisation in a national pool — and each answer is several queries.
+    Scoped to the block, never a process cache: a grading run between two
+    page loads must be seen by the second."""
+    token = _season_memo.set({})
+    try:
+        yield
+    finally:
+        _season_memo.reset(token)
+
+
 def season_state(org, series) -> SeasonState:
     """Whether ``series``' season is final and locked for ``org`` (§4)."""
+    memo = _season_memo.get()
+    if memo is None:
+        return _season_state(org, series)
+    key = (org.pk, series.pk)
+    if key not in memo:
+        memo[key] = _season_state(org, series)
+    return memo[key]
+
+
+def _season_state(org, series) -> SeasonState:
     from tipping.models import Match, Round
 
     rounds = Round.objects.filter(org=org, series=series)
@@ -418,6 +449,11 @@ def certificate_progress(user, org) -> list[dict]:
 def member_certificates(user, org) -> list[dict]:
     """Every certificate ``user`` can download from ``org`` right now, for the
     leaderboard: their organisation's, each group's, and the national one."""
+    with remember_season_states():
+        return _member_certificates(user, org)
+
+
+def _member_certificates(user, org) -> list[dict]:
     from orgs.models import Group, GroupMember
 
     groups = list(Group.objects.filter(
