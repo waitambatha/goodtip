@@ -32792,3 +32792,14 @@ body.sheet-page .page-scenes .scene { width: var(--gt-strip) !important; }
 @media (min-width: 1181px) {
   body.sheet-page:not(.wiz-page) .app-main { max-width: min(1480px, calc(100vw - 2 * var(--gt-strip) - 40px)); }
 }
+
+/* THE ORGANISATION CONSOLE MATCHES TOO (8 Dec 2026). Manage, certificates and
+   the console sub-pages (.mc-page) drew 15vw strips and a 1340px frame while
+   every other page now uses --gt-strip and 1480px, so stepping from Sports
+   into Manage the photos widened and the frame shrank. Same strip, same
+   frame width, same even gap. */
+body.mc-page { --gt-strip: clamp(90px, 8vw, 170px); }
+body.mc-page .page-scenes .scene { width: var(--gt-strip) !important; }
+@media (min-width: 1181px) {
+  body.mc-page .app-main { max-width: min(1480px, calc(100vw - 2 * var(--gt-strip) - 40px)) !important; }
+}
