@@ -290,23 +290,27 @@ def read_matches_verbose(matches) -> dict:
     # thousands of rows, built into objects, to keep five per team.
     earliest = min(m.kickoff_at for m in matches) - timedelta(days=3 * 365)
 
+    # Plain tuples, not model objects: a form strip needs six facts per game,
+    # and building three objects (the game and both clubs) for each of
+    # several thousand past games was most of this function's time.
     rows = (
         HistoricalMatch.objects
         .filter(series_id__in=series_ids, kickoff_at__lt=latest, kickoff_at__gte=earliest)
         .filter(Q(home_team_id__in=team_ids) | Q(away_team_id__in=team_ids))
-        .select_related("home_team", "away_team")
         .order_by("kickoff_at")
+        .values_list("series_id", "home_team_id", "away_team_id", "home_team__name",
+                     "away_team__name", "home_score", "away_score", "kickoff_at")
     )
 
     # (series, team) -> that team's games, oldest first, so the slice below is
     # a walk rather than a re-query.
     by_team: dict[tuple[int, int], list[FormGame]] = {}
-    for m in rows:
-        for team_id, was_home in ((m.home_team_id, True), (m.away_team_id, False)):
+    for series_id, home_id, away_id, home_name, away_name, home_score, away_score, kickoff_at in rows:
+        for team_id, was_home in ((home_id, True), (away_id, False)):
             if team_id not in team_ids:
                 continue
             scored, conceded = (
-                (m.home_score, m.away_score) if was_home else (m.away_score, m.home_score)
+                (home_score, away_score) if was_home else (away_score, home_score)
             )
             if scored > conceded:
                 outcome = WON
@@ -314,11 +318,11 @@ def read_matches_verbose(matches) -> dict:
                 outcome = DREW
             else:
                 outcome = LOST
-            by_team.setdefault((m.series_id, team_id), []).append(FormGame(
+            by_team.setdefault((series_id, team_id), []).append(FormGame(
                 outcome=outcome,
-                opponent=(m.away_team if was_home else m.home_team).name,
+                opponent=away_name if was_home else home_name,
                 scored=scored, conceded=conceded,
-                kickoff_at=m.kickoff_at, was_home=was_home,
+                kickoff_at=kickoff_at, was_home=was_home,
             ))
 
     def form_before(series_id, team_id, when):

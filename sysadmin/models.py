@@ -712,6 +712,10 @@ class BackupRun(models.Model):
 
     class Meta:
         ordering = ["-started_at"]
+        # Every screen that shows the backup asks for the newest run, or the
+        # runs since a time; a row is written every few seconds while the
+        # watcher runs, so without this each of those asks sorted the lot.
+        indexes = [models.Index(fields=["-started_at"], name="backuprun_started_desc")]
 
     def __str__(self):
         return f"Backup run {self.started_at:%Y-%m-%d %H:%M} ({'ok' if self.ok else 'failed'})"

@@ -141,7 +141,7 @@ def databases_hub(request):
                  "backup_pc": round(backed * 100 / (backed + testing)) if backed + testing else 0},
         last_run=backup.last_run(),
         sync=sync_status(), every=int(BACKUP_EVERY.total_seconds()),
-        sync_tables=_sync_summary(),
+        sync_tables=_sync_summary(counted),
         pending=_pending_count(),
         is_ian=backup.is_ian(request.user),
         is_staging=getattr(settings, "IS_STAGING", False),
@@ -478,8 +478,10 @@ def _run_items(run):
     return items
 
 
-def _sync_summary():
-    """How many tables agree between the two, for the hub's Sync card."""
+def _sync_summary(counted=None):
+    """How many tables agree between the two, for the hub's Sync card.
+    `counted`: counts the page already has, so no table is counted twice."""
+    counted = {} if counted is None else counted
     totals = backup.live_totals()
     agree = total = 0
     for label, live_n in totals.items():
@@ -490,7 +492,10 @@ def _sync_summary():
         if not live_n:
             continue
         total += 1
-        if backup.counts(model)["backup"] >= live_n:
+        key = backup.label_of(model)
+        if key not in counted:
+            counted[key] = backup.counts(model)
+        if (counted[key]["backup"] or 0) >= live_n:
             agree += 1
     return {"agree": agree, "total": total}
 
