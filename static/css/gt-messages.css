@@ -1948,3 +1948,12 @@ html body .gtm-tabs > * { flex: none !important; min-width: auto !important; whi
 html body .gtm-tabs.is-end { -webkit-mask-image: none; mask-image: none; }
 .gtm-tab-arch { display: inline-flex; align-items: center; gap: 6px; text-decoration: none !important; opacity: .85; }
 .gtm-tab-arch svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* LAPTOP: ALL FOUR FILTERS, WHOLE (8 Dec 2026). The one-line scrolling strip
+   above fades its right edge, and on a laptop that fade sat exactly on the
+   People count — "19" read as "1". On a laptop there is room to wrap, so the
+   tabs wrap and nothing is faded or hidden. Phones keep the scrolling strip. */
+@media (min-width: 900px) {
+  html body .gtm-tabs { flex-wrap: wrap !important; overflow-x: visible !important; row-gap: 6px; padding-right: 0;
+    -webkit-mask-image: none; mask-image: none; }
+}

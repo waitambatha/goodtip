@@ -32741,3 +32741,43 @@ body.reader .rd-main, body.reader .rd-box, body.reader .rd-art, body.reader .rd-
 body.reader .rd-box, body.reader .rd-next { width: 100%; }
 body.reader .rd-art { overflow-x: hidden; }
 body.reader .rd-next { margin-top: 20px; margin-bottom: 28px; }
+
+/* THE CHOSEN OPTION STAYS READABLE (8 Dec 2026). Option cards are light in the
+   one green theme (--app-card #FCFBF5), but the old dark-theme rule still
+   turned the chosen card's name cream — on the charity ballot "Red Cross",
+   its link and the Your pick badge all but vanished. Dark ink on the chosen
+   card, a solid badge, everywhere an .opt-card is used. */
+html[data-theme="dark"] .gt-app .opt-card:has(input:checked) :is(.oc-title, .ch-name),
+.page-deep .opt-card:has(input:checked) :is(.oc-title, .ch-name) { color: var(--deep); }
+html[data-theme="dark"] .gt-app .opt-card:has(input:checked) :is(.oc-sub, .ch-url, .ch-note, a),
+.page-deep .opt-card:has(input:checked) :is(.oc-sub, .ch-url, .ch-note, a) { color: #3F5648; }
+.opt-card .oc-right .pill-role { background: var(--deep); color: var(--lime); }
+.page-deep .opt-card .oc-box, html[data-theme="dark"] .gt-app .opt-card .oc-box { border-color: rgba(15,46,34,.3); }
+
+/* SPORTS: THE JUMP BAR STAYS PUT (8 Dec 2026). Sticky, it slid over each
+   sport card's header as the page scrolled — "Rugby Union" and its logo were
+   cut off underneath it. It is a row of jump links at the top of the page;
+   it does not need to follow anybody down it. */
+body.mg-page.mg-page.mg-page .osp-jump { position: static; backdrop-filter: none; background: #fff; }
+body.mg-page.mg-page.mg-page .osp-card { scroll-margin-top: 80px; }
+
+/* EVERY SHEET PAGE: THE PANEL SITS BETWEEN THE STRIPS (8 Dec 2026, client:
+   "we have 2 green box, and the 2nd green box is going outside the outermost
+   green box").
+
+   The green panel (.page-sheet) was capped at 100vw - 96px — 48px of margin —
+   while the photo strips behind it are 9-15vw wide (137-230px on a laptop), so
+   on every laptop the panel ran 90-180px over the strips on each side. Only
+   the dashboard had been fixed, with its own numbers. Now every sheet page
+   reads ONE strip width, used both to draw the strips and to size the panel,
+   so the two cannot disagree again. The strips are a little narrower than
+   before so the panel keeps its working width instead of being squeezed. */
+body.sheet-page { --gt-strip: clamp(90px, 8vw, 170px); }
+body.sheet-page .page-scenes .scene { width: var(--gt-strip) !important; }
+@media (min-width: 1181px) {
+  body.sheet-page .page-sheet {
+    max-width: min(1480px, calc(100vw - 2 * var(--gt-strip) - 40px)) !important;
+    margin-left: auto; margin-right: auto;
+  }
+  body.sheet-page.wiz-page .page-sheet { max-width: min(1180px, calc(100vw - 2 * var(--gt-strip) - 40px)) !important; }
+}
