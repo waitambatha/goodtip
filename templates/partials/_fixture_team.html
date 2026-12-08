@@ -1,4 +1,4 @@
-{% load team_extras %}
+{% load team_extras cache %}
 {% comment %}
 One side of a fixture: crest, name, recent form, and the act of tipping it.
 
@@ -95,7 +95,14 @@ Expects: team, form (a reader row, optional), pick ("home"|"away"),
   drew an empty dot strip reading "0 of 0" for a side with no history yet —
   which is every side in round one of a newly backfilled series.
   {% endcomment %}
+  {% comment %}
+  SPEED (8 Dec 2026). This strip and its score list are the same for every
+  member looking at this game, and were most of the dashboard's template time
+  — a hundred-odd cards, two sides each. Kept ten minutes per game and side;
+  the key carries the record itself, so a new result changes it at once.
+  {% endcomment %}
   {% if form.of %}
+  {% cache 600 fxform match.id side form.of form.wins form.draws %}
   <button type="button" class="fxc-form" data-hist data-team="{{ team.name }}"
           aria-label="{{ team.name }}: last {{ form.of }} games. Open the scores.">
     <span class="fxc-dots" aria-hidden="true">
@@ -122,6 +129,7 @@ Expects: team, form (a reader row, optional), pick ("home"|"away"),
     </ol>
     <p class="fxh-sum">{{ form.wins }} won, {{ form.draws }} drawn, {{ form.losses }} lost.</p>
   </template>
+  {% endcache %}
   {% endif %}
 
 </div>

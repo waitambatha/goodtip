@@ -15,7 +15,7 @@ from __future__ import annotations
 import logging
 import random
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from django.db.models import Q
 
@@ -284,10 +284,15 @@ def read_matches_verbose(matches) -> dict:
 
     team_ids = {m.home_team_id for m in matches} | {m.away_team_id for m in matches}
     latest = max(m.kickoff_at for m in matches)
+    # Three years back is far more than any side needs for its last five —
+    # State of Origin, three games a year, is the sparsest — and without a
+    # floor this read every result ever backfilled for these competitions:
+    # thousands of rows, built into objects, to keep five per team.
+    earliest = min(m.kickoff_at for m in matches) - timedelta(days=3 * 365)
 
     rows = (
         HistoricalMatch.objects
-        .filter(series_id__in=series_ids, kickoff_at__lt=latest)
+        .filter(series_id__in=series_ids, kickoff_at__lt=latest, kickoff_at__gte=earliest)
         .filter(Q(home_team_id__in=team_ids) | Q(away_team_id__in=team_ids))
         .select_related("home_team", "away_team")
         .order_by("kickoff_at")
