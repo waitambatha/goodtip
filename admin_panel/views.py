@@ -666,14 +666,26 @@ def _feed_coverage():
     from matchreader.models import HistoricalMatch
     from tipping.models import LadderEntry, Round
 
+    from django.db.models import Count
+
     season = Season.objects.order_by("-year").first()
+    # Three questions per competition, asked for every competition at once —
+    # one query each rather than three per competition (35 competitions made
+    # this ~100 queries).
+    numbers_by = {}
+    for sid, n in (Round.objects.filter(org__season=season).order_by()
+                   .values_list("series_id", "round_number").distinct()):
+        numbers_by.setdefault(sid, set()).add(n)
+    results_by = dict(
+        HistoricalMatch.objects.filter(season=season.year if season else 0)
+        .order_by().values("series_id").annotate(n=Count("id")).values_list("series_id", "n"))
+    ladder_by = dict(
+        LadderEntry.objects.filter(season=season)
+        .order_by().values("series_id").annotate(n=Count("id")).values_list("series_id", "n"))
     rows = []
     for series in Series.objects.select_related("sport").order_by("name"):
         feed = competition_for_series(series.name)
-        numbers = sorted(set(
-            Round.objects.filter(series=series, org__season=season)
-            .values_list("round_number", flat=True)
-        ))
+        numbers = sorted(numbers_by.get(series.id, ()))
         held = len(numbers)
         # A hole is a round number the feed skipped over — present on either
         # side, absent in the middle. That is the shape the rolling-window
@@ -684,10 +696,8 @@ def _feed_coverage():
             "feed": feed,
             "rounds": held,
             "missing": missing,
-            "results": HistoricalMatch.objects.filter(
-                series=series, season=season.year if season else 0
-            ).count(),
-            "ladder": LadderEntry.objects.filter(series=series, season=season).count(),
+            "results": results_by.get(series.id, 0),
+            "ladder": ladder_by.get(series.id, 0),
         })
     return rows
 
