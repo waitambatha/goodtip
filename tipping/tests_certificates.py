@@ -531,3 +531,21 @@ class CertificateEmailTests(CertFixture):
         self.client.force_login(self.bob)
         url = reverse("tipping:certificate_send", args=[self.org.id, "NRL", self.ann.id])
         self.assertEqual(self.client.post(url).status_code, 403)
+
+
+class CertificateBadgeTests(CertFixture):
+    """The leaderboard's Certificates count now arrives after the page draws
+    (8 Dec 2026); the page itself must not wait on it."""
+
+    def test_badge_answers_members_only(self):
+        from django.urls import reverse
+
+        url = reverse("tipping:certificate_badge", args=[self.org.id])
+        self.client.force_login(self.ann)
+        r = self.client.get(url)
+        self.assertEqual(r.status_code, 200)
+        lb = self.client.get(reverse("tipping:leaderboard", args=[self.org.id]))
+        self.assertContains(lb, url)
+        outsider = User.objects.create_user(email="out@x.com", password="x")
+        self.client.force_login(outsider)
+        self.assertEqual(self.client.get(url).status_code, 403)
