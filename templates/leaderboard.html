@@ -48,7 +48,21 @@ the line under them shows everyone else how far off it they are.
             {% endwith %}
             <a class="lb-tab is-stats" hx-boost="false" href="{{ my_stats_url }}">My stats</a>
           </nav>
-          <a class="lbc-btn" hx-boost="false" href="{% url 'tipping:my_certificates' org.id %}">Certificates<span data-veil-skip hx-get="{% url 'tipping:certificate_badge' org.id %}" hx-trigger="load" hx-swap="outerHTML"></span></a>
+          <a class="lbc-btn" hx-boost="false" href="{% url 'tipping:my_certificates' org.id %}">Certificates<span data-cert-badge="{% url 'tipping:certificate_badge' org.id %}"></span></a>
+          {% comment %}
+          The count arrives after the board has drawn (tipping.views.certificate_badge).
+          Plain fetch, not htmx: #boardPage hands hx-target/hx-select/hx-swap down to
+          everything inside it, and a badge request that inherited them replaced the
+          whole board with its answer.
+          {% endcomment %}
+          <script>(function () {
+            var b = document.querySelector('[data-cert-badge]');
+            if (!b || !window.fetch) return;
+            fetch(b.getAttribute('data-cert-badge'), {credentials: 'same-origin', headers: {'X-Requested-With': 'fetch'}})
+              .then(function (r) { return r.ok ? r.text() : ''; })
+              .then(function (t) { b.outerHTML = t; })
+              .catch(function () {});
+          })();</script>
         </div>
 
         {% if board_view == 'org' %}
