@@ -176,7 +176,20 @@ def counts(model) -> dict:
     """{"total", "backup", "testing"} for one table, on this database."""
     try:
         total = model._base_manager.count()
-        backup = backup_queryset(model).count()
+        label = label_of(model)
+        if label in BLOG_MODELS or has_origin(model):
+            backup = backup_queryset(model).count()
+        else:
+            # Counted in the database. backup_queryset() reads every backed-up
+            # id into Python and sends them back as one enormous IN list —
+            # right for listing a table's rows, seconds of waste for a number
+            # the Databases page shows for every table, twice.
+            from django.db.models import CharField, Exists, OuterRef
+            from django.db.models.functions import Cast
+
+            from .models import BackupRecord
+            backup = model._base_manager.filter(Exists(BackupRecord.objects.filter(
+                model_label=label, staging_pk=Cast(OuterRef("pk"), CharField())))).count()
     except Exception:  # noqa: BLE001 — a table mid-migration costs a number, not the page
         return {"total": None, "backup": None, "testing": None}
     return {"total": total, "backup": backup, "testing": max(0, total - backup)}

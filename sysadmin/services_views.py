@@ -133,19 +133,27 @@ def _buckets(since, now):
 def _history(qs, when_field, since, ok_field=None, ok_value=True):
     """One bar per slot: "ok" (it ran and everything worked), "warn" (some
     of it failed), "bad" (all of it failed) or "none" (nothing ran). Read
-    from the same rows as the panel's figures — one query, bucketed here."""
+    from the same rows as the panel's figures — one query, bucketed IN THE
+    DATABASE. It used to fetch every row of the window and bucket them here;
+    the backup watcher checks live every few seconds, so a week was tens of
+    thousands of rows built in Python to draw thirty bars, and seconds of the
+    Services page's load. Now each slot comes back as two numbers."""
+    from django.db.models import DateTimeField, F, FloatField, Func, IntegerField, Value
+
     now = timezone.now()
     edges, step = _buckets(since, now)
-    fields = [when_field] + ([ok_field] if ok_field else [])
     counts = [[0, 0] for _ in edges]           # [total, good]
-    for row in qs.filter(**{f"{when_field}__gte": since}).values_list(*fields):
-        when = row[0]
-        if when is None:
-            continue
-        i = min(int((when - since) / step), len(edges) - 1)
-        counts[i][0] += 1
-        if not ok_field or row[1] == ok_value:
-            counts[i][1] += 1
+    seconds = Func(F(when_field) - Value(since, output_field=DateTimeField()),
+                   template="EXTRACT(EPOCH FROM %(expressions)s)", output_field=FloatField())
+    slot = Func(seconds / Value(step.total_seconds()), function="FLOOR", output_field=IntegerField())
+    good = Count("pk", filter=Q(**{ok_field: ok_value})) if ok_field else Count("pk")
+    rows = (qs.filter(**{f"{when_field}__gte": since, f"{when_field}__isnull": False})
+            .order_by().annotate(slot=slot).values("slot")
+            .annotate(total=Count("pk"), good=good).values_list("slot", "total", "good"))
+    for i, total, ok in rows:
+        i = min(max(int(i), 0), len(edges) - 1)
+        counts[i][0] += total
+        counts[i][1] += ok
     out = []
     for start, (total, good) in zip(edges, counts):
         if not total:

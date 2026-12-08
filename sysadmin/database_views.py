@@ -68,9 +68,12 @@ def _db(key):
     return DATABASES[key]
 
 
-def _tables(request, db_key):
-    """Every table this person may see, as the given database has it."""
+def _tables(request, db_key, counted=None):
+    """Every table this person may see, as the given database has it.
+    `counted` carries each table's counts between calls on one page, which
+    asks for the live and the staging view of the same tables."""
     allowed = _allowed_labels(request)
+    counted = {} if counted is None else counted
     rows = []
     for model in apps.get_models():
         label = backup.label_of(model)
@@ -80,7 +83,9 @@ def _tables(request, db_key):
         if db_key == "live" and kind == "skip":
             continue                                     # staging's own, never on the backup
         meta = hub.BY_REF.get(label)
-        c = backup.counts(model)
+        if label not in counted:
+            counted[label] = backup.counts(model)
+        c = counted[label]
         row = {
             "label": label, "name": str(model._meta.verbose_name_plural).capitalize(),
             "blurb": meta.blurb if meta else "", "icon": meta.icon if meta else "ic-doc",
@@ -116,8 +121,9 @@ def _pending_count():
 
 
 def databases_hub(request):
-    live_rows = _tables(request, "live")
-    staging_rows = _tables(request, "staging")
+    counted = {}
+    live_rows = _tables(request, "live", counted)
+    staging_rows = _tables(request, "staging", counted)
     tracked = [r for r in staging_rows if r.get("backup") is not None]
     def biggest(rows):
         # What each card previews: its four fullest tables, each a link in.

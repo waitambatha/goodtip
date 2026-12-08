@@ -270,3 +270,27 @@ class MailLogTests(TestCase):
             detail="x" * 5000,
         )
         self.assertEqual(len(row.detail), 300)
+
+
+class HistoryStripTests(TestCase):
+    """The Services history strip is bucketed in the database (8 Dec 2026):
+    each run must still land in its own slot, with failures told apart."""
+
+    def test_runs_land_in_their_slot_with_failures_counted(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from sysadmin.models import MailLog
+        from sysadmin.services_views import _history
+
+        since = timezone.now() - timedelta(days=1)
+        for hours, ok in ((0.5, True), (0.6, False), (5.2, True), (30, True)):
+            log = MailLog.objects.create(subject="x", ok=ok)
+            MailLog.objects.filter(pk=log.pk).update(created_at=since + timedelta(hours=hours))
+        strip = _history(MailLog.objects.all(), "created_at", since, "ok")
+        self.assertEqual((strip[0]["n"], strip[0]["good"], strip[0]["state"]), (2, 1, "warn"))
+        self.assertEqual((strip[5]["n"], strip[5]["state"]), (1, "ok"))
+        self.assertEqual(strip[1]["state"], "none")
+        # Outside the window (after now) clamps to the last slot, as before.
+        self.assertEqual(strip[-1]["n"], 1)
