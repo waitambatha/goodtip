@@ -1361,6 +1361,33 @@ def comp_stats_view(request, org_id: int):
 
 
 @login_required
+def certificate_badge(request, org_id: int):
+    """The number on the leaderboard's Certificates button, fetched after the
+    page has drawn (hx-trigger="load").
+
+    Working it out means checking every finished season's boards — the
+    organisation's, each of the member's groups, and the national pool — and
+    on a league tipping many codes that was seconds of the leaderboard's load
+    while everything else on it took a quarter of a second. The page now
+    draws at once and the badge appears when it is ready. Held five minutes
+    per member and organisation: a finished season's placings do not move.
+    """
+    from django.core.cache import cache
+
+    from . import certificates as certs
+
+    org = get_object_or_404(Organisation, pk=org_id)
+    if not _require_member(request.user, org):
+        return HttpResponseForbidden()
+    key = f"lb-cert-ready:{request.user.pk}:{org.pk}"
+    ready = cache.get(key)
+    if ready is None:
+        ready = len(certs.member_certificates(request.user, org))
+        cache.set(key, ready, 300)
+    return HttpResponse(f"<em>{ready}</em>" if ready else "")
+
+
+@login_required
 def leaderboard_view(request, org_id: int):
     org = get_object_or_404(Organisation, pk=org_id)
     if not _require_member(request.user, org):
@@ -1524,28 +1551,9 @@ def leaderboard_view(request, org_id: int):
         wide_board = rankings.org_board(org, board_view, series=selected_comp)
     elif board_view == "everyone":
         wide_board = rankings.everyone_board(request.user, org, series=selected_comp)
-    from . import certificates as certs
-
-    # Only the COUNT of downloadable certificates is shown here (the badge on
-    # the Certificates button). certificate_progress() also built a full
-    # leaderboard for every competition the organisation tips — nineteen of
-    # them on staging — to describe progress this page never draws; asking
-    # for the certificates alone is the same number at a fraction of the work.
-    #
-    # Held for five minutes per member and organisation: a finished season's
-    # placings do not move, and the badge being a few minutes late the day a
-    # grand final is graded costs nothing — rebuilding every finished board on
-    # every visit to the leaderboard cost seconds.
-    from django.core.cache import cache
-    cert_key = f"lb-cert-ready:{request.user.pk}:{org.pk}"
-    cert_ready = cache.get(cert_key)
-    if cert_ready is None:
-        cert_ready = len(certs.member_certificates(request.user, org))
-        cache.set(cert_key, cert_ready, 300)
     return render(request, "leaderboard.html", {
         # Gold in the middle, whatever the places either side of it are.
         "podium": ([podium[1], podium[0], *podium[2:3]] if len(podium) > 1 else podium),
-        "cert_ready": cert_ready,
         "board_view": board_view,
         "wide_board": wide_board,
         "org": org, "rounds": rounds, "selected_round_id": selected_round_id or "all",

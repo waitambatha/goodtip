@@ -48,7 +48,7 @@ the line under them shows everyone else how far off it they are.
             {% endwith %}
             <a class="lb-tab is-stats" hx-boost="false" href="{{ my_stats_url }}">My stats</a>
           </nav>
-          <a class="lbc-btn" hx-boost="false" href="{% url 'tipping:my_certificates' org.id %}">Certificates{% if cert_ready %}<em>{{ cert_ready }}</em>{% endif %}</a>
+          <a class="lbc-btn" hx-boost="false" href="{% url 'tipping:my_certificates' org.id %}">Certificates<span hx-get="{% url 'tipping:certificate_badge' org.id %}" hx-trigger="load" hx-swap="outerHTML"></span></a>
         </div>
 
         {% if board_view == 'org' %}

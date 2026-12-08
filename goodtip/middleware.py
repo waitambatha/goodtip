@@ -45,7 +45,31 @@ class ServerTimingMiddleware:
         import time
         from collections import Counter
 
+        from django.conf import settings
         from django.db import connection
+
+        # ?_profile=1 — STAGING ONLY, and the answer is shown only to a
+        # superuser (this runs before authentication, so it is checked after):
+        # the page's Python profile as plain text in place of the page, to see
+        # where a slow page's time goes with staging's real data.
+        if "_profile" in request.GET and getattr(settings, "IS_STAGING", False):
+            import cProfile
+            import io
+            import pstats
+
+            prof = cProfile.Profile()
+            prof.enable()
+            response = self.get_response(request)
+            prof.disable()
+            user = getattr(request, "user", None)
+            if user is not None and user.is_authenticated and user.is_superuser:
+                out = io.StringIO()
+                st = pstats.Stats(prof, stream=out)
+                st.sort_stats("cumulative").print_stats(60)
+                st.sort_stats("tottime").print_stats(30)
+                from django.http import HttpResponse
+                return HttpResponse(out.getvalue(), content_type="text/plain; charset=utf-8")
+            return response
 
         stats = {"n": 0, "t": 0.0}
         shapes = Counter()

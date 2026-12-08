@@ -24,6 +24,7 @@ urlpatterns = [
     # identical whoever is looking, and it carries no tip.
     path("match/<int:match_id>/state/", views.match_state_partial, name="match_state"),
     path("<int:org_id>/leaderboard/", views.leaderboard_view, name="leaderboard"),
+    path("<int:org_id>/leaderboard/certificate-badge/", views.certificate_badge, name="certificate_badge"),
     # Season champion certificates (spec addendum, 14 Aug 2026): the list for
     # the org side, and each certificate as a print PDF or a social PNG.
     path("<int:org_id>/certificates/", views.certificates_view, name="certificates"),
