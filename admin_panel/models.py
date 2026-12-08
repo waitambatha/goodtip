@@ -901,3 +901,73 @@ class Redirect(models.Model):
         if not path.startswith("/"):
             path = "/" + path
         return path
+
+
+class LandingPage(SeoFieldsMixin, models.Model):
+    """A content-rich page built from a template, served at /go/<slug>/.
+
+    Asked for as "a way to create new landing pages with some templates to use
+    ... for SEO and AdWords" (8 Dec 2026). The words live in `content`, an
+    ordered list of sections described in `admin_panel.landing`; the layout is
+    the stylesheet's, never the editor's, so a page built in five minutes still
+    holds together on a phone.
+
+    `slug` changes leave a redirect behind, as a story's do: an address that is
+    the target of a running ad campaign must not start 404ing because somebody
+    tidied the wording of it.
+    """
+
+    PREFIX = "/go/"
+
+    name = models.CharField(
+        max_length=160,
+        help_text="What admins call this page. Never shown to visitors.",
+    )
+    slug = models.SlugField(max_length=120, unique=True)
+    template = models.CharField(max_length=20, default="campaign")
+    content = models.JSONField(default=list, blank=True)
+    is_published = models.BooleanField(default=False)
+    views = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(default=timezone.now)
+    updated_at = models.DateTimeField(auto_now=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+
+    class Meta:
+        ordering = ["-updated_at"]
+
+    def __str__(self):
+        return self.name
+
+    def get_absolute_url(self):
+        return f"{self.PREFIX}{self.slug}/"
+
+    @property
+    def source_tag(self) -> str:
+        """What the waiting-list row records as where a sign-up came from."""
+        return f"landing:{self.slug}"[:200]
+
+    @property
+    def headline(self) -> str:
+        for s in self.content or []:
+            if s.get("type") == "hero" and s.get("headline"):
+                return s["headline"]
+        return self.name
+
+    @classmethod
+    def unique_slug(cls, text: str, *, exclude_pk=None) -> str:
+        base = slugify(text)[:100] or "page"
+        slug, n = base, 2
+        qs = cls.objects.all()
+        if exclude_pk:
+            qs = qs.exclude(pk=exclude_pk)
+        while qs.filter(slug=slug).exists():
+            slug = f"{base}-{n}"
+            n += 1
+        return slug

@@ -68,7 +68,7 @@ is the fallback that still takes a name and an address.
             </select><svg class="tr-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             <label for="wl-plat">What are you tipping with now? <em>optional</em></label>
           </div>
-          <input type="hidden" name="source_page" value="coming-soon">
+          <input type="hidden" name="source_page" value="{{ wl_source|default:'coming-soon' }}">
           <button type="submit" class="tr-submit" data-wl-submit><span>Lock in my spot</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         </form>
         <p class="wl-switch">Already on the list? <a href="#signin" data-wl-open="signin">Sign in</a></p>

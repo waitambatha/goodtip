@@ -1,0 +1,65 @@
+{% extends "admin/hub/gx_base.html" %}
+{% load static %}
+
+{% comment %}
+LANDING PAGES (8 Dec 2026, Ian: "a way to create new landing pages with some
+templates to use ... content rich landing pages for SEO and AdWords"). One card
+per page with its address, how many people opened it and how many joined the
+waiting list from it. View: admin_panel.landing_views.landing_list.
+{% endcomment %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/gt-landing-admin.css' %}">{% endblock %}
+{% block gx_crumbs %}<li><a href="{% url 'admin:hq_home' %}">HQ</a></li>{% endblock %}
+{% block gx_kicker %}HQ &middot; landing pages{% endblock %}
+{% block gx_title %}Landing pages <em>for ads and search</em>{% endblock %}
+{% block gx_lead %}Start from a template, replace the sample words, publish. Each page lives at its own address under /go/.{% endblock %}
+{% block gx_board %}
+<div class="gx-score"><b>{{ live }}</b><span>Live</span></div>
+<div class="gx-score"><b>{{ drafts }}</b><span>Drafts</span></div>
+<div class="gx-score"><b>{{ signups }}</b><span>Sign-ups from them</span></div>
+{% endblock %}
+{% block gx_below %}
+<div class="lpa-top"><a class="gx-btn is-lime" href="{% url 'admin:hq_landing_new' %}"><svg aria-hidden="true"><use href="#ic-plus"/></svg>New landing page</a></div>
+{% endblock %}
+
+{% block gx_body %}
+<section class="gx-sheet">
+  <div class="gx-pane">
+    {% if pages %}
+    <div class="lpa-grid">
+      {% for p in pages %}
+      <article class="lpa-card">
+        <header>
+          <span class="gx-pill{% if p.is_published %} is-ok{% endif %}"><i></i>{% if p.is_published %}Live{% else %}Draft{% endif %}</span>
+          <span class="lpa-tpl">{{ p.template_label }}</span>
+        </header>
+        <h3><a href="{% url 'admin:hq_landing_edit' p.pk %}">{{ p.name }}</a></h3>
+        <p class="lpa-head">{{ p.headline }}</p>
+        <code class="lpa-url" title="{{ p.share_url }}">{{ p.get_absolute_url }}</code>
+        <dl class="lpa-nums">
+          <div><dt>Opened</dt><dd>{{ p.views }}</dd></div>
+          <div><dt>Joined</dt><dd>{{ p.signups }}</dd></div>
+          <div><dt>Changed</dt><dd>{{ p.updated_at|date:"j M" }}</dd></div>
+        </dl>
+        <footer>
+          <a class="gx-btn" href="{% url 'admin:hq_landing_edit' p.pk %}">Edit</a>
+          <a class="gx-btn is-ghost" href="{{ p.get_absolute_url }}" target="_blank" rel="noopener">{% if p.is_published %}View{% else %}Preview{% endif %}</a>
+          <details class="lpa-more">
+            <summary class="gx-btn is-ghost" aria-label="More actions">&middot;&middot;&middot;</summary>
+            <div class="lpa-menu">
+              <form method="post" action="{% url 'admin:hq_landing_toggle' p.pk %}">{% csrf_token %}<button type="submit">{% if p.is_published %}Unpublish{% else %}Publish{% endif %}</button></form>
+              <form method="post" action="{% url 'admin:hq_landing_duplicate' p.pk %}">{% csrf_token %}<button type="submit">Duplicate</button></form>
+              <form method="post" action="{% url 'admin:hq_landing_delete' p.pk %}">{% csrf_token %}<button type="submit" class="is-danger" data-gx-ask="Delete {{ p.name }}? Its address will stop working.">Delete</button></form>
+            </div>
+          </details>
+        </footer>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="gx-empty"><svg aria-hidden="true"><use href="#ic-f-pages"/></svg><b>No landing pages yet</b><span>Pick a template and the first one is ready to edit in a minute.</span>
+      <a class="gx-btn is-lime" href="{% url 'admin:hq_landing_new' %}" style="margin-top:14px">New landing page</a></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

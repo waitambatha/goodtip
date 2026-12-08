@@ -324,6 +324,10 @@ HQ_SCREENS = [
            "Titles, descriptions and share images — what Google and Facebook "
            "show when a page is linked.",
            "ic-globe", OCEAN, "admin:hq_seo", "seo.edit"),
+    Screen("landing", "Landing pages",
+           "Pages for ads and search, built from a template. Sample words "
+           "already in place, every section switchable.",
+           "ic-f-pages", TEAL, "admin:hq_landing", "landing.edit"),
     Screen("redirects", "Redirects",
            "Point an old address at a new one so no link anybody has shared "
            "ever dies.",

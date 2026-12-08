@@ -826,8 +826,8 @@ main { padding-top: 28px; padding-bottom: 60px; }
   display: flex; gap: 8px;
   overflow-x: auto;
   padding-bottom: 8px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-default) transparent;
+
+
 }
 .round-strip::-webkit-scrollbar { height: 6px; }
 .round-strip::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 999px; }

@@ -46,7 +46,7 @@ stacking context, so a strip rendered inside it paints over the sheet.
     <div class="pick">
       <button type="button" class="team {% if row.tip == 'home' %}sel{% endif %}"
               {% if locked %}disabled{% else %}
-              hx-post="{{ row.save_url }}"
+              hx-post="{{ row.save_url }}" hx-sync="closest .pick:queue all"
               hx-vals='{"selection":"{% if row.tip == 'home' %}none{% else %}home{% endif %}"}'
               hx-target="#s{{ m.id }}" hx-swap="outerHTML"
               {% endif %}
@@ -55,7 +55,7 @@ stacking context, so a strip rendered inside it paints over the sheet.
       <div class="vs">vs</div>
       <button type="button" class="team away {% if row.tip == 'away' %}sel{% endif %}"
               {% if locked %}disabled{% else %}
-              hx-post="{{ row.save_url }}"
+              hx-post="{{ row.save_url }}" hx-sync="closest .pick:queue all"
               hx-vals='{"selection":"{% if row.tip == 'away' %}none{% else %}away{% endif %}"}'
               hx-target="#s{{ m.id }}" hx-swap="outerHTML"
               {% endif %}

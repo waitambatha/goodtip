@@ -37,6 +37,7 @@ Expects: team, form (a reader row, optional), pick ("home"|"away"),
           hx-post="{% url 'tipping:tip_save' org.id match.round_id match.id %}"
           hx-vals='{"selection":"{% if selection == pick %}none{% else %}{{ pick }}{% endif %}","view":"mytips"}'
           hx-target="#fxc-{{ match.id }}" hx-swap="outerHTML"
+          hx-sync="closest .fxc:drop"
           aria-pressed="{% if selection == pick %}true{% else %}false{% endif %}">
     <span class="fxc-crest">{% crest team %}</span>
     <span class="fxc-name">{{ team.name }}</span>

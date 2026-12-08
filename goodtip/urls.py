@@ -13,6 +13,7 @@ from accounts.views import (
     home_view, how_it_works_view, tell_the_boss_view,
 )
 from admin_panel.views import news_detail, news_index
+from admin_panel.landing_views import landing_page
 from goodtip.sitemaps import SITEMAPS
 from data_sync.public_board import ladder_board_view
 from billing.views import good_list_view, pricing_view, sponsorship_view, stripe_webhook
@@ -121,6 +122,8 @@ urlpatterns = [
     # News & blog (members) — full-story pages behind the dashboard cards
     path("news/", news_index, name="news_index"),
     path("news/<slug:slug>/", news_detail, name="news_detail"),
+    # Landing pages built in HQ from a template (admin_panel/landing.py).
+    path("go/<slug:slug>/", landing_page, name="landing_page"),
     path("", include("accounts.urls", namespace="accounts")),
     path("password-reset/", auth_views.PasswordResetView.as_view(
         template_name="auth/password_reset.html",

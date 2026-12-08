@@ -953,7 +953,7 @@ body.gx-page { --gx-soft: #F1F4F8; --gx-soft2: #E4E9F0; }
   .gx-dbs, .gx-req { grid-template-columns: 1fr; }
   .gx-flow { min-height: 110px; }
 }
-.gx-sheet > .gx-tabs { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; } .gx-sheet > .gx-tabs > .gx-tab { flex: none; }
+.gx-sheet > .gx-tabs { overflow-x: auto; overflow-y: hidden; } .gx-sheet > .gx-tabs > .gx-tab { flex: none; }
 .gx-ask-pop span { display: block; } .gx-ask-pop textarea, .gx-req-act textarea.gx-in { background: #fff !important; color: #151C27 !important; } .gx-ask-pop textarea:focus { outline: none; border-color: #3C7DC4; box-shadow: 0 0 0 4px rgba(60,125,196,.14); }
 
 /* ==========================================================================
@@ -1143,7 +1143,7 @@ body.gx-page { --gx-soft: #F1F4F8; --gx-soft2: #E4E9F0; }
 /* Tables show about fifteen rows and scroll the rest, the heading staying put
    (client, 26 Oct 2026: "shows about 15 rows but is scrollable... the column
    titles more bold"). */
-.gx-sheet .gx-tablewrap { max-height: 930px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.gx-sheet .gx-tablewrap { max-height: 930px; overflow: auto; overscroll-behavior: contain; }
 .gx-table thead th { position: sticky; top: 0; z-index: 2; font: 900 12px/1.2 var(--gt-mark, sans-serif); letter-spacing: .12em; color: #151C27;
   background: color-mix(in srgb, var(--tint, #9DB6D8) 26%, #fff); }
 .gx-tablewrap::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -1805,3 +1805,11 @@ a.gd-kpi:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(18,26,38,
 .sp-lib-line i { width: 7px; height: 7px; border-radius: 50%; background: #12B76A; }
 .sp-lib-line.is-bad { color: #B42318 !important; }
 .sp-lib-line.is-bad i { background: #F04438; }
+
+/* One slim scrollbar, no arrow buttons — same rule as goodtip.css (8 Dec 2026). */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background-color: rgba(63,158,85,.85); border-radius: 100px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background-color: #3F9E55; }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; } }

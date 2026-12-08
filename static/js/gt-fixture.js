@@ -5,10 +5,45 @@
  * listener attached to a card would go with it — the cards that came back
  * would look identical and do nothing.
  */
+
+/* ONE PRESS IS ONE PICK (client, 8 Dec 2026: "the buttons in the tipping
+ * sections ... don't always click properly").
+ *
+ * Every tip control is a toggle — pressing the side you already chose takes
+ * it back. So a double-click, or a double-tap on a laptop trackpad, was two
+ * presses: pick, then un-pick, and the member was left with no tip having
+ * plainly pressed the button. On the round page and My Tips the two presses
+ * were also two racing requests, which could land in the wrong order and save
+ * the opposite of what the screen showed.
+ *
+ * A second press on the same control within PRESS_GAP is swallowed here, in
+ * the capture phase, before htmx or the slip handler sees it. Presses on a
+ * DIFFERENT side are never held back: changing your mind is not a double
+ * click. The click a <label> forwards to its hidden radio is let through —
+ * it is the same press, and stopping it would stop the radio checking. */
+(function () {
+  'use strict';
+  var PRESS_GAP = 450;
+  var SEL = '.fxc-team, .pick .team, .tk-opt';
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || e.target.tagName === 'INPUT') return;
+    var ctl = e.target.closest(SEL);
+    if (!ctl) return;
+    var now = Date.now();
+    var last = +(ctl.getAttribute('data-pressed-at') || 0);
+    if (e.detail > 1 || (now - last) < PRESS_GAP) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    ctl.setAttribute('data-pressed-at', String(now));
+  }, true);
+})();
+
 (function () {
   'use strict';
 
-  /* ---- "What does the form say?" ---------------------------------------
+  /* ---- "What does the form say?"---------------------------------------
    * A press, not a hover: on a phone there is no hover, and open-by-default
    * puts three sentences on every card in the round until people stop
    * reading them. Escape and the × both close it, and focus goes back to the
@@ -240,6 +275,15 @@
   /* Every press is remembered on the server as a draft, so the selection is
      still there after another page, a sign-out or a different device. Fire
      and forget: a lost request costs a draft, never a tip. */
+  /* IN ORDER, ONE AT A TIME. Two presses in quick succession were two
+     parallel requests, and the server kept whichever happened to land last —
+     so "home, then away" could be remembered as home. Chained, the last
+     press is always the last write. The confirm waits on the same chain
+     (window.gtDraftsSettled) so a draft still in flight cannot land after the
+     slate is saved and resurrect itself as an unconfirmed pick. */
+  var draftChain = Promise.resolve();
+  window.gtDraftsSettled = function () { return draftChain; };
+
   function remember(form, card, value) {
     var url = form.getAttribute('data-draft-url');
     var token = form.querySelector('input[name="csrfmiddlewaretoken"]');
@@ -248,13 +292,18 @@
     body.append('csrfmiddlewaretoken', token.value);
     body.append('match', card.id.replace('fxc-', ''));
     body.append('selection', value);
-    try {
-      fetch(url, { method: 'POST', body: body, credentials: 'same-origin',
-                   headers: { 'X-Requested-With': 'XMLHttpRequest' }, keepalive: true });
-    } catch (err) { /* offline: the pick still stands on the page */ }
+    draftChain = draftChain.then(function () {
+      return fetch(url, { method: 'POST', body: body, credentials: 'same-origin',
+                          headers: { 'X-Requested-With': 'XMLHttpRequest' }, keepalive: true });
+    }).catch(function () { /* offline: the pick still stands on the page */ });
   }
 
   document.addEventListener('click', function (e) {
+    /* The click a <label> forwards to its hidden radio is the same press
+       arriving a second time; acting on both sent every draft twice. The
+       radio is hidden and unfocusable, so it never receives a press of its
+       own. */
+    if (e.target.tagName === 'INPUT') return;
     var team = e.target.closest('.fxc-team');
     if (!team) return;
     var input = team.querySelector('input[type="radio"]');

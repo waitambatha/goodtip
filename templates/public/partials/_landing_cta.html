@@ -1,0 +1,14 @@
+{% comment %}
+One landing-page button. "#join" (or empty) opens the waiting-list sign-up on
+the page; someone already on the list is sent to their place on it instead.
+Expects: label, url, optional dark.
+{% endcomment %}
+{% if not url or url == "#join" %}
+  {% if wl_member %}
+  <a class="lp-btn{% if dark %} is-dark{% endif %}" href="{% url 'waitlist_home' %}">See your place on the list<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  {% else %}
+  <a class="lp-btn{% if dark %} is-dark{% endif %}" href="#join" data-wl-open="join">{{ label }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  {% endif %}
+{% else %}
+  <a class="lp-btn{% if dark %} is-dark{% endif %}" href="{{ url }}"{% if "://" in url %} rel="noopener"{% endif %}>{{ label }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+{% endif %}

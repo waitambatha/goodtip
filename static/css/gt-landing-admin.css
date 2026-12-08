@@ -1,0 +1,90 @@
+/* HQ → Landing pages: the list, the template picker and the editor.
+   White cards on the admin's green, lime for the one action that matters. */
+
+.lpa-top { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.lpa-muted { font-weight: 500; color: #6B7A6E; }
+
+/* ---- list ---------------------------------------------------------- */
+.lpa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+.lpa-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 18px; background: #fff; border-radius: 16px;
+  box-shadow: inset 0 0 0 1px rgba(15,46,34,.10); }
+.lpa-card header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.lpa-tpl { font-size: 12px; font-weight: 700; color: #5C6A5A; text-transform: uppercase; letter-spacing: .04em; }
+.lpa-card h3 { margin: 0; font-size: 18px; line-height: 1.25; }
+.lpa-card h3 a { color: var(--gx-ink, #0F2E22); text-decoration: none; }
+.lpa-card h3 a:hover { text-decoration: underline; }
+.lpa-head { margin: 0; color: #4B5A4E; font-size: 14px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lpa-url { display: block; font-size: 12.5px; color: #2A7337; background: #F1F6EE; padding: 6px 9px; border-radius: 8px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lpa-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 2px 0 0; }
+.lpa-nums div { background: #F7F9F5; border-radius: 10px; padding: 8px 10px; }
+.lpa-nums dt { font-size: 11px; color: #6B7A6E; text-transform: uppercase; letter-spacing: .04em; }
+.lpa-nums dd { margin: 2px 0 0; font-size: 18px; font-weight: 800; color: #0F2E22; }
+.lpa-card footer { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; align-items: center; }
+.lpa-card footer .gx-btn { padding: 9px 16px; }
+.lpa-more { position: relative; }
+.lpa-more summary { list-style: none; cursor: pointer; }
+.lpa-more summary::-webkit-details-marker { display: none; }
+.lpa-menu { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 5; min-width: 160px; padding: 6px; background: #fff; border-radius: 12px;
+  box-shadow: 0 18px 40px -18px rgba(15,46,34,.45), inset 0 0 0 1px rgba(15,46,34,.10); }
+.lpa-menu form { margin: 0; }
+.lpa-menu button { display: block; width: 100%; text-align: left; padding: 9px 12px; border: 0; background: none; border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer; color: #0F2E22; }
+.lpa-menu button:hover { background: #F1F6EE; }
+.lpa-menu button.is-danger { color: #B3261E; }
+
+/* ---- template picker --------------------------------------------------- */
+.lpa-tpls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px; }
+.lpa-tplcard { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 16px; background: #fff; cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px rgba(15,46,34,.12); transition: box-shadow .15s, transform .15s; }
+.lpa-tplcard:hover { transform: translateY(-1px); }
+.lpa-tplcard:has(input:checked) { box-shadow: inset 0 0 0 2.5px #2A7337, 0 14px 30px -18px rgba(15,46,34,.5); }
+.lpa-tplcard input { position: absolute; top: 18px; right: 18px; accent-color: #2A7337; width: 18px; height: 18px; }
+.lpa-tplname { font-size: 18px; font-weight: 800; color: #0F2E22; padding-right: 28px; }
+.lpa-tplblurb { font-size: 14px; color: #3E4D42; line-height: 1.45; }
+.lpa-tplbest { font-size: 13px; color: #5C6A5A; line-height: 1.4; background: #F7F9F5; padding: 8px 10px; border-radius: 10px; }
+.lpa-tplbest b { display: block; color: #2A7337; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.lpa-tplsecs { margin: 2px 0 0; padding-left: 18px; font-size: 13px; color: #4B5A4E; line-height: 1.6; }
+.lpa-namerow { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+.lpa-namerow .fld { flex: 1 1 320px; margin: 0; }
+
+/* ---- editor -------------------------------------------------------------- */
+.lpa-ed .gx-sheet + .gx-sheet { margin-top: 18px; }
+.lpa-basics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 16px; align-items: start; }
+.lpa-slug { display: flex; align-items: center; background: #fff; border: 1px solid rgba(15,46,34,.14); border-radius: 10px; overflow: hidden; }
+.lpa-slug span { padding: 0 8px; color: #6B7A6E; font-size: 14px; flex: none; }
+.lpa-slug input { border: 0 !important; box-shadow: none !important; padding-left: 0 !important; min-width: 0; }
+.lpa-switch { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: #0F2E22; cursor: pointer; }
+.lpa-basics > .lpa-switch { margin-top: 30px; }
+.lpa-switch input { width: 40px; height: 22px; appearance: none; -webkit-appearance: none; border-radius: 999px; background: #D5DDD3; position: relative; cursor: pointer; transition: background .15s; flex: none; }
+.lpa-switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.lpa-switch input:checked { background: #2A7337; }
+.lpa-switch input:checked::after { transform: translateX(18px); }
+
+.lpa-sec.is-off .lpa-fields, .lpa-sec.is-off .lpa-items { opacity: .5; }
+.lpa-sechead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.lpa-sechead .lpa-switch span { font-size: 17px; }
+.lpa-secbtns { display: flex; gap: 6px; }
+.lpa-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 16px; }
+.lpa-fields .fld.is-wide, .lpa-fields .lpa-img { grid-column: 1 / -1; }
+.lpa-img img { display: block; max-width: 280px; max-height: 160px; object-fit: cover; border-radius: 10px; margin-bottom: 8px; }
+.lpa-inline { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #0F2E22; margin: 4px 0 12px; }
+.lpa-items { margin-top: 6px; }
+.lpa-itemhead, .lpa-item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; }
+.lpa-itemhead { font-size: 12px; font-weight: 700; color: #5C6A5A; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.lpa-item { margin-bottom: 8px; }
+.lpa-item input, .lpa-item textarea, .lpa-addrow select { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid rgba(15,46,34,.14); border-radius: 10px; font: inherit; font-size: 14.5px; background: #fff; color: #0F2E22; }
+.lpa-item textarea { resize: vertical; min-height: 44px; }
+.lpa-add label { display: block; font-weight: 700; font-size: 13px; margin-bottom: 7px; color: #0F2E22; }
+.lpa-addrow { display: flex; gap: 10px; flex-wrap: wrap; }
+.lpa-addrow select { flex: 1 1 240px; width: auto; }
+
+.lpa-savebar { position: sticky; bottom: 0; z-index: 4; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-top: 18px; padding: 14px 18px; background: #fff; border-radius: 16px; box-shadow: 0 -10px 30px -20px rgba(15,46,34,.5), inset 0 0 0 1px rgba(15,46,34,.10); }
+.lpa-savebar > div { display: flex; gap: 10px; flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  .lpa-basics { grid-template-columns: 1fr; }
+  .lpa-basics > .lpa-switch { margin-top: 0; }
+  .lpa-itemhead { display: none; }
+  .lpa-item { grid-template-columns: 1fr; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid rgba(15,46,34,.08); }
+}

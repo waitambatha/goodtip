@@ -1,0 +1,148 @@
+{% extends "public/base.html" %}
+{% load static %}
+{% comment %}
+A LANDING PAGE built in HQ (admin_panel.landing_views.landing_page). Sections
+come from page.content in the order the editor left them; each type is drawn
+below by its own block, all from gt-landing.css. The words are the editor's;
+the layout is not, so every page holds together on a phone.
+
+Buttons whose address is "#join" open the waiting-list sign-up over this page
+(_waitlist_modals.html + gt-waitlist.js), tagged with this page's source so HQ
+can count sign-ups per landing page. The Ad campaign template drops the site
+menu for a slim header: an ad page has one job.
+{% endcomment %}
+
+{% block title %}{{ meta_title }} &middot; GoodTip{% endblock %}
+{% block meta_description %}{{ meta_description }}{% endblock %}
+{% block loader_task %}Loading{% endblock %}
+{% block body_class %}page-landing{% if minimal_nav %} lp-minimal{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/gt-landing.css' %}">
+  <link rel="stylesheet" href="{% static 'css/gt-trailer.css' %}">
+  <link rel="stylesheet" href="{% static 'css/gt-waitlist.css' %}">
+  <script src="{% static 'js/gt-waitlist.js' %}" defer></script>
+  {% if faq_schema %}<script type="application/ld+json">{{ faq_schema|safe }}</script>{% endif %}{% endblock %}
+
+{% block nav %}{% if minimal_nav %}
+<header class="lp-bar">
+  <a href="/" class="wordmark">GOOD<span>TIP</span><span class="dot">.</span></a>
+</header>
+{% else %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block content %}
+{% if is_preview %}<div class="lp-preview" role="status">Draft preview. Only admins can see this page until it is published.</div>{% endif %}
+
+<main class="lp">
+{% for s in sections %}
+{% if s.type == "hero" %}
+<section class="lp-hero{% if s.image_url %} has-img{% endif %}">
+  <div class="lp-in lp-hero-in">
+    <div class="lp-hero-copy">
+      {% if s.eyebrow %}<span class="lp-eyebrow">{{ s.eyebrow }}</span>{% endif %}
+      <h1>{{ s.headline|default:page.name }}</h1>
+      {% if s.sub %}<p class="lp-sub">{{ s.sub|linebreaksbr }}</p>{% endif %}
+      {% if s.cta_label %}{% include "public/partials/_landing_cta.html" with label=s.cta_label url=s.cta_url %}{% endif %}
+    </div>
+    {% if s.image_url %}<figure class="lp-hero-img"><img src="{{ s.image_url }}" alt="{{ s.image_alt }}" fetchpriority="high"></figure>{% endif %}
+  </div>
+</section>
+
+{% elif s.type == "stats" and s.items %}
+<section class="lp-stats">
+  <div class="lp-in">
+    <ul class="lp-stats-row">{% for it in s.items %}<li><b>{{ it.title }}</b><span>{{ it.text }}</span></li>{% endfor %}</ul>
+  </div>
+</section>
+
+{% elif s.type == "cards" %}
+<section class="lp-block">
+  <div class="lp-in">
+    {% if s.heading %}<h2 class="lp-h">{{ s.heading }}</h2>{% endif %}
+    {% if s.intro %}<p class="lp-intro">{{ s.intro }}</p>{% endif %}
+    <div class="lp-cards">{% for it in s.items %}
+      <article class="lp-card"><h3>{{ it.title }}</h3>{% if it.text %}<p>{{ it.text|linebreaksbr }}</p>{% endif %}</article>
+    {% endfor %}</div>
+  </div>
+</section>
+
+{% elif s.type == "steps" %}
+<section class="lp-block">
+  <div class="lp-in">
+    <div class="lp-sheet">
+      {% if s.heading %}<h2 class="lp-h is-dark">{{ s.heading }}</h2>{% endif %}
+      {% if s.intro %}<p class="lp-intro is-dark">{{ s.intro }}</p>{% endif %}
+      <ol class="lp-steps">{% for it in s.items %}
+        <li><i aria-hidden="true">{{ forloop.counter }}</i><div><h3>{{ it.title }}</h3>{% if it.text %}<p>{{ it.text|linebreaksbr }}</p>{% endif %}</div></li>
+      {% endfor %}</ol>
+    </div>
+  </div>
+</section>
+
+{% elif s.type == "story" %}
+<section class="lp-block">
+  <div class="lp-in">
+    <article class="lp-sheet lp-prose">
+      {% if s.heading %}<h2>{{ s.heading }}</h2>{% endif %}
+      {{ s.body_html }}
+    </article>
+  </div>
+</section>
+
+{% elif s.type == "split" %}
+<section class="lp-block">
+  <div class="lp-in">
+    <div class="lp-split{% if s.flip %} is-flip{% endif %}{% if not s.image_url %} no-img{% endif %}">
+      {% if s.image_url %}<figure><img src="{{ s.image_url }}" alt="{{ s.image_alt }}" loading="lazy"></figure>{% endif %}
+      <div class="lp-prose">
+        {% if s.heading %}<h2>{{ s.heading }}</h2>{% endif %}
+        {{ s.body_html }}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% elif s.type == "quote" and s.text %}
+<section class="lp-block">
+  <div class="lp-in">
+    <figure class="lp-quote">
+      <blockquote>{{ s.text|linebreaksbr }}</blockquote>
+      {% if s.name %}<figcaption><b>{{ s.name }}</b>{% if s.role %}<span>{{ s.role }}</span>{% endif %}</figcaption>{% endif %}
+    </figure>
+  </div>
+</section>
+
+{% elif s.type == "faq" and s.items %}
+<section class="lp-block">
+  <div class="lp-in">
+    <div class="lp-sheet">
+      {% if s.heading %}<h2 class="lp-h is-dark">{{ s.heading }}</h2>{% endif %}
+      <div class="lp-faq">{% for it in s.items %}
+        <details{% if forloop.first %} open{% endif %}><summary>{{ it.title }}</summary><p>{{ it.text|linebreaksbr }}</p></details>
+      {% endfor %}</div>
+    </div>
+  </div>
+</section>
+
+{% elif s.type == "cta" %}
+<section class="lp-block lp-last">
+  <div class="lp-in">
+    <div class="lp-cta">
+      {% if s.heading %}<h2>{{ s.heading }}</h2>{% endif %}
+      {% if s.text %}<p>{{ s.text|linebreaksbr }}</p>{% endif %}
+      {% if s.cta_label %}{% include "public/partials/_landing_cta.html" with label=s.cta_label url=s.cta_url dark=1 %}{% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endfor %}
+</main>
+
+{% include "public/partials/_waitlist_modals.html" %}
+{% endblock %}
+
+{% block footer %}{% if minimal_nav %}
+<footer class="lp-foot">
+  <span>&copy; {% now "Y" %} GoodTip</span>
+  <a href="/privacy/">Privacy</a>
+  <a href="/terms/">Terms</a>
+</footer>
+{% else %}{{ block.super }}{% endif %}{% endblock %}

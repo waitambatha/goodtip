@@ -115,6 +115,15 @@ SEO = Group("seo", "SEO", "How the site appears in Google and on social.", [
     ),
 ])
 
+LANDING = Group("landing", "Landing pages", "Pages built from templates for ads and search.", [
+    Capability(
+        "landing.edit", "Make and publish landing pages",
+        "Create landing pages from a template, edit their words and pictures, "
+        "and publish them at /go/.",
+        "landing",
+    ),
+])
+
 ENQUIRIES = Group("enquiries", "Enquiries", "Messages from the public contact form.", [
     Capability(
         "enquiries.read", "Read enquiries",
@@ -233,7 +242,7 @@ BILLING = Group("billing", "Pricing", "Custom pricing requests, and the publishe
     ),
 ])
 
-GROUPS = [NEWS, PAGES, SEO, ENQUIRIES, ORGS, PEOPLE, CHARITIES, DATA, WAITLIST, BILLING]
+GROUPS = [NEWS, PAGES, SEO, LANDING, ENQUIRIES, ORGS, PEOPLE, CHARITIES, DATA, WAITLIST, BILLING]
 
 ALL = {c.key: c for g in GROUPS for c in g.capabilities}
 KEYS = list(ALL)

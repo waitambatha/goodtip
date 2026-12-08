@@ -77,7 +77,11 @@ HOLDING_SHOWCASES = (
 # public/base.html to wear the stripped lockdown nav rather than the site's
 # full menu — the one way out of a real page is back to the trailer, not
 # sideways into News while actually looking at Pricing.
-HOLDING_REAL_PAGES = ("/about/", "/terms/", "/privacy/", "/pricing/", "/news/")
+HOLDING_REAL_PAGES = ("/about/", "/terms/", "/privacy/", "/pricing/", "/news/", "/go/")
+# "/go/" (8 Dec 2026): landing pages built in HQ for ads and search. An ad that
+# lands on a password box or the trailer is money spent on nothing, so a
+# PUBLISHED landing page is public whenever the coming-soon pages are. Drafts
+# 404 for anyone who is not an admin (admin_panel.landing_views.landing_page).
 
 # A story's own pictures live under /media/news/, which "no /media/" (above)
 # otherwise blocks outright — the blog rendering for real and then showing a
@@ -86,7 +90,7 @@ HOLDING_REAL_PAGES = ("/about/", "/terms/", "/privacy/", "/pricing/", "/news/")
 # thing). Scoped to just this one subfolder: everything else under /media/
 # — message attachments, avatars, org logos — is exactly the private
 # material "no /media/" was written to keep closed, and stays closed.
-NEWS_MEDIA_PREFIX = "/media/news/"
+NEWS_MEDIA_PREFIX = ("/media/news/", "/media/landing/")
 
 # LOCKDOWN (HOLDING_LOCKDOWN=true): the trailer and nothing else, for everyone.
 #

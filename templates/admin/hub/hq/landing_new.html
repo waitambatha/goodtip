@@ -1,0 +1,46 @@
+{% extends "admin/hub/gx_base.html" %}
+{% load static %}
+
+{% comment %}
+New landing page: a name, and which template to start from. The template's
+sample words are copied into the page, so the editor opens on something that
+already reads as a finished page. View: admin_panel.landing_views.landing_new.
+{% endcomment %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/gt-landing-admin.css' %}">{% endblock %}
+{% block gx_crumbs %}<li><a href="{% url 'admin:hq_home' %}">HQ</a></li><li><a href="{% url 'admin:hq_landing' %}">Landing pages</a></li>{% endblock %}
+{% block gx_kicker %}Landing pages &middot; new{% endblock %}
+{% block gx_title %}Pick a <em>template</em>{% endblock %}
+{% block gx_lead %}Each one comes with sample words in place. Everything can be changed afterwards, and sections can be switched off or added.{% endblock %}
+
+{% block gx_body %}
+<form method="post" class="lpa-new">
+  {% csrf_token %}
+  <section class="gx-sheet">
+    <div class="gx-pane">
+      <div class="lpa-tpls" role="radiogroup" aria-label="Template">
+        {% for t in templates %}
+        <label class="lpa-tplcard">
+          <input type="radio" name="template" value="{{ t.key }}" required{% if picked == t.key or not picked and forloop.first %} checked{% endif %}>
+          <span class="lpa-tplname">{{ t.label }}</span>
+          <span class="lpa-tplblurb">{{ t.blurb }}</span>
+          <span class="lpa-tplbest"><b>Best for</b> {{ t.best_for }}</span>
+          <ol class="lpa-tplsecs">{% for s in t.section_labels %}<li>{{ s }}</li>{% endfor %}</ol>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="gx-sheet" style="margin-top:22px">
+    <div class="gx-pane lpa-namerow">
+      <div class="fld">
+        <label for="lp-name">Page name</label>
+        <input id="lp-name" type="text" name="name" value="{{ name }}" maxlength="160" required placeholder="Workplaces, Google Ads, Feb">
+        <small class="fld-hint">For you and other admins. The address is made from it, and can be changed later.</small>
+      </div>
+      <button type="submit" class="gx-btn is-lime">Create page</button>
+    </div>
+  </section>
+</form>
+{% endblock %}

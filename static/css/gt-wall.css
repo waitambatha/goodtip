@@ -830,7 +830,7 @@ html body.gt-app .gwr-stream .wl-row.is-ai > .wl-col > .wl-bubble {
 /* THE ROUND RECAP SCROLLS INSIDE ITSELF: as tall as its words and the first
    results, the full table a scroll away, the band staying in view. */
 html body.gt-app .gwr-stream .wl-row.is-recap:not(.is-story) > .wl-col > .wl-bubble {
-  max-height: 560px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #C4B5FD transparent;
+  max-height: 560px; overflow-y: auto; overscroll-behavior: contain;
 }
 .wl-row.is-recap:not(.is-story) .wl-head { position: sticky; top: 0; z-index: 2; }
 
@@ -852,7 +852,7 @@ html body.gt-app .gwr-stream .wl-row.is-recap:not(.is-story) > .wl-col > .wl-bub
 .wl-row.is-ai > .wl-col { width: 100%; }
 html body.gt-app .gwr-stream .wl-row.is-ai > .wl-col > .wl-bubble {
   width: 100%; height: 640px; max-height: 640px !important;
-  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #C4B5FD transparent;
+  overflow-y: auto; overscroll-behavior: contain;
 }
 .wl-row.is-story .mr-band { position: sticky; top: 0; z-index: 3; }
 .wl-row.is-recap:not(.is-story) .wl-head { position: sticky; top: 0; z-index: 3; }

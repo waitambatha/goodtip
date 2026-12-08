@@ -88,5 +88,5 @@ def holding_menu(request) -> dict:
         # site is a page not open yet, and gt-holding-menu.js keeps a click on
         # it where it is (client, 24 Oct 2026: "it does not take the user
         # anywhere"). "/" is the trailer itself.
-        "open_paths": " ".join((HOLDING_HOME_PATH, *HOLDING_REAL_PAGES, NEWS_MEDIA_PREFIX, settings.STATIC_URL)),
+        "open_paths": " ".join((HOLDING_HOME_PATH, *HOLDING_REAL_PAGES, *NEWS_MEDIA_PREFIX, settings.STATIC_URL)),
     }

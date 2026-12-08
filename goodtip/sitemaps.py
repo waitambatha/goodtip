@@ -25,7 +25,7 @@ from django.contrib.sitemaps import Sitemap
 from django.urls import NoReverseMatch, reverse
 
 from admin_panel import pages as page_registry
-from admin_panel.models import NewsPost, PageSeo
+from admin_panel.models import LandingPage, NewsPost, PageSeo
 
 
 class _PageSeoLookup:
@@ -82,4 +82,19 @@ class NewsSitemap(Sitemap):
         return item.get_absolute_url()
 
 
-SITEMAPS = {"pages": StaticPageSitemap, "news": NewsSitemap}
+class LandingSitemap(Sitemap):
+    """Published landing pages that have not been told to stay out of Google.
+
+    A page made only for an ad campaign is often deliberately noindex — it
+    duplicates an audience page — and `is_indexable` respects that."""
+    changefreq = "weekly"
+    priority = 0.7
+
+    def items(self):
+        return [p for p in LandingPage.objects.filter(is_published=True) if p.is_indexable]
+
+    def lastmod(self, item):
+        return item.updated_at
+
+
+SITEMAPS = {"pages": StaticPageSitemap, "news": NewsSitemap, "landing": LandingSitemap}

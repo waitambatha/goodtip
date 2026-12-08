@@ -823,10 +823,20 @@ any one card.
           if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
         }
 
+        /* NEXT MUST VISIBLY DO SOMETHING. It waits on the carry check, which
+           on staging takes over a second; with nothing drawn the button looked
+           dead and got pressed again ("save tips doesn't always click",
+           8 Dec 2026). Now it says so and holds still until the answer is in. */
+        var nextLabel = tsNext.innerHTML;
         tsNext.addEventListener('click', function(){
+          if (tsNext.classList.contains('is-wait')) return;
           tsNext.classList.add('is-wait');
+          tsNext.setAttribute('aria-busy', 'true');
+          tsNext.innerHTML = '<span class="ts-spin" aria-hidden="true"></span>Checking&hellip;';
           carryLoad.then(function(html){
             tsNext.classList.remove('is-wait');
+            tsNext.removeAttribute('aria-busy');
+            tsNext.innerHTML = nextLabel;
             if (sheet.hidden) return;
             if (!html) { save(); return; }
             if (!tsCarry.innerHTML) {
@@ -850,9 +860,16 @@ any one card.
           $('tsOk').hidden = true;
           tsDone.classList.remove('is-error');
           var started = Date.now();
-          var post = fetch(slip.action, { method: 'POST', body: new FormData(slip), credentials: 'same-origin',
-                                          headers: {'X-Requested-With': 'XMLHttpRequest'} })
-            .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); });
+          var body = new FormData(slip);
+          /* Let any draft still on its way land first (capped, so a hung one
+             cannot hold the save): a draft arriving after the confirm would be
+             stored again and show the pick as unconfirmed on the next visit. */
+          var drafts = window.gtDraftsSettled ? window.gtDraftsSettled() : Promise.resolve();
+          var cap = new Promise(function(r){ setTimeout(r, 2500); });
+          var post = Promise.race([drafts, cap]).then(function(){
+            return fetch(slip.action, { method: 'POST', body: body, credentials: 'same-origin',
+                                        headers: {'X-Requested-With': 'XMLHttpRequest'} });
+          }).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); });
           post.then(function(data){
             var wait = Math.max(0, 1100 - (Date.now() - started));
             setTimeout(function(){ done(data); }, wait);

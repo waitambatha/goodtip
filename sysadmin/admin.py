@@ -418,6 +418,7 @@ def _get_urls():
     # the company's, and the sync panel drives the platform's fixtures. They
     # answer to the super admin, so they live here now.
     from admin_panel import views as manage_views
+    from admin_panel import landing_views
 
     from . import (
         custom_pricing_views, database_views, hub_views, media_views, org_admin_views, plan_admin_views,
@@ -600,6 +601,16 @@ def _get_urls():
         path("seo/", admin.site.admin_view(manage_views.seo_list), name="hq_seo"),
         path("seo/page/<str:page_key>/", admin.site.admin_view(manage_views.seo_edit),
              name="hq_seo_edit"),
+        path("landing/", admin.site.admin_view(landing_views.landing_list), name="hq_landing"),
+        path("landing/new/", admin.site.admin_view(landing_views.landing_new), name="hq_landing_new"),
+        path("landing/<int:page_id>/", admin.site.admin_view(landing_views.landing_edit),
+             name="hq_landing_edit"),
+        path("landing/<int:page_id>/duplicate/", admin.site.admin_view(landing_views.landing_duplicate),
+             name="hq_landing_duplicate"),
+        path("landing/<int:page_id>/toggle/", admin.site.admin_view(landing_views.landing_toggle),
+             name="hq_landing_toggle"),
+        path("landing/<int:page_id>/delete/", admin.site.admin_view(landing_views.landing_delete),
+             name="hq_landing_delete"),
         path("redirects/", admin.site.admin_view(manage_views.redirects_list),
              name="hq_redirects"),
         path("redirects/save/", admin.site.admin_view(manage_views.redirect_save),
