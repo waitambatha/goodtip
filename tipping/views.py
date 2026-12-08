@@ -4,7 +4,7 @@ from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
+from django.db.models import Q, prefetch_related_objects
 from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -681,7 +681,12 @@ def _tip_history(user, org, group):
     matches = (
         Match.objects.filter(round__org=org)
         .filter(Q(id__in=list(tips)) | Q(kickoff_at__lte=now, kickoff_at__gte=joined))
-        .select_related("round__series__sport", "home_team", "away_team")
+        # Only what every row needs (its round and competition, for the
+        # filters and the counts). Teams and sport are fetched for the thirty
+        # rows actually drawn — see my_tips_view — rather than for every game
+        # since the member joined, which on a season of several codes is
+        # thousands of objects built to show thirty.
+        .select_related("round__series")
         .order_by("-kickoff_at", "-id")
     )
     rows = []
@@ -771,8 +776,11 @@ def my_tips_view(request, org_id: int):
         return urlencode({a: b for a, b in {**keep, "show": key}.items() if key != "all" or a != "show"})
 
     strike = "–" if summary["strike"] is None else f'{summary["strike"]}%'
+    shown = listed[end - TIPS_PER_PAGE:end]
+    prefetch_related_objects([r["match"] for r in shown],
+                             "home_team", "away_team", "round__series__sport")
     return render(request, "my_tips.html", {
-        "org": org, "rows": listed[end - TIPS_PER_PAGE:end], "summary": summary,
+        "org": org, "rows": shown, "summary": summary,
         # Each number opens the tips behind it.
         "stats": [
             {"value": summary["points"], "label": "Points", "tone": "points", "key": "all", "query": tab_query("all")},
