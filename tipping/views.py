@@ -688,6 +688,9 @@ def _tip_history(user, org, group):
     for m in matches:
         tip = tips.get(m.id)
         if tip is not None:
+            # The match is already here with its teams and sport; hand it to
+            # the tip so pick_name on each row is not one more query apiece.
+            tip.match = m
             outcome = {True: "won", False: "lost"}.get(tip.is_correct, "pending")
         elif m.phase == "upcoming" or m.arrived_after_kickoff:
             continue
