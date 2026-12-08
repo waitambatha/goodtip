@@ -1523,7 +1523,17 @@ def leaderboard_view(request, org_id: int):
     # leaderboard for every competition the organisation tips — nineteen of
     # them on staging — to describe progress this page never draws; asking
     # for the certificates alone is the same number at a fraction of the work.
-    cert_ready = len(certs.member_certificates(request.user, org))
+    #
+    # Held for five minutes per member and organisation: a finished season's
+    # placings do not move, and the badge being a few minutes late the day a
+    # grand final is graded costs nothing — rebuilding every finished board on
+    # every visit to the leaderboard cost seconds.
+    from django.core.cache import cache
+    cert_key = f"lb-cert-ready:{request.user.pk}:{org.pk}"
+    cert_ready = cache.get(cert_key)
+    if cert_ready is None:
+        cert_ready = len(certs.member_certificates(request.user, org))
+        cache.set(cert_key, cert_ready, 300)
     return render(request, "leaderboard.html", {
         # Gold in the middle, whatever the places either side of it are.
         "podium": ([podium[1], podium[0], *podium[2:3]] if len(podium) > 1 else podium),

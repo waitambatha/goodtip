@@ -143,7 +143,11 @@ def season_state(org, series) -> SeasonState:
     finals = rounds.filter(stage=Round.STAGE_FINALS)
     if not finals.exists():
         return SeasonState(False, "The season hasn't reached its finals yet.", None, "")
-    latest_finals = max(finals, key=lambda r: (r.matches.order_by("-kickoff_at").values_list("kickoff_at", flat=True).first() or r.lockout_at, r.round_number))
+    # One query for every finals round's last kickoff, not one per round:
+    # a league tipping nineteen codes has ~100 finals rounds between them.
+    from django.db.models import Max
+    latest_finals = max(finals.annotate(last_ko=Max("matches__kickoff_at")),
+                        key=lambda r: (r.last_ko or r.lockout_at, r.round_number))
     if latest_finals.matches.count() != 1:
         return SeasonState(False, "The finals are under way; the grand final hasn't been played yet.", None, "")
     waiting = played.filter(result__isnull=True).count()
