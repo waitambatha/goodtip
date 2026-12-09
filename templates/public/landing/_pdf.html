@@ -1,0 +1,16 @@
+<div class="lp-in lp-pdfwrap" id="pdf">
+  <div class="lp-pdf-copy">
+    {% if s.eyebrow %}<p class="lp-kicker">{{ s.eyebrow }}</p>{% endif %}
+    <h2 class="lp-h2">{{ s.heading }}</h2>
+    {% if s.text %}<p>{{ s.text }}</p>{% endif %}
+    <form class="lp-pdfform" method="post" action="{% url 'landing_pdf' page.slug %}" data-lp-pdf novalidate>
+      {% csrf_token %}
+      <label for="lp-pdf-email">Work email</label>
+      <div class="lp-pdfrow"><input id="lp-pdf-email" type="email" name="email" required autocomplete="email" placeholder="you@company.com.au">
+        <button type="submit" class="lp-btn is-dark" data-cta="mid">{{ s.cta_label|default:"Send me the guide" }}</button></div>
+      <p class="lp-pdferr" data-lp-pdf-error hidden></p>
+    </form>
+    <p class="lp-pdfdone" data-lp-pdf-done hidden>Thanks. <a href="#" data-lp-pdf-link>Download the guide</a>.</p>
+  </div>
+  <div class="lp-cover" aria-hidden="true"><span class="lp-cover-mark">GOOD<i>TIP.</i></span><b>{{ s.cover_title|default:page.name }}</b></div>
+</div>

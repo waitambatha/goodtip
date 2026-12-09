@@ -1,0 +1,48 @@
+{% extends "public/base.html" %}
+{% load static %}
+{% comment %}
+An audience hub: /footy-tipping/<audience>/ lists every live landing page made
+for that audience; /footy-tipping/ lists them all (Ian's brief, "Audience hub
+pages"). Same look as the pages themselves, from gt-landing.css.
+{% endcomment %}
+{% block title %}Footy tipping for {{ audience.name|default:"everyone" }} · Good Tip{% endblock %}
+{% block meta_description %}{% if audience.intro %}{{ audience.intro }}{% else %}Guides, comparisons and pages about running a footy tipping comp{% if audience %} for {{ audience.name|lower }}{% endif %}, from Good Tip.{% endif %}{% endblock %}
+{% block body_class %}page-landing lp-kind-hub{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/gt-landing.css' %}">
+  <link rel="stylesheet" href="{% static 'css/gt-trailer.css' %}">
+  <link rel="stylesheet" href="{% static 'css/gt-waitlist.css' %}">
+  <script src="{% static 'js/gt-waitlist.js' %}" defer></script>
+  <script src="{% static 'js/gt-landing.js' %}" defer></script>{% endblock %}
+
+{% block content %}
+<nav class="lp-aud" aria-label="Footy tipping for">
+  <div class="lp-aud-in">
+    <span class="lp-aud-k">Footy tipping for</span>
+    {% for a in audiences %}<a href="{{ a.get_absolute_url }}" class="lp-aud-pill{% if a.pk == audience.pk %} on{% endif %}" style="--ac: {{ a.colour }}; --ai: {{ a.ink }}">{{ a.name }}</a>{% endfor %}
+  </div>
+</nav>
+<main class="lp">
+  <header class="lp-hero lp-glow">
+    <div class="lp-in lp-hero-in"><div class="lp-hero-copy">
+      <nav class="lp-crumbs on-dark" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li>{% if audience %}<li><a href="{% url 'landing_hub_all' %}">Footy tipping</a></li><li><span aria-current="page">{{ audience.name }}</span></li>{% else %}<li><span aria-current="page">Footy tipping</span></li>{% endif %}</ol></nav>
+      {% if audience %}<p class="lp-chips"><span class="lp-tag" style="--ac: {{ audience.colour }}; --ai: {{ audience.ink }}">For {{ audience.name }}</span></p>{% endif %}
+      <h1>Footy tipping <span class="lp-accent">for {{ audience.name|lower|default:"everyone" }}.</span></h1>
+      {% if audience.intro %}<p class="lp-sub">{{ audience.intro }}</p>{% else %}<p class="lp-sub">Guides, comparisons and everything about running a comp people finish.</p>{% endif %}
+    </div></div>
+  </header>
+  <section class="lp-related lp-hub">
+    <div class="lp-in">
+      {% if pages %}
+      <ul class="lp-relgrid">{% for p in pages %}<li><a href="{{ p.get_absolute_url }}" class="lp-rel"><small>{{ p.kind_label }}{% if p.audience and not audience %} · {{ p.audience.name }}{% endif %}</small><b>{{ p.headline }}</b>{% if p.summary %}<span>{{ p.summary|truncatewords:24 }}</span>{% endif %}</a></li>{% endfor %}</ul>
+      {% else %}
+      <p class="lp-empty">Nothing here yet. The first pages are on their way.</p>
+      {% endif %}
+    </div>
+  </section>
+  <section class="lp-close lp-glow"><div class="lp-in">
+    <h2>This season, <span class="lp-accent">a charity tops the ladder.</span></h2>
+    <a class="lp-btn" href="#join" data-wl-open="join" data-cta="closing">Join the waiting list<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div></section>
+</main>
+{% include "public/partials/_waitlist_modals.html" %}
+{% endblock %}

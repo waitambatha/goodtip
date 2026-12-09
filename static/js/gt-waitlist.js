@@ -17,6 +17,27 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var root = document.documentElement;
+
+  /* THE CAMPAIGN THAT BROUGHT THEM (Ian's landing page brief, 8 Dec 2026:
+     "carry UTM parameters through to the sign-up record, so ad campaigns can
+     be measured page by page"). Read off the address on arrival and kept for
+     the visit, so a visitor who reads two pages before joining still counts
+     for the ad that brought them. */
+  var UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+  function utmNow() {
+    var got = {}, params = new URLSearchParams(location.search), any = false;
+    UTM.forEach(function (k) { var v = params.get(k); if (v) { got[k] = v.slice(0, 120); any = true; } });
+    try {
+      if (any) sessionStorage.setItem('gt-utm', JSON.stringify(got));
+      else got = JSON.parse(sessionStorage.getItem('gt-utm') || '{}');
+    } catch (err) { /* private window: the address alone still counts */ }
+    return got;
+  }
+  var utm = utmNow();
+  window.gtUtm = function () { return utm; };
+  function track(name, params) {
+    if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+  }
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- 4. dropdowns ---------- */
@@ -261,9 +282,12 @@
       if (!need(joinF, sec)) return;
       if (joinF.password.value.length < 8) { showError(sec, 'Your password needs at least 8 characters.'); joinF.password.focus(); return; }
       showError(sec, ''); busy(joinF, true);
-      post(joinF).then(function (r) {
+      post(joinF, utm).then(function (r) {
         busy(joinF, false);
         if (!r.ok) return showError(sec, r.error || 'Something went wrong. Try again.');
+        /* GA4 key event for Google Ads: a new lead on the list. */
+        track('waitlist_signup', { page_path: location.pathname,
+          primary_keyword: ((document.querySelector('[data-keyword]') || document.body).getAttribute('data-keyword') || '') });
         email = r.email || joinF.email.value.trim();
         $('[data-wl-email]', wl).textContent = email;
         verF.email.value = email;

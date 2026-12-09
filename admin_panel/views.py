@@ -1861,7 +1861,13 @@ def seo_list(request):
             "customised": bool(row and row.is_customised),
         })
     posts = list(NewsPost.objects.all()[:200])
+    from . import landing
+    from .models import LandingPage
+    landing_pages = list(LandingPage.objects.order_by("-is_published", "name"))
+    for lp in landing_pages:
+        lp.warnings = sum(1 for c in landing.checks(lp) if not c["ok"])
     return _hq_page(request, "admin/hub/hq/seo.html", {
+        "landing_pages": landing_pages,
         "title": "SEO",
         "pages": pages,
         "posts": posts,

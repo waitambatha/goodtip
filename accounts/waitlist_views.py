@@ -45,7 +45,9 @@ def join(request):
         return _back(request)
     if _throttled(request, "join", 12, 3600):
         return _slow_down()
-    res = waitlist.start_signup(request.POST, source_page=request.POST.get("source_page") or "coming-soon")
+    utm = {k: request.POST[k][:120] for k in waitlist.UTM_KEYS if request.POST.get(k)}
+    res = waitlist.start_signup(request.POST, source_page=request.POST.get("source_page") or "coming-soon",
+                                utm=utm)
     if not res.ok:
         return json_error(res.error)
     return JsonResponse({"ok": True, "email": res.row.email})

@@ -13,7 +13,7 @@ from accounts.views import (
     home_view, how_it_works_view, tell_the_boss_view,
 )
 from admin_panel.views import news_detail, news_index
-from admin_panel.landing_views import landing_page
+from admin_panel.landing_views import audience_hub, landing_go, landing_page, landing_pdf
 from goodtip.sitemaps import SITEMAPS
 from data_sync.public_board import ladder_board_view
 from billing.views import good_list_view, pricing_view, sponsorship_view, stripe_webhook
@@ -123,7 +123,13 @@ urlpatterns = [
     path("news/", news_index, name="news_index"),
     path("news/<slug:slug>/", news_detail, name="news_detail"),
     # Landing pages built in HQ from a template (admin_panel/landing.py).
-    path("go/<slug:slug>/", landing_page, name="landing_page"),
+    # The first addresses (8 Dec 2026); pages now live at the site root (see
+    # the end of this file).
+    path("go/<slug:slug>/", landing_go, name="landing_go"),
+    # Audience hubs: every live page for Workplaces, Schools, ... (Ian's brief).
+    path("footy-tipping/", audience_hub, name="landing_hub_all"),
+    path("footy-tipping/<slug:slug>/", audience_hub, name="landing_hub"),
+    path("landing-pdf/<slug:slug>/", landing_pdf, name="landing_pdf"),
     path("", include("accounts.urls", namespace="accounts")),
     path("password-reset/", auth_views.PasswordResetView.as_view(
         template_name="auth/password_reset.html",
@@ -167,3 +173,11 @@ urlpatterns = [
 # nothing here should change what a crawler is told about the live site.
 if getattr(settings, "IS_STAGING", False):
     urlpatterns += [path("robots.txt", robots_view, name="robots")]
+
+
+# LANDING PAGES AT THE ROOT (Ian's brief, 8 Dec 2026: "Root level, for example
+# /footy-tipping-app/. Must not clash with existing routes"). LAST, after every
+# other pattern including robots.txt, so a real page of the site always wins;
+# HQ refuses a slug that some earlier pattern already answers
+# (admin_panel.models.slug_taken_by_site). Anything else is a 404 as before.
+urlpatterns += [path("<slug:slug>/", landing_page, name="landing_page")]

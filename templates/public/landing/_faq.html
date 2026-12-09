@@ -1,0 +1,5 @@
+{% if s.script %}<p class="lp-script lp-h-centre">{{ s.script }}</p>{% endif %}
+{% if s.heading %}<h2 class="lp-h lp-faq-h">{{ s.heading }}</h2>{% endif %}{% if s.sub %}<p class="lp-hsub">{{ s.sub }}</p>{% endif %}
+<div class="lp-faq">{% for it in s.items %}
+  <details open><summary aria-expanded="true">{{ it.title }}</summary><div class="lp-faq-a"><p>{{ it.text|linebreaksbr }}</p></div></details>
+{% endfor %}</div>

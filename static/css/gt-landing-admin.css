@@ -49,12 +49,12 @@
 
 /* ---- editor -------------------------------------------------------------- */
 .lpa-ed .gx-sheet + .gx-sheet { margin-top: 18px; }
-.lpa-basics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 16px; align-items: start; }
+.lpa-basics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 4px 18px; align-items: start; }
 .lpa-slug { display: flex; align-items: center; background: #fff; border: 1px solid rgba(15,46,34,.14); border-radius: 10px; overflow: hidden; }
 .lpa-slug span { padding: 0 8px; color: #6B7A6E; font-size: 14px; flex: none; }
 .lpa-slug input { border: 0 !important; box-shadow: none !important; padding-left: 0 !important; min-width: 0; }
 .lpa-switch { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: #0F2E22; cursor: pointer; }
-.lpa-basics > .lpa-switch { margin-top: 30px; }
+.lpa-basics > .lpa-switch { margin: 8px 0 12px; }
 .lpa-switch input { width: 40px; height: 22px; appearance: none; -webkit-appearance: none; border-radius: 999px; background: #D5DDD3; position: relative; cursor: pointer; transition: background .15s; flex: none; }
 .lpa-switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
 .lpa-switch input:checked { background: #2A7337; }
@@ -88,3 +88,32 @@
   .lpa-itemhead { display: none; }
   .lpa-item { grid-template-columns: 1fr; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid rgba(15,46,34,.08); }
 }
+
+/* ---- brief additions (9 Dec 2026) ------------------------------------- */
+.lpa-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0 14px; }
+.lpa-two select, .lpa-img select, .lpa-new select, .lpa-auds select { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid rgba(15,46,34,.14); border-radius: 10px; font: inherit; font-size: 14.5px; background: #fff; color: #0F2E22; }
+.lpa-img select { margin-top: 8px; }
+.lpa-glow { border: 0; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 0 18px; }
+.lpa-glow legend { font-weight: 700; font-size: 13px; color: #0F2E22; margin-bottom: 4px; padding: 0; }
+.lpa-fixed { font-size: 17px; font-weight: 800; color: #0F2E22; }
+.lpa-help { margin: -8px 0 14px; }
+.lpa-checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lpa-checklist li { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; border-radius: 10px; font-size: 14.5px; color: #0F2E22; }
+.lpa-checklist li span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; flex: none; font-weight: 800; font-size: 12px; }
+.lpa-checklist .is-ok { background: #EEF7E6; }
+.lpa-checklist .is-ok span { background: #2A7337; color: #fff; }
+.lpa-checklist .is-warn { background: #FFF6DA; }
+.lpa-checklist .is-warn span { background: #E0A100; color: #0F2E22; }
+.lpa-itemhead.is-one, .lpa-items .lpa-itemhead.is-one ~ .lpa-item { grid-template-columns: minmax(0, 1fr); }
+.lpa-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; font-style: normal; }
+.lpa-kw { margin: 0; font-size: 13px; color: #4B5A4E; }
+.lpa-warn { margin: 0; font-size: 13px; font-weight: 700; color: #8A5A00; }
+.lpa-nums { grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); }
+.lpa-new .lpa-namerow .fld { flex: 1 1 260px; }
+.lpa-auds { display: grid; gap: 14px; }
+.lpa-aud { display: grid; grid-template-columns: 60px minmax(0, 1.2fr) 110px 120px minmax(0, 2fr) auto; gap: 10px; align-items: center; padding: 12px; border-radius: 12px; background: #F7F9F5; }
+.lpa-aud input[type=text], .lpa-aud input[type=number], .lpa-aud textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid rgba(15,46,34,.14); border-radius: 10px; font: inherit; font-size: 14px; background: #fff; }
+.lpa-aud input[type=color] { width: 100%; height: 40px; border: 0; padding: 0; background: none; cursor: pointer; }
+.lpa-aud textarea { resize: vertical; min-height: 40px; }
+.lpa-audchip { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 0 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+@media (max-width: 900px) { .lpa-aud { grid-template-columns: 1fr 1fr; } .lpa-aud textarea, .lpa-aud .lpa-audname { grid-column: 1 / -1; } }

@@ -1,0 +1,1 @@
+{% if c.mark == "yes" %}<svg class="lp-yes" viewBox="0 0 24 24" role="img" aria-label="Yes"><path d="m5 12 4.5 4.5L19 7"/></svg>{% elif c.mark == "no" %}<svg class="lp-no" viewBox="0 0 24 24" role="img" aria-label="No"><path d="M6 6l12 12M18 6 6 18"/></svg>{% else %}{{ c.text }}{% endif %}

@@ -1,0 +1,9 @@
+{% include "public/landing/_heading.html" %}
+<ol class="lp-steps">{% for it in s.items %}
+  <li class="lp-step {% cycle 'tone-purple' 'tone-blue' 'tone-red' %}">
+    <small>Step {{ forloop.counter|stringformat:"02d" }}</small>
+    <span class="lp-ico" aria-hidden="true">{% cycle '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.7c1.9.7 3 2.4 3.5 5.3"/></svg>' '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' '<svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>' %}</span>
+    <h3>{{ it.title }}</h3>{% if it.text %}<p>{{ it.text }}</p>{% endif %}
+  </li>{% endfor %}
+</ol>
+{% if s.link_label and s.link_url %}<p class="lp-morelink"><a href="{{ s.link_url }}" class="lp-pill" data-cta="mid">{{ s.link_label }}<i aria-hidden="true">&rarr;</i></a></p>{% endif %}

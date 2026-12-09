@@ -1,0 +1,18 @@
+<div class="lp-show{% if s.flip %} is-flip{% endif %}">
+  <div class="lp-show-copy">
+    {% if s.eyebrow %}<p class="lp-kicker on-dark">{{ s.eyebrow }}</p>{% endif %}
+    {% if s.heading %}<h2 class="lp-h2">{{ s.heading }}</h2>{% endif %}
+    <div class="lp-prose lp-ticks">{{ s.body_html }}</div>
+  </div>
+  <div class="lp-phone" aria-hidden="{% if s.image_url %}false{% else %}true{% endif %}">
+    <div class="lp-phone-screen">
+      {% if s.image_url %}<img src="{{ s.image_url }}" alt="{{ s.image_alt }}" loading="lazy" width="360" height="720">
+      {% else %}
+      <div class="lp-mock"><small>Round 7 · The office comp</small><b>Your ladder</b>
+        <ol><li class="me"><span>1 Priya</span><span>48</span></li><li></li><li></li><li></li></ol>
+        <div class="lp-mock-wall"><small>The Wall</small>Who had that upset by 30? Absolute scenes.</div>
+        <p class="lp-script">Good Tip, Mate.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>

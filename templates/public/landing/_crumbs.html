@@ -1,0 +1,1 @@
+<nav class="lp-crumbs{% if on_dark %} on-dark{% endif %}" aria-label="Breadcrumb"><ol>{% for c in crumbs %}<li>{% if forloop.last %}<span aria-current="page">{{ c.label }}</span>{% else %}<a href="{{ c.url }}">{{ c.label }}</a>{% endif %}</li>{% endfor %}</ol></nav>

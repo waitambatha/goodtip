@@ -1,0 +1,46 @@
+{% extends "admin/hub/gx_base.html" %}
+{% load static %}
+
+{% comment %}
+AUDIENCES for landing pages (Ian's brief, 8 Dec 2026): who a page is for.
+Each has a colour (its tag in a page's hero, its pill in the "Footy tipping
+for" bar) and a hub at /footy-tipping/<slug>/. Switching one off hides its
+pill and hub; its pages stay live. View: landing_views.landing_audiences.
+{% endcomment %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/gt-landing-admin.css' %}">{% endblock %}
+{% block gx_crumbs %}<li><a href="{% url 'admin:hq_home' %}">HQ</a></li><li><a href="{% url 'admin:hq_landing' %}">Landing pages</a></li>{% endblock %}
+{% block gx_kicker %}Landing pages &middot; audiences{% endblock %}
+{% block gx_title %}Who the pages are <em>for</em>{% endblock %}
+{% block gx_lead %}Each audience gets a colour and a hub page listing every live page made for it. Add more any time, like pubs or podcast comps.{% endblock %}
+
+{% block gx_body %}
+<form method="post" class="lpa-ed">
+  {% csrf_token %}
+  <section class="gx-sheet">
+    <div class="gx-pane lpa-auds">
+      {% for a in audiences %}
+      <div class="lpa-aud">
+        <span class="lpa-audchip" style="background:{{ a.colour }};color:{{ a.ink }}">{{ a.n }}</span>
+        <div class="lpa-audname"><input type="text" name="a{{ a.pk }}_name" value="{{ a.name }}" maxlength="60" aria-label="Name" required>
+          <small class="fld-hint"><a href="{{ a.get_absolute_url }}" target="_blank" rel="noopener">{{ a.get_absolute_url }}</a></small></div>
+        <input type="color" name="a{{ a.pk }}_colour" value="{{ a.colour }}" aria-label="{{ a.name }} colour">
+        <select name="a{{ a.pk }}_ink" aria-label="{{ a.name }} text colour"><option value="light"{% if a.ink != '#072F1E' %} selected{% endif %}>White text</option><option value="dark"{% if a.ink == '#072F1E' %} selected{% endif %}>Green text</option></select>
+        <textarea name="a{{ a.pk }}_intro" rows="2" maxlength="600" aria-label="{{ a.name }} hub intro" placeholder="A line or two for the top of the hub page">{{ a.intro }}</textarea>
+        <div>
+          <label class="lpa-inline"><input type="checkbox" name="a{{ a.pk }}_active" value="1"{% if a.is_active %} checked{% endif %}> Shown</label>
+          <input type="number" name="a{{ a.pk }}_order" value="{{ a.sort_order }}" min="0" max="99" aria-label="{{ a.name }} order" style="width:70px">
+        </div>
+      </div>
+      {% endfor %}
+      <div class="lpa-aud">
+        <span class="lpa-audchip" style="background:#fff">New</span>
+        <div class="lpa-audname"><input type="text" name="new_name" maxlength="60" aria-label="New audience name" placeholder="Add an audience, like Pubs"></div>
+        <input type="color" name="new_colour" value="#6B34B8" aria-label="New audience colour">
+        <select name="new_ink" aria-label="New audience text colour"><option value="light">White text</option><option value="dark">Green text</option></select>
+      </div>
+    </div>
+  </section>
+  <div class="lpa-savebar"><span class="gx-note">The number on each colour is how many pages use that audience.</span><div><button type="submit" class="gx-btn is-lime">Save</button></div></div>
+</form>
+{% endblock %}

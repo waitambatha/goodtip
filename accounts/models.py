@@ -315,6 +315,10 @@ class LaunchSignup(OriginMixin, models.Model):
     # of them, and "did the home page form actually work" is a question worth
     # being able to answer without guessing.
     source_page = models.CharField(max_length=200, blank=True)
+    # The campaign that brought them (utm_source, utm_medium, utm_campaign,
+    # utm_term, utm_content), carried from a landing page's address so ads
+    # can be measured page by page (Ian's brief, 8 Dec 2026).
+    utm = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     # Set when the launch announcement goes out, so a second batch can skip
     # them. Null means nobody has told this person anything yet.

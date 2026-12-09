@@ -1,0 +1,7 @@
+{% if s.heading %}<h2 class="lp-h2">{{ s.heading }}</h2>{% endif %}
+<div class="lp-tablewrap">
+<table class="lp-table">
+  <thead><tr><th scope="col">{{ s.col_a }}</th><th scope="col">{{ s.col_b }}</th></tr></thead>
+  <tbody>{% for it in s.items %}<tr><td>{{ it.title }}</td><td>{{ it.text }}</td></tr>{% endfor %}</tbody>
+</table>
+</div>

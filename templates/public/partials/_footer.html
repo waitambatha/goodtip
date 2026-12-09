@@ -65,6 +65,13 @@ being on the bar is not a reason to leave it out of the footer.
           <li><a href="/charities/">All charities</a></li>
         </ul>
       </div>
+      {% load landing_tags %}{% landing_footer_links as lp_links %}
+      {% if lp_links %}
+      <div class="footer-col">
+        <h4>Footy tipping</h4>
+        <ul>{% for title, url in lp_links %}<li><a href="{{ url }}">{{ title }}</a></li>{% endfor %}</ul>
+      </div>
+      {% endif %}
       <div class="footer-col">
         <h4>Company</h4>
         <ul>

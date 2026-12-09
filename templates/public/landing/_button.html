@@ -1,0 +1,7 @@
+{% comment %}
+One landing-page button. "#join" (or empty) opens the waiting-list sign-up on
+the page; someone already on the list is sent to their place on it instead.
+Expects: label, url, where (hero / mid / aside / sticky / closing, for GA4
+cta_click), optional style ("ghost" outlined, "dark" on lime).
+{% endcomment %}
+{% if not url or url == "#join" %}{% if wl_member %}<a class="lp-btn{% if style %} is-{{ style }}{% endif %}" href="{% url 'waitlist_home' %}" data-cta="{{ where }}">See your place on the list</a>{% else %}<a class="lp-btn{% if style %} is-{{ style }}{% endif %}" href="#join" data-wl-open="join" data-cta="{{ where }}">{{ label }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>{% endif %}{% else %}<a class="lp-btn{% if style %} is-{{ style }}{% endif %}" href="{{ url }}" data-cta="{{ where }}"{% if "://" in url %} rel="noopener"{% endif %}>{{ label }}{% if style != "ghost" %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>{% endif %}</a>{% endif %}

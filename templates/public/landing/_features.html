@@ -1,0 +1,7 @@
+{% include "public/landing/_heading.html" %}
+<ul class="lp-feats">{% for it in s.items %}
+  <li class="lp-feat {% cycle 'tone-deep' 'tone-lime' 'tone-pink' %}">
+    <span class="lp-ico" aria-hidden="true">{% cycle '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>' '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>' '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>' %}</span>
+    <h3>{{ it.title }}</h3>{% if it.text %}<p>{{ it.text }}</p>{% endif %}
+  </li>{% endfor %}
+</ul>

@@ -903,30 +903,75 @@ class Redirect(models.Model):
         return path
 
 
+class Audience(models.Model):
+    """Who a landing page is for: Workplaces, Schools, Sports clubs, Families,
+    Community groups (Ian's brief, 8 Dec 2026). Editable in HQ so more can be
+    added later — pubs, podcast comps — without a deploy. Each has its own
+    colour: the tag in a page's hero, its item in the "Footy tipping for" bar,
+    and its hub at /footy-tipping/<slug>/ listing every page made for it."""
+
+    name = models.CharField(max_length=60)
+    slug = models.SlugField(max_length=60, unique=True)
+    colour = models.CharField(max_length=7, default="#6B34B8")
+    ink = models.CharField(
+        max_length=7, default="#FFFFFF",
+        help_text="Text colour on the tag. White on dark colours, deep green on lime or pink.")
+    intro = models.TextField(blank=True, help_text="A line or two at the top of the audience's hub page.")
+    sort_order = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["sort_order", "name"]
+
+    def __str__(self):
+        return self.name
+
+    def get_absolute_url(self):
+        return f"/footy-tipping/{self.slug}/"
+
+
 class LandingPage(SeoFieldsMixin, models.Model):
-    """A content-rich page built from a template, served at /go/<slug>/.
+    """A keyword page built from a template, served at the site root:
+    /footy-tipping-app/, /workplace-footy-tipping/ (Ian's brief, 8 Dec 2026).
 
-    Asked for as "a way to create new landing pages with some templates to use
-    ... for SEO and AdWords" (8 Dec 2026). The words live in `content`, an
-    ordered list of sections described in `admin_panel.landing`; the layout is
-    the stylesheet's, never the editor's, so a page built in five minutes still
-    holds together on a phone.
+    Four templates — keyword landing page, evergreen guide, comparison, and
+    the long-form ultimate guide — share one look. The words live in
+    `content`, an ordered list of sections described in
+    `admin_panel.landing`; the layout is the stylesheet's, never the editor's,
+    so a page built in five minutes still holds together on a phone.
 
-    `slug` changes leave a redirect behind, as a story's do: an address that is
-    the target of a running ad campaign must not start 404ing because somebody
-    tidied the wording of it.
+    `slug` changes leave a redirect behind: an address that is the target of a
+    running ad must not start 404ing because somebody tidied the wording.
     """
 
-    PREFIX = "/go/"
+    PREFIX = "/"
+    KIND_LANDING, KIND_GUIDE, KIND_COMPARISON, KIND_ULTIMATE = "landing", "guide", "comparison", "ultimate"
+    GLOW_CHOICES = [("lime", "Lime (most pages)"), ("pink", "Pink (AFLW and NRLW pages)")]
 
     name = models.CharField(
         max_length=160,
-        help_text="What admins call this page. Never shown to visitors.",
+        help_text="What admins call this page, and the last step of its breadcrumb.",
     )
     slug = models.SlugField(max_length=120, unique=True)
-    template = models.CharField(max_length=20, default="campaign")
+    template = models.CharField(max_length=20, default=KIND_LANDING)
+    audience = models.ForeignKey(Audience, null=True, blank=True, on_delete=models.SET_NULL,
+                                 related_name="pages")
+    primary_keyword = models.CharField(
+        max_length=120, blank=True,
+        help_text="Internal only. The search this page is built to rank for; the checks use it.")
+    glow = models.CharField(max_length=10, choices=GLOW_CHOICES, default="lime")
+    is_app_page = models.BooleanField(
+        default=False, help_text="About the app itself: adds SoftwareApplication data for Google.")
+    show_in_footer = models.BooleanField(
+        default=False, help_text="Listed under Footy tipping in the site footer.")
+    redirect_from = models.CharField(
+        max_length=300, blank=True,
+        help_text="An old address (say a News draft) that should send people here once this page is live.")
+    related_pages = models.ManyToManyField("self", blank=True, symmetrical=False, related_name="+")
+    related_stories = models.ManyToManyField("NewsPost", blank=True, related_name="+")
     content = models.JSONField(default=list, blank=True)
     is_published = models.BooleanField(default=False)
+    published_at = models.DateTimeField(null=True, blank=True)
     views = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(default=timezone.now)
     updated_at = models.DateTimeField(auto_now=True)
@@ -953,12 +998,30 @@ class LandingPage(SeoFieldsMixin, models.Model):
         """What the waiting-list row records as where a sign-up came from."""
         return f"landing:{self.slug}"[:200]
 
+    def _hero(self) -> dict:
+        for s in self.content or []:
+            if s.get("type") == "hero":
+                return s
+        return {}
+
     @property
     def headline(self) -> str:
-        for s in self.content or []:
-            if s.get("type") == "hero" and s.get("headline"):
-                return s["headline"]
-        return self.name
+        """The H1 as one line of text: the white part and the lime part."""
+        h = self._hero()
+        text = " ".join(x for x in (h.get("headline", ""), h.get("headline_accent", "")) if x).strip()
+        return text or self.name
+
+    @property
+    def summary(self) -> str:
+        return self._hero().get("sub", "")
+
+    @property
+    def card_label(self) -> str:
+        """The small line over this page on a related-pages card."""
+        if self.audience_id:
+            return f"For {self.audience.name}"
+        return {"guide": "Guide", "comparison": "Compare", "ultimate": "The ultimate guide"}.get(
+            self.template, "Footy tipping")
 
     @classmethod
     def unique_slug(cls, text: str, *, exclude_pk=None) -> str:
@@ -967,7 +1030,53 @@ class LandingPage(SeoFieldsMixin, models.Model):
         qs = cls.objects.all()
         if exclude_pk:
             qs = qs.exclude(pk=exclude_pk)
-        while qs.filter(slug=slug).exists():
+        while qs.filter(slug=slug).exists() or slug_taken_by_site(slug):
             slug = f"{base}-{n}"
             n += 1
         return slug
+
+
+def slug_taken_by_site(slug: str) -> bool:
+    """Whether /<slug>/ already belongs to some other page of the site.
+
+    Landing pages live at the root, beside /pricing/ and /news/, so a page
+    called "pricing" would otherwise be unreachable (the real route wins) —
+    or worse, look published in HQ while visitors see something else."""
+    from django.urls import Resolver404, resolve
+
+    try:
+        match = resolve(f"/{slug}/")
+    except Resolver404:
+        return False
+    return match.url_name != "landing_page"
+
+
+class LandingLead(models.Model):
+    """An email left on a landing page in exchange for its PDF (the ultimate
+    guide's "Get the whole guide as a PDF"). Kept apart from the waiting list:
+    asking for a download is not asking to be told when GoodTip opens."""
+
+    page = models.ForeignKey(LandingPage, null=True, on_delete=models.SET_NULL, related_name="leads")
+    email = models.EmailField()
+    utm = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.email
+
+
+def _forget_live_landing_pages(**kwargs):
+    """The gate and the footer cache which landing pages are live; a save or
+    a delete makes them look again, so publishing takes effect at once."""
+    from django.core.cache import cache
+
+    cache.delete_many(["landing:live-slugs", "landing:footer-links"])
+
+
+models.signals.post_save.connect(_forget_live_landing_pages, sender=LandingPage,
+                                 dispatch_uid="landing-live-save")
+models.signals.post_delete.connect(_forget_live_landing_pages, sender=LandingPage,
+                                   dispatch_uid="landing-live-delete")

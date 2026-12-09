@@ -54,7 +54,10 @@ def _clean_choice(value: str, choices) -> str:
     return value if value in {c[0] for c in choices} else ""
 
 
-def start_signup(data, *, source_page: str = "coming-soon") -> Result:
+UTM_KEYS = ("utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content")
+
+
+def start_signup(data, *, source_page: str = "coming-soon", utm: dict | None = None) -> Result:
     """Take the sign-up form and email a code. Nothing is claimed yet.
 
     A brand-new address becomes a (still unverified) row straight away, because
@@ -88,7 +91,7 @@ def start_signup(data, *, source_page: str = "coming-soon") -> Result:
         with transaction.atomic():
             row = LaunchSignup.objects.select_for_update().filter(email=email).first()
             if row is None:
-                row = LaunchSignup(email=email, source_page=(source_page or "")[:200])
+                row = LaunchSignup(email=email, source_page=(source_page or "")[:200], utm=utm or {})
             elif row.code_sent_at and timezone.now() - row.code_sent_at < LaunchSignup.RESEND_AFTER:
                 return Result(False, "A code was only just sent — give it a moment, then try again.")
             if not row.is_verified:

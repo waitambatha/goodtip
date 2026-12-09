@@ -12,14 +12,14 @@ waiting list from it. View: admin_panel.landing_views.landing_list.
 {% block gx_crumbs %}<li><a href="{% url 'admin:hq_home' %}">HQ</a></li>{% endblock %}
 {% block gx_kicker %}HQ &middot; landing pages{% endblock %}
 {% block gx_title %}Landing pages <em>for ads and search</em>{% endblock %}
-{% block gx_lead %}Start from a template, replace the sample words, publish. Each page lives at its own address under /go/.{% endblock %}
+{% block gx_lead %}Start from a template, replace the sample words, publish. Each page lives at its own address, like goodtip.com.au/workplace-footy-tipping/, and is listed on its audience hub under /footy-tipping/.{% endblock %}
 {% block gx_board %}
 <div class="gx-score"><b>{{ live }}</b><span>Live</span></div>
 <div class="gx-score"><b>{{ drafts }}</b><span>Drafts</span></div>
 <div class="gx-score"><b>{{ signups }}</b><span>Sign-ups from them</span></div>
 {% endblock %}
 {% block gx_below %}
-<div class="lpa-top"><a class="gx-btn is-lime" href="{% url 'admin:hq_landing_new' %}"><svg aria-hidden="true"><use href="#ic-plus"/></svg>New landing page</a></div>
+<div class="lpa-top"><a class="gx-btn is-glass" href="{% url 'admin:hq_landing_audiences' %}">Audiences</a> <a class="gx-btn is-lime" href="{% url 'admin:hq_landing_new' %}"><svg aria-hidden="true"><use href="#ic-plus"/></svg>New landing page</a></div>
 {% endblock %}
 
 {% block gx_body %}
@@ -31,14 +31,17 @@ waiting list from it. View: admin_panel.landing_views.landing_list.
       <article class="lpa-card">
         <header>
           <span class="gx-pill{% if p.is_published %} is-ok{% endif %}"><i></i>{% if p.is_published %}Live{% else %}Draft{% endif %}</span>
-          <span class="lpa-tpl">{{ p.template_label }}</span>
+          <span class="lpa-tpl">{{ p.template_label }}{% if p.audience %} &middot; <i class="lpa-dot" style="background:{{ p.audience.colour }}"></i>{{ p.audience.name }}{% endif %}</span>
         </header>
         <h3><a href="{% url 'admin:hq_landing_edit' p.pk %}">{{ p.name }}</a></h3>
         <p class="lpa-head">{{ p.headline }}</p>
         <code class="lpa-url" title="{{ p.share_url }}">{{ p.get_absolute_url }}</code>
+        {% if p.primary_keyword %}<p class="lpa-kw">Keyword: <b>{{ p.primary_keyword }}</b></p>{% endif %}
+        {% if p.warnings %}<p class="lpa-warn">{{ p.warnings }} check{{ p.warnings|pluralize }} to look at</p>{% endif %}
         <dl class="lpa-nums">
           <div><dt>Opened</dt><dd>{{ p.views }}</dd></div>
           <div><dt>Joined</dt><dd>{{ p.signups }}</dd></div>
+          {% if p.lead_count %}<div><dt>PDFs</dt><dd>{{ p.lead_count }}</dd></div>{% endif %}
           <div><dt>Changed</dt><dd>{{ p.updated_at|date:"j M" }}</dd></div>
         </dl>
         <footer>

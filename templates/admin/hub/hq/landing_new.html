@@ -36,9 +36,23 @@ already reads as a finished page. View: admin_panel.landing_views.landing_new.
     <div class="gx-pane lpa-namerow">
       <div class="fld">
         <label for="lp-name">Page name</label>
-        <input id="lp-name" type="text" name="name" value="{{ name }}" maxlength="160" required placeholder="Workplaces, Google Ads, Feb">
+        <input id="lp-name" type="text" name="name" value="{{ name }}" maxlength="160" placeholder="Workplaces, Google Ads, Feb">
         <small class="fld-hint">For you and other admins. The address is made from it, and can be changed later.</small>
       </div>
+      <div class="fld">
+        <label for="lp-kw">Primary keyword</label>
+        <input id="lp-kw" type="text" name="primary_keyword" maxlength="120" placeholder="workplace footy tipping" value="{{ request.POST.primary_keyword }}">
+        <small class="fld-hint">The search this page is built for. Optional now, checked on the edit screen.</small>
+      </div>
+      <div class="fld">
+        <label for="lp-aud">Audience</label>
+        <select id="lp-aud" name="audience"><option value="">None</option>{% for a in audiences %}<option value="{{ a.pk }}">{{ a.name }}</option>{% endfor %}</select>
+      </div>
+      {% if stories %}<div class="fld">
+        <label for="lp-story">Or build it from a News &amp; blog story</label>
+        <select id="lp-story" name="story"><option value="">No, start from the sample words</option>{% for st in stories %}<option value="{{ st.pk }}">{{ st.title }}{% if not st.is_published %} (draft){% endif %}</option>{% endfor %}</select>
+        <small class="fld-hint">Copies the story's words and picture into the page, and sends the story's old address here once the page is live.</small>
+      </div>{% endif %}
       <button type="submit" class="gx-btn is-lime">Create page</button>
     </div>
   </section>

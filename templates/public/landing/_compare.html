@@ -1,0 +1,9 @@
+{% include "public/landing/_heading.html" %}
+<div class="lp-tablewrap">
+<table class="lp-compare">
+  <thead><tr><th scope="col">Feature</th><th scope="col">{{ s.col_a|default:"A typical comp" }}</th><th scope="col" class="is-us">{{ s.col_b|default:"Good Tip" }}</th></tr></thead>
+  <tbody>{% for r in s.rows %}<tr><th scope="row">{{ r.title }}</th>
+    <td>{% include "public/landing/_cell.html" with c=r.a %}</td><td class="is-us">{% include "public/landing/_cell.html" with c=r.b %}</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% if s.note %}<p class="lp-note">{{ s.note }}</p>{% endif %}

@@ -1,0 +1,4 @@
+<div class="lp-check">
+  <div class="lp-check-head">{% if s.heading %}<h3>{{ s.heading }}</h3>{% endif %}{% if s.cta_label and s.cta_url %}<a href="{{ s.cta_url }}" class="lp-btn is-ghost is-small" data-cta="mid">{{ s.cta_label }}</a>{% endif %}</div>
+  <ul>{% for it in s.items %}<li><label><input type="checkbox"> <span>{{ it.title }}</span></label></li>{% endfor %}</ul>
+</div>

@@ -10,6 +10,7 @@ Credentials come from the ``STAGING_GATE_USERS`` env var as
 client. Flip ``STAGING_GATE=false`` (or unset it) at launch to open the site;
 no code change needed.
 """
+import re
 
 import hmac
 
@@ -77,7 +78,7 @@ HOLDING_SHOWCASES = (
 # public/base.html to wear the stripped lockdown nav rather than the site's
 # full menu — the one way out of a real page is back to the trailer, not
 # sideways into News while actually looking at Pricing.
-HOLDING_REAL_PAGES = ("/about/", "/terms/", "/privacy/", "/pricing/", "/news/", "/go/")
+HOLDING_REAL_PAGES = ("/about/", "/terms/", "/privacy/", "/pricing/", "/news/", "/go/", "/footy-tipping/")
 # "/go/" (8 Dec 2026): landing pages built in HQ for ads and search. An ad that
 # lands on a password box or the trailer is money spent on nothing, so a
 # PUBLISHED landing page is public whenever the coming-soon pages are. Drafts
@@ -151,6 +152,28 @@ def has_gate_access(request):
     return name in _credentials()
 
 
+_ROOT_SLUG = re.compile(r"^/([a-z0-9][a-z0-9-]*)/$")
+LIVE_LANDING_KEY = "landing:live-slugs"
+
+
+def is_live_landing(path: str) -> bool:
+    """Whether `path` is a published landing page at the site root. The set
+    of live slugs is cached for a minute and dropped whenever a landing page
+    is saved or deleted (admin_panel.signals), so this costs no query per
+    request and a page is reachable the moment it is published."""
+    m = _ROOT_SLUG.match(path or "")
+    if not m:
+        return False
+    from django.core.cache import cache
+
+    live = cache.get(LIVE_LANDING_KEY)
+    if live is None:
+        from admin_panel.models import LandingPage
+        live = set(LandingPage.objects.filter(is_published=True).values_list("slug", flat=True))
+        cache.set(LIVE_LANDING_KEY, live, 60)
+    return m.group(1) in live
+
+
 class StagingGateMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
@@ -188,6 +211,13 @@ class StagingGateMiddleware:
         if request.path.startswith(HOLDING_REAL_PAGES) and request.method in ("GET", "HEAD"):
             return self.get_response(request)
         if request.path.startswith(NEWS_MEDIA_PREFIX) and request.method in ("GET", "HEAD"):
+            return self.get_response(request)
+        # Landing pages at the root (Ian's brief: "Live on production, not
+        # behind coming soon ... return their own content with a 200"), and
+        # the email form on the ultimate guide's PDF block.
+        if is_live_landing(request.path) and request.method in ("GET", "HEAD"):
+            return self.get_response(request)
+        if request.path.startswith("/landing-pdf/") and request.method == "POST":
             return self.get_response(request)
         slug = _showcase_for(request.path)
         if slug and request.method in ("GET", "HEAD"):

@@ -26,6 +26,7 @@ as tabs. View: admin_panel.views.seo_list.
     <button type="button" class="gx-tab" role="tab" data-gx-tab="health" aria-selected="true">{% translate "What needs doing" %}</button>
     <button type="button" class="gx-tab" role="tab" data-gx-tab="pages">{% translate "Pages" %} <em>{{ pages|length }}</em></button>
     <button type="button" class="gx-tab" role="tab" data-gx-tab="stories">{% translate "Stories" %} <em>{{ posts|length }}</em></button>
+    <button type="button" class="gx-tab" role="tab" data-gx-tab="landing">{% translate "Landing pages" %} <em>{{ landing_pages|length }}</em></button>
   </div>
 
   <div class="gx-pane" data-gx-pane="health">
@@ -88,6 +89,30 @@ as tabs. View: admin_panel.views.seo_list.
       </table>
     </div>
     {% else %}<div class="gx-empty"><b>{% translate "No stories yet" %}</b></div>{% endif %}
+  </div>
+
+  <div class="gx-pane" data-gx-pane="landing">
+    <p class="gx-note" style="margin-bottom:14px">{% translate "Keyword pages for ads and search. Their search settings, and the brief's checks, live in each page's editor." %}</p>
+    {% if landing_pages %}
+    <div class="gx-tablewrap">
+      <table class="gx-table" data-gx-rowlinks>
+        <thead><tr><th>{% translate "Page" %}</th><th>{% translate "Address" %}</th><th>{% translate "State" %}</th><th></th></tr></thead>
+        <tbody>
+        {% for p in landing_pages %}
+        <tr data-href="{% url 'admin:hq_landing_edit' p.id %}">
+          <td class="is-name"><a href="{% url 'admin:hq_landing_edit' p.id %}">{{ p.name }}</a><small class="gx-tlabel" style="font-family:inherit">{% if p.primary_keyword %}{{ p.primary_keyword }}{% else %}{% translate "No primary keyword yet" %}{% endif %}</small></td>
+          <td><code class="gx-code">{{ p.get_absolute_url }}</code></td>
+          <td>{% if not p.is_published %}<span class="gx-pill"><i></i>{% translate "draft" %}</span> {% endif %}
+            {% if not p.robots_index %}<span class="gx-pill is-wait"><i></i>{% translate "not indexed" %}</span>
+            {% elif p.warnings %}<span class="gx-pill is-wait"><i></i>{{ p.warnings }} {% translate "to check" %}</span>
+            {% else %}<span class="gx-pill is-ok"><i></i>{% translate "checks pass" %}</span>{% endif %}</td>
+          <td class="gx-acts"><a class="gx-mini" href="{% url 'admin:hq_landing_edit' p.id %}">{% translate "Edit" %}</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<div class="gx-empty"><b>{% translate "No landing pages yet" %}</b></div>{% endif %}
   </div>
 </section>
 {% endblock %}
