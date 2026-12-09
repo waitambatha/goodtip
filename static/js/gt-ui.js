@@ -585,3 +585,54 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 })();
+
+/* ---------------------------------------------------------------------------
+ * NO BLANK PAGES (client, 9 Dec 2026: "My Tips was having nothing, then I
+ * refreshed and it all came"). Every page that swaps itself in place
+ * (#tipsPage, #boardPage, #ladderPage ... hx-select on a boosted wrapper)
+ * fades the old content out with .htmx-swapping / .htmx-settling, which
+ * app.css draws at opacity 0. Two ways that left a page whose content was
+ * all there and invisible:
+ *
+ *   1. Back / forward. htmx keeps a snapshot of each page for history, and
+ *      the snapshot could be taken while the region was mid-fade, so going
+ *      back restored it with the fade class still on. The browser's own
+ *      back-forward cache can do the same. Both are cleared on restore.
+ *
+ *   2. An answer without the region in it. A boosted link that ended on a
+ *      different kind of page (sign-in, the gate, an error page) gave
+ *      hx-select nothing to pick, and htmx swapped that nothing in. Such an
+ *      answer is now opened as a normal page load instead.
+ * ------------------------------------------------------------------------- */
+(function () {
+  'use strict';
+
+  function unstick() {
+    document.querySelectorAll('.htmx-swapping, .htmx-settling').forEach(function (el) {
+      el.classList.remove('htmx-swapping', 'htmx-settling');
+    });
+  }
+
+  document.addEventListener('htmx:historyRestore', unstick);
+  window.addEventListener('popstate', function () { setTimeout(unstick, 0); setTimeout(unstick, 700); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) unstick(); });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', unstick);
+  } else {
+    unstick();
+  }
+
+  document.addEventListener('htmx:beforeSwap', function (e) {
+    var d = e.detail || {};
+    if (!d.shouldSwap || !d.xhr || !d.elt || !d.elt.closest) return;
+    var holder = d.elt.closest('[hx-select]');
+    var sel = holder && holder.getAttribute('hx-select');
+    if (!sel || sel === 'unset' || sel.charAt(0) !== '#') return;
+    var html = d.xhr.responseText || '';
+    var id = sel.slice(1);
+    if (html.indexOf('id="' + id + '"') !== -1 || html.indexOf("id='" + id + "'") !== -1) return;
+    d.shouldSwap = false;
+    var verb = d.requestConfig && d.requestConfig.verb;
+    window.location.href = (verb === 'get' && d.xhr.responseURL) ? d.xhr.responseURL : window.location.href;
+  });
+})();
