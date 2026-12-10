@@ -8,6 +8,7 @@ for the row. Public addresses (Ian's brief, 8 Dec 2026):
     /go/<slug>/                   the first addresses (8 Dec), now a 301
 """
 import json
+import re
 import os
 import uuid
 
@@ -549,6 +550,8 @@ def _prepare(sections) -> list:
         if t == "showcase":
             showcase += 1
             s["flip"] = s.get("flip") or showcase % 2 == 0
+        if t == "html" and s.get("html"):
+            s["html"], s["subtoc"] = _anchor_h2s(s["html"])
         if t in ("text", "answer", "html", "table", "faq", "steps", "compare") and s.get("heading"):
             from django.utils.text import slugify
             s["anchor"] = slugify(s["heading"])[:60] or f"s{len(out)}"
@@ -579,6 +582,37 @@ def _prepare(sections) -> list:
 
 DARK_BLOCKS = {"showcase", "midcta", "chapter"}
 
+_H2 = re.compile(r"<h2(\s[^>]*)?>(.*?)</h2>", re.S | re.I)
+
+
+def _anchor_h2s(html: str):
+    """Give each H2 in imported story text an id, and list them, so a guide
+    built from a story still gets its "On this page" contents."""
+    from django.utils.html import strip_tags
+    from django.utils.text import slugify
+
+    found, used = [], set()
+
+    def add_id(m):
+        attrs, inner = m.group(1) or "", m.group(2)
+        label = strip_tags(inner).strip()
+        if not label:
+            return m.group(0)
+        anchor = re.search(r'\bid="([^"]+)"', attrs)
+        if anchor:
+            slug = anchor.group(1)
+        else:
+            base = slug = slugify(label)[:60] or f"part-{len(found) + 1}"
+            n = 2
+            while slug in used:
+                slug, n = f"{base}-{n}", n + 1
+            attrs += f' id="{slug}"'
+        used.add(slug)
+        found.append({"anchor": slug, "heading": label})
+        return f"<h2{attrs}>{inner}</h2>"
+
+    return _H2.sub(add_id, html), found
+
 
 def _related(page) -> list:
     """Two or three cards: picked pages and stories, else pages for the same
@@ -595,6 +629,17 @@ def _related(page) -> list:
         for p in same or list(qs[:3]):
             cards.append({"label": p.card_label, "title": p.headline, "url": p.get_absolute_url()})
     return cards[:3]
+
+
+def _toc(body) -> list:
+    out = []
+    for s in body:
+        if s["type"] == "chapter":
+            continue
+        if s.get("anchor") and s.get("heading"):
+            out.append({"anchor": s["anchor"], "heading": s["heading"]})
+        out.extend(s.get("subtoc") or [])
+    return out
 
 
 def landing_page(request, slug: str):
@@ -645,7 +690,7 @@ def landing_page(request, slug: str):
         "crumbs": crumbs,
         "audiences": Audience.objects.filter(is_active=True),
         "related": _related(page),
-        "toc": [s for s in body if s.get("anchor") and s["type"] != "chapter" and s.get("heading")],
+        "toc": _toc(body),
         "chapters": [s for s in body if s["type"] == "chapter"],
         "read_minutes": landing.read_minutes(page.content or []),
         "updated": page.updated_at,

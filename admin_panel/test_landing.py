@@ -350,3 +350,16 @@ class LandingBriefFollowUpTests(TestCase):
         page.refresh_from_db()
         self.assertIs(page.content[i]["daytime"], True)
         self.assertIn("lp-glow is-day", self.client.get("/d-page/").content.decode())
+
+
+class ImportedStoryContentsTests(TestCase):
+    def test_imported_h2s_become_the_guide_contents(self):
+        content = landing.starter_content("guide")
+        body = landing.blank_section("html")
+        body["html"] = "<h2>How it works</h2><p>a</p><h2>How it works</h2><h2 id='x'>Kept</h2>"
+        LandingPage.objects.create(name="g", slug="g-page", template="guide", is_published=True,
+                                   content=[content[0], body, content[-1]])
+        html = self.client.get("/g-page/").content.decode()
+        self.assertIn('<h2 id="how-it-works">', html)
+        self.assertIn('<h2 id="how-it-works-2">', html)
+        self.assertIn('href="#how-it-works-2"', html)
