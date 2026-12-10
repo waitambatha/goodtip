@@ -631,6 +631,27 @@ def _related(page) -> list:
     return cards[:3]
 
 
+def _share_url(request, path: str) -> str:
+    """The page's own address on the non-www host (brief: "Self-referencing
+    canonical on non-www https://goodtip.com.au")."""
+    host = request.get_host().split(":")[0]
+    if host.startswith("www."):
+        host = host[4:]
+    scheme = "https" if request.is_secure() or host.endswith("goodtip.com.au") else request.scheme
+    return f"{scheme}://{host}{path}"
+
+
+def _share_image(request, page, hero) -> str:
+    url = ""
+    if page.og_image:
+        try:
+            url = page.og_image.url
+        except ValueError:
+            url = ""
+    url = url or hero.get("image_url") or ""
+    return request.build_absolute_uri(url) if url else ""
+
+
 def _toc(body) -> list:
     out = []
     for s in body:
@@ -703,6 +724,8 @@ def landing_page(request, slug: str):
         "meta_title": page.meta_title or page.headline,
         "meta_description": page.meta_description or landing.first_text(page.content or []),
         "is_preview": not page.is_published,
+        "share_url": _share_url(request, page.get_absolute_url()),
+        "share_image_url": _share_image(request, page, hero),
         "wl_source": page.source_tag,
         "wl_member": waitlist.current_member(request),
         **launch_signup_context(),

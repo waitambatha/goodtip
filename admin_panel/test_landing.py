@@ -363,3 +363,17 @@ class ImportedStoryContentsTests(TestCase):
         self.assertIn('<h2 id="how-it-works">', html)
         self.assertIn('<h2 id="how-it-works-2">', html)
         self.assertIn('href="#how-it-works-2"', html)
+
+
+class LandingShareTagsTests(TestCase):
+    @override_settings(ALLOWED_HOSTS=["www.goodtip.com.au", "goodtip.com.au", "testserver"])
+    def test_canonical_and_share_card(self):
+        content = landing.starter_content("landing")
+        content[0]["image"] = "/static/img/x.png"
+        LandingPage.objects.create(name="s", slug="s-page", is_published=True, content=content,
+                                   meta_title="Share me")
+        html = self.client.get("/s-page/", HTTP_HOST="www.goodtip.com.au", secure=True).content.decode()
+        self.assertEqual(html.count('rel="canonical"'), 1)
+        self.assertIn('<link rel="canonical" href="https://goodtip.com.au/s-page/">', html)
+        self.assertIn('property="og:image" content="https://www.goodtip.com.au/static/img/x.png"', html)
+        self.assertIn('name="twitter:card" content="summary_large_image"', html)

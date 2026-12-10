@@ -1,0 +1,13 @@
+{% comment %}Share card, canonical and type for a landing page (brief, "SEO and technical requirements"). Every value falls back like a story's (partials/_news_og.html): the page's own SEO fields, then its headline and first line, then the hero picture. The canonical is the page's own address on the non-www host unless one is set in Search & social, which admin_panel.seo.apply_to_html then puts in its place.{% endcomment %}
+<link rel="canonical" href="{{ share_url }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Good Tip">
+<meta property="og:url" content="{{ share_url }}">
+<meta property="og:title" content="{{ page.og_title|default:meta_title }}">
+<meta property="og:description" content="{{ page.og_description|default:meta_description|truncatechars:200 }}">
+{% if share_image_url %}<meta property="og:image" content="{{ share_image_url }}">{% if hero.image_alt and not page.og_image %}
+<meta property="og:image:alt" content="{{ hero.image_alt }}">{% endif %}{% endif %}
+<meta name="twitter:card" content="{% if share_image_url %}summary_large_image{% else %}summary{% endif %}">
+<meta name="twitter:title" content="{{ page.og_title|default:meta_title }}">
+<meta name="twitter:description" content="{{ page.og_description|default:meta_description|truncatechars:200 }}">
+{% if share_image_url %}<meta name="twitter:image" content="{{ share_image_url }}">{% endif %}
