@@ -7,8 +7,10 @@ pages"). Same look as the pages themselves, from gt-landing.css.
 {% endcomment %}
 {% block title %}Footy tipping for {{ audience.name|default:"everyone" }} · Good Tip{% endblock %}
 {% block meta_description %}{% if audience.intro %}{{ audience.intro }}{% else %}Guides, comparisons and pages about running a footy tipping comp{% if audience %} for {{ audience.name|lower }}{% endif %}, from Good Tip.{% endif %}{% endblock %}
-{% block body_class %}page-landing lp-kind-hub{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/gt-landing.css' %}">
+{% block body_class %}page-landing lp-kind-hub no-page-loader{% endblock %}
+{% comment %}No splash: Ian's brief wants the page painted in under 2.5 s on a phone, and the sport loader holds 2.6 s.{% endcomment %}
+{% block page_loader %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/gt-landing.css' %}">{% include "public/landing/_font_preload.html" %}
   <link rel="stylesheet" href="{% static 'css/gt-trailer.css' %}">
   <link rel="stylesheet" href="{% static 'css/gt-waitlist.css' %}">
   <script src="{% static 'js/gt-waitlist.js' %}" defer></script>

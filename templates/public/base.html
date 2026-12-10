@@ -34,6 +34,7 @@
 
   <div class="scroll-progress" aria-hidden="true"><i></i></div>
 
+  {% block page_loader %}
   <!-- SPORT LOADER (alternates per load) -->
   <div class="loader" id="loader" role="status" aria-label="Loading"
        data-min="2600" data-cycle-sports data-full-shot>
@@ -45,6 +46,7 @@
       <div class="loader-bar"><i></i></div>
     </div>
   </div>
+  {% endblock %}
 
   {% comment %}
   LOCKDOWN'S REAL PAGES wear the coming-soon pages' one bar and footer, not

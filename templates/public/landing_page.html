@@ -25,13 +25,16 @@ faq_open, and a sign-up waitlist_signup (gt-landing.js, gt-waitlist.js).
 {% block title %}{{ meta_title }}{% endblock %}
 {% block meta_description %}{{ meta_description }}{% endblock %}
 {% block loader_task %}Loading{% endblock %}
-{% block body_class %}page-landing lp-kind-{{ kind }} glow-{{ page.glow }}{% endblock %}
+{% block body_class %}page-landing lp-kind-{{ kind }} glow-{{ page.glow }} no-page-loader{% endblock %}
+{% comment %}No splash: Ian's brief wants the page painted in under 2.5 s on a phone, and the sport loader holds 2.6 s.{% endcomment %}
+{% block page_loader %}{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/gt-landing.css' %}">
   <link rel="stylesheet" href="{% static 'css/gt-trailer.css' %}">
   <link rel="stylesheet" href="{% static 'css/gt-waitlist.css' %}">
   <script src="{% static 'js/gt-waitlist.js' %}" defer></script>
   <script src="{% static 'js/gt-landing.js' %}" defer></script>
-  {% if hero.image_url %}<link rel="preload" as="image" href="{{ hero.image_url }}" fetchpriority="high">{% endif %}
+  {% if hero.image_webp %}<link rel="preload" as="image" href="{{ hero.image_webp }}" type="image/webp" fetchpriority="high">{% elif hero.image_url %}<link rel="preload" as="image" href="{{ hero.image_url }}" fetchpriority="high">{% endif %}
+  {% include "public/landing/_font_preload.html" %}
   {% for block in schema %}<script type="application/ld+json">{{ block|safe }}</script>
   {% endfor %}{% endblock %}
 
@@ -72,9 +75,9 @@ faq_open, and a sign-up waitlist_signup (gt-landing.js, gt-waitlist.js).
       {% if choose %}{% include "public/landing/_choose.html" with s=choose %}{% endif %}
       {% if stats and kind == "landing" %}{% include "public/landing/_stats.html" with s=stats in_hero=1 %}{% endif %}
     </div>
-    {% if hero.image_url and kind != "ultimate" %}<figure class="lp-hero-img"><img src="{{ hero.image_url }}" alt="{{ hero.image_alt }}" width="1600" height="840" fetchpriority="high"></figure>{% endif %}
+    {% if hero.image_url and kind != "ultimate" %}<figure class="lp-hero-img"><picture>{% if hero.image_webp %}<source srcset="{{ hero.image_webp }}" type="image/webp">{% endif %}<img src="{{ hero.image_url }}" alt="{{ hero.image_alt }}" width="1600" height="840" fetchpriority="high"></picture></figure>{% endif %}
   </div>
-  {% if hero.image_url and kind == "ultimate" %}<div class="lp-in"><figure class="lp-hero-wide"><img src="{{ hero.image_url }}" alt="{{ hero.image_alt }}" width="2400" height="1100" fetchpriority="high"></figure></div>{% endif %}
+  {% if hero.image_url and kind == "ultimate" %}<div class="lp-in"><figure class="lp-hero-wide"><picture>{% if hero.image_webp %}<source srcset="{{ hero.image_webp }}" type="image/webp">{% endif %}<img src="{{ hero.image_url }}" alt="{{ hero.image_alt }}" width="2400" height="1100" fetchpriority="high"></picture></figure></div>{% endif %}
 </header>
 
 {% if stats and kind == "guide" %}<div class="lp-statbar">{% include "public/landing/_stats.html" with s=stats %}</div>{% endif %}

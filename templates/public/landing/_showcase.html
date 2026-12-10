@@ -6,7 +6,7 @@
   </div>
   <div class="lp-phone" aria-hidden="{% if s.image_url %}false{% else %}true{% endif %}">
     <div class="lp-phone-screen">
-      {% if s.image_url %}<img src="{{ s.image_url }}" alt="{{ s.image_alt }}" loading="lazy" width="360" height="720">
+      {% if s.image_url %}<picture>{% if s.image_webp %}<source srcset="{{ s.image_webp }}" type="image/webp">{% endif %}<img src="{{ s.image_url }}" alt="{{ s.image_alt }}" loading="lazy" width="360" height="720"></picture>
       {% else %}
       <div class="lp-mock"><small>Round 7 · The office comp</small><b>Your ladder</b>
         <ol><li class="me"><span>1 Priya</span><span>48</span></li><li></li><li></li><li></li></ol>

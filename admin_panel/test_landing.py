@@ -10,6 +10,8 @@ from django.urls import reverse
 
 from . import landing
 from .models import Audience, LandingLead, LandingPage, NewsPost, Redirect, slug_taken_by_site
+from goodtip.testing import temp_media
+
 from .tests import sign_in_to_hq
 
 User = get_user_model()
@@ -28,7 +30,7 @@ def _edit_post(page, **extra):
         if s.get("on", True):
             data[f"s{i}_on"] = "1"
         for f in landing.SECTION_TYPES[s["type"]]["fields"]:
-            if f in ("image", "flip"):
+            if f in ("image", "flip", "daytime"):
                 continue
             data[f"s{i}_{f}"] = s.get(f, "")
         for n, it in enumerate(s.get("items") or []):
@@ -259,3 +261,92 @@ class LandingBriefTests(TestCase):
         self._page()
         self.assertEqual(self.client.get("/workplace-footy-tipping/").status_code, 200)
         self.assertEqual(self.client.get("/footy-tipping/workplaces/").status_code, 200)
+
+
+@override_settings(MEDIA_ROOT=temp_media())
+class LandingBriefFollowUpTests(TestCase):
+    """The rest of the brief (10 Dec 2026)."""
+
+    def setUp(self):
+        self.admin = User.objects.create_superuser(
+            email="lpc@goodtip.test", password="Str0ng!pass", display_name="LPC")
+        self.work = Audience.objects.get_or_create(slug="workplaces", defaults={"name": "Workplaces"})[0]
+
+    def test_no_splash_loader_on_landing_pages(self):
+        LandingPage.objects.create(name="a", slug="a-page", is_published=True, content=landing.starter_content("landing"))
+        html = self.client.get("/a-page/").content.decode()
+        self.assertNotIn('id="loader"', html)
+        self.assertIn("fonts.googleapis.com/css2?family=Archivo+Black", html.split("</head>")[0])
+        self.assertIn('id="loader"', self.client.get("/").content.decode())
+
+    def test_workplace_pages_carry_the_founding_line(self):
+        content = landing.starter_content("landing")
+        for s in content:
+            if s["type"] == "midcta":
+                s["text"] = "One line."
+        LandingPage.objects.create(name="w", slug="w-page", audience=self.work, is_published=True, content=content)
+        self.assertIn(landing.FOUNDING_LINE, self.client.get("/w-page/").content.decode())
+
+    def test_uploaded_jpg_gets_a_webp_beside_it(self):
+        from io import BytesIO
+
+        from django.core.files.storage import default_storage
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+
+        from . import landing_views
+
+        buf = BytesIO()
+        Image.new("RGB", (2000, 1000), "green").save(buf, "JPEG")
+        name = landing_views._save_file(SimpleUploadedFile("hero.jpg", buf.getvalue(), "image/jpeg"), "image")
+        self.assertTrue(name.startswith("landing/img/"))
+        self.assertTrue(default_storage.exists(landing_views.webp_name(name)))
+        with default_storage.open(landing_views.webp_name(name)) as f, Image.open(f) as im:
+            self.assertEqual((im.format, im.width), ("WEBP", 1600))
+        self.assertTrue(landing_views.webp_url(name).endswith(".webp"))
+        self.assertEqual(landing_views.webp_url("landing/old.jpg"), "")
+
+    def test_publishing_a_rebuilt_story_retires_it_and_relinks_others(self):
+        sign_in_to_hq(self.client, self.admin)
+        story = NewsPost.objects.create(title="Footy tipping app", slug="footy-tipping-app", body="<p>x</p>",
+                                        is_published=True)
+        other = NewsPost.objects.create(title="Other", slug="other", is_published=True,
+                                        body='<p><a href="/news/footy-tipping-app/">app</a> and '
+                                             '<a href="https://goodtip.com.au/news/footy-tipping-app">app</a></p>')
+        page = LandingPage.objects.create(name="App", slug="footy-tipping-app", redirect_from="/news/footy-tipping-app/",
+                                          content=landing.starter_content("landing"))
+        self.client.post(reverse("admin:hq_landing_toggle", args=[page.pk]))
+        story.refresh_from_db()
+        other.refresh_from_db()
+        self.assertFalse(story.is_published)
+        self.assertNotIn("/news/footy-tipping-app", other.body)
+        self.assertEqual(other.body.count("/footy-tipping-app/"), 2)
+        r = self.client.get("/news/footy-tipping-app/")
+        self.client.logout()
+        r = self.client.get("/news/footy-tipping-app/")
+        self.assertEqual((r.status_code, r["Location"]), (301, "/footy-tipping-app/"))
+
+    def test_migration_moves_the_three_drafts_once(self):
+        import importlib
+
+        from django.apps import apps
+
+        mod = importlib.import_module("admin_panel.migrations.0017_move_news_drafts")
+        NewsPost.objects.create(title="Workplace footy tipping", slug="workplace-footy-tipping",
+                                body="<p>Run it at work.</p>", is_published=True)
+        mod.move(apps, None)
+        mod.move(apps, None)
+        page = LandingPage.objects.get()
+        self.assertEqual((page.slug, page.template, page.audience, page.is_published, page.redirect_from),
+                         ("workplace-footy-tipping", "landing", self.work, False, "/news/workplace-footy-tipping/"))
+        self.assertIn("Run it at work.", page.content[1]["html"])
+
+    def test_daytime_band_is_a_tick_box(self):
+        page = LandingPage.objects.create(name="d", slug="d-page", is_published=True,
+                                          content=landing.starter_content("landing"))
+        i = next(n for n, s in enumerate(page.content) if s["type"] == "midcta")
+        sign_in_to_hq(self.client, self.admin)
+        self.client.post(reverse("admin:hq_landing_edit", args=[page.pk]), _edit_post(page, **{f"s{i}_daytime": "1"}))
+        page.refresh_from_db()
+        self.assertIs(page.content[i]["daytime"], True)
+        self.assertIn("lp-glow is-day", self.client.get("/d-page/").content.decode())

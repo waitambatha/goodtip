@@ -147,7 +147,50 @@ def _save_file(upload, kind) -> str:
         raise ValueError("Pictures must be JPG, PNG, WebP, AVIF, GIF or SVG.")
     if upload.size > IMAGE_MAX_BYTES:
         raise ValueError("That picture is over 10 MB. Try a smaller one.")
+    if suffix in WEBP_FROM:
+        # Brief: "served as WebP or AVIF with JPG fallback". The upload is kept
+        # as the fallback, and a WebP beside it (at most 1600 px wide, the
+        # hero size) is what modern browsers fetch. Only pictures under
+        # landing/img/ have one, so older uploads never point at a missing file.
+        name = default_storage.save(f"landing/img/{uuid.uuid4().hex[:12]}{suffix}", upload)
+        try:
+            _write_webp(upload, name)
+        except Exception:  # noqa: BLE001 — no WebP means the original is served, not a failed save
+            pass
+        return name
     return default_storage.save(f"landing/{uuid.uuid4().hex[:12]}{suffix}", upload)
+
+
+WEBP_FROM = {".jpg", ".jpeg", ".png"}
+
+
+def _write_webp(upload, name: str) -> None:
+    from io import BytesIO
+
+    from django.core.files.base import ContentFile
+    from PIL import Image, ImageOps
+
+    upload.seek(0)
+    with Image.open(upload) as im:
+        im = ImageOps.exif_transpose(im)
+        if im.width > 1600:
+            im = im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS)
+        if im.mode not in ("RGB", "RGBA"):
+            im = im.convert("RGBA" if "A" in im.getbands() else "RGB")
+        out = BytesIO()
+        im.save(out, "WEBP", quality=80, method=4)
+    default_storage.save(webp_name(name), ContentFile(out.getvalue()))
+
+
+def webp_name(name: str) -> str:
+    return os.path.splitext(name)[0] + ".webp"
+
+
+def webp_url(value: str) -> str:
+    """The WebP made beside an uploaded picture, or "" when there is none."""
+    if value and value.startswith("landing/img/") and os.path.splitext(value)[1].lower() in WEBP_FROM:
+        return file_url(webp_name(value))
+    return ""
 
 
 def file_url(value: str) -> str:
@@ -186,7 +229,7 @@ def _editor_rows(page) -> list:
             fields.append({
                 "key": f, "label": landing.FIELD_LABELS.get(f, f),
                 "value": sec.get(f, ""), "long": f in landing.LONG_FIELDS,
-                "is_image": f == "image", "is_file": f == "file", "is_check": f == "flip",
+                "is_image": f == "image", "is_file": f == "file", "is_check": f in landing.CHECK_FIELDS,
                 "is_url": f in landing.URL_FIELDS, "is_html": f == "html",
                 "file_url": file_url(sec.get(f, "")) if f in ("image", "file") else "",
             })
@@ -330,11 +373,41 @@ def _redirect_old_address(page, user) -> str:
         old += "/"
     if old == page.get_absolute_url():
         return ""
-    row, made = Redirect.objects.get_or_create(old_path=old, defaults={
+    _row, made = Redirect.objects.get_or_create(old_path=old, defaults={
         "new_path": page.get_absolute_url(), "is_permanent": True,
         "note": f"Moved into landing page {page.name}", "created_by": user,
     })
-    return f"{old} now redirects here." if made else ""
+    # Redirects only answer a 404 (a live route always wins), so the story
+    # the page was rebuilt from is taken down, or it would keep being served
+    # at its old address as a duplicate of this page.
+    retired = 0
+    if old.startswith("/news/"):
+        retired = NewsPost.objects.filter(slug=old[len("/news/"):].strip("/"), is_published=True).update(is_published=False)
+    linked = _relink_stories(old, page.get_absolute_url())
+    note = f"{old} now redirects here." if (made or retired) else ""
+    if retired:
+        note += " The old story is unpublished (kept in News & blog as a draft)."
+    if linked:
+        note += f" Links in {linked} other stor{'y' if linked == 1 else 'ies'} now point straight here."
+    return note.strip()
+
+
+def _relink_stories(old: str, new: str) -> int:
+    """Brief: "Update the internal links in other stories to point straight to
+    the new addresses." Rewrites href="/news/x/" (and the absolute and
+    no-slash forms) in every story body, so readers skip the redirect hop."""
+    from django.db.models import Value
+    from django.db.models.functions import Replace
+
+    bare = old.rstrip("/")
+    forms = [(f'"{old}', f'"{new}'), (f'"{bare}"', f'"{new}"'),
+             (f"goodtip.com.au{old}", f"goodtip.com.au{new}"), (f'goodtip.com.au{bare}"', f'goodtip.com.au{new}"')]
+    touched = set()
+    for before, after in forms:
+        qs = NewsPost.objects.filter(body__contains=before)
+        touched.update(qs.values_list("pk", flat=True))
+        qs.update(body=Replace("body", Value(before), Value(after)))
+    return len(touched)
 
 
 @requires("landing.edit", "Duplicate a landing page")
@@ -458,6 +531,7 @@ def _prepare(sections) -> list:
         s["template"] = f"public/landing/_{t}.html"
         if s.get("image"):
             s["image_url"] = file_url(s["image"])
+            s["image_webp"] = webp_url(s["image"])
         if s.get("file"):
             s["file_url"] = file_url(s["file"])
         for key in ("body", "intro") if t not in ("steps", "chapter") else ():
@@ -535,6 +609,11 @@ def landing_page(request, slug: str):
     closing = next((s for s in sections if s["type"] == "cta"), None)
     stats = next((s for s in body if s["type"] == "stats"), None) if page.template in ("landing", "guide") else None
     choose = next((s for s in body if s["type"] == "choose"), None) if page.template == "comparison" else None
+    if page.audience_id and page.audience.slug == "workplaces":
+        # Brief, page structure 10: "Workplace pages add the founding rate line."
+        for s in body:
+            if s["type"] == "midcta" and "founding" not in (s.get("text") or "").lower():
+                s["founding"] = landing.FOUNDING_LINE
     if stats:
         body.remove(stats)
     if choose:

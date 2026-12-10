@@ -39,6 +39,8 @@ from django.utils.safestring import mark_safe
 # so an ad click converts without leaving the page it landed on.
 JOIN = "#join"
 DEFAULT_CTA = "Join the waiting list"
+#: Shown under the call-to-action band on workplace pages (brief, page structure 10).
+FOUNDING_LINE = "Founding organisations lock in their rate before 31 January 2027."
 
 # ---------------------------------------------------------------------------
 # Blocks
@@ -145,7 +147,7 @@ SECTION_TYPES = {
     "midcta": {
         "label": "Call to action band",
         "help": "A band in the floodlight glow with one line and the button.",
-        "fields": ["heading", "headline_accent", "text", "cta_label", "cta_url"], "items": 0,
+        "fields": ["heading", "headline_accent", "text", "cta_label", "cta_url", "daytime"], "items": 0,
     },
     "minicta": {
         "label": "Small call to action",
@@ -170,6 +172,9 @@ SECTION_TYPES = {
     },
 }
 
+#: Tick boxes rather than words.
+CHECK_FIELDS = {"flip", "daytime"}
+
 FIELD_LABELS = {
     "eyebrow": "Small line above the headline",
     "headline": "Headline (H1). Starts with the keyword",
@@ -190,6 +195,7 @@ FIELD_LABELS = {
     "body": "Text",
     "html": "Text",
     "flip": "Phone on the left",
+    "daytime": "Daytime glow (sky blue into lime, for a lighter band)",
     "text": "Words",
     "name": "Who said it",
     "role": "Their role and organisation",
@@ -431,7 +437,7 @@ def blank_section(kind: str) -> dict:
     spec = SECTION_TYPES[kind]
     out = {"type": kind, "on": True}
     for f in spec["fields"]:
-        out[f] = False if f == "flip" else ""
+        out[f] = False if f in CHECK_FIELDS else ""
     if spec["items"]:
         out["items"] = []
     return out
@@ -523,8 +529,8 @@ def read_sections(post, files, existing: list, save_file, sanitize_html=None) ->
                     sec[f] = picked
                 else:
                     sec[f] = old.get(f, "")
-            elif f == "flip":
-                sec["flip"] = bool(post.get(p + "flip"))
+            elif f in CHECK_FIELDS:
+                sec[f] = bool(post.get(p + f))
             elif f in URL_FIELDS:
                 sec[f] = clean_url(post.get(p + f))
             elif f == "html":
@@ -635,7 +641,7 @@ _MARKUP = re.compile(r"[#*\[\]()|]")
 def _words_in(s: dict) -> list:
     out = []
     for k, v in s.items():
-        if k in ("type", "on", "image", "file", "flip") or k.endswith("_url") or not isinstance(v, str):
+        if k in ("type", "on", "image", "file", "flip", "daytime") or k.endswith("_url") or not isinstance(v, str):
             continue
         out.append(_TAGS.sub(" ", v) if k == "html" else v)
     for it in s.get("items") or []:

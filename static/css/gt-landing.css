@@ -26,32 +26,42 @@
   font-size: 14px; background: #F5C518; color: var(--lp-ink); }
 
 /* ---------------------------------------------------------- glow ---------- */
+/* The dark ground sits on the band itself; the light is a layer (::before)
+   a little wider than the band, so it can drift side to side about 3% over
+   8 s and ease back (brief, "Motion": never flash or pulse). The top 40%
+   stays flat dark green in every version, so white and lime always read. */
 .lp-glow {
-  position: relative; isolation: isolate; color: #fff;
-  background:
-    radial-gradient(120% 55% at 50% 108%, #C8F135 0%, #7DBA36 22%, #2A7337 45%, transparent 75%),
-    linear-gradient(180deg, #041E12, #072F1E);
+  position: relative; isolation: isolate; overflow: clip; color: #fff;
+  background: linear-gradient(180deg, #041E12, #072F1E);
+}
+.lp-glow::before {
+  content: ""; position: absolute; inset: 0 -4%; z-index: -2; pointer-events: none;
+  background: radial-gradient(120% 55% at 50% 108%, #C8F135 0%, #7DBA36 22%, #2A7337 45%, transparent 75%);
+  animation: lp-drift 16s ease-in-out infinite;
 }
 @supports (background: radial-gradient(in oklch, red, blue)) {
-  .lp-glow {
-    background:
-      radial-gradient(in oklch 120% 55% at 50% 108%, #C8F135 0%, #7DBA36 22%, #2A7337 45%, transparent 75%),
-      linear-gradient(180deg, #041E12, #072F1E);
-  }
+  .lp-glow::before { background: radial-gradient(in oklch 120% 55% at 50% 108%, #C8F135 0%, #7DBA36 22%, #2A7337 45%, transparent 75%); }
 }
+@keyframes lp-drift { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(3%); } 75% { transform: translateX(-3%); } }
 /* Off-centre, for heroes with a picture on one side. */
-.lp-hero.has-img.lp-glow {
+.lp-hero.has-img.lp-glow::before {
   background:
     radial-gradient(90% 45% at 30% 105%, #C8F135 0%, #6FB035 25%, rgba(42,115,55,0) 65%),
-    radial-gradient(80% 40% at 90% 100%, #2A7337 0%, rgba(42,115,55,0) 70%),
-    linear-gradient(180deg, #041E12, #072F1E);
+    radial-gradient(80% 40% at 90% 100%, #2A7337 0%, rgba(42,115,55,0) 70%);
 }
 /* Women's competitions: an equal sibling, not a special edition. */
-.glow-pink .lp-glow, .glow-pink .lp-hero.has-img.lp-glow {
-  background:
-    radial-gradient(120% 55% at 50% 108%, #FF8FB4 0%, #C2457A 30%, rgba(194,69,122,0) 72%),
-    linear-gradient(180deg, #041E12, #072F1E);
+.glow-pink .lp-glow::before, .glow-pink .lp-hero.has-img.lp-glow::before {
+  background: radial-gradient(120% 55% at 50% 108%, #FF8FB4 0%, #C2457A 30%, rgba(194,69,122,0) 72%);
 }
+/* Daytime, for a lighter band, used sparingly: sky blue into lime, the
+   direction Good Tip's social posts use. Text on it is deep green. */
+.lp-glow.is-day { color: var(--lp-deep); background: linear-gradient(180deg, #A9DDF6 0%, #D3EEF8 45%, #E4F8A0 82%, #C8F135 100%); }
+.lp-glow.is-day::before { animation: none; background: none; }
+.lp-glow.is-day h2, .lp-glow.is-day .lp-accent, .glow-pink .lp-glow.is-day .lp-accent { color: var(--lp-deep); }
+.lp-glow.is-day p { color: var(--lp-ink) !important; }
+.lp-glow.is-day .lp-btn { background: var(--lp-deep); border-color: var(--lp-deep); color: var(--lp-lime); }
+.lp-founding { font: 800 13px/1.4 var(--mark) !important; letter-spacing: .1em; text-transform: uppercase; color: var(--lp-lime) !important; margin-top: -8px !important; }
+.lp-glow.is-day .lp-founding { color: var(--lp-forest) !important; }
 /* Fine grain, about 2.5%, so large screens show no banding. */
 .lp-glow::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .028; mix-blend-mode: overlay;
@@ -427,4 +437,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   :where(html:not(.gt-motion)) .lp-btn, :where(html:not(.gt-motion)) .lp-rel, :where(html:not(.gt-motion)) .lp-sticky { transition: none; }
+  :where(html:not(.gt-motion)) .lp-glow::before { animation: none; }
 }
