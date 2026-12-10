@@ -103,7 +103,7 @@ faq_open, and a sign-up waitlist_signup (gt-landing.js, gt-waitlist.js).
         {% include "public/landing/_button.html" with label="Join the waiting list" url=join where="aside" %}</div>
     </aside>
     <div class="lp-col">
-      {% for s in body %}<section class="lp-blk lp-{{ s.type }}"{% if s.anchor %} id="{{ s.anchor }}"{% endif %}>{% include s.template %}</section>
+      {% for s in body %}<section class="lp-blk t-{{ s.type }}"{% if s.anchor %} id="{{ s.anchor }}"{% endif %}>{% include s.template %}</section>
       {% endfor %}
       <footer class="lp-author"><span class="lp-av" aria-hidden="true">GT</span><div><b>{{ hero.byline|default:"The Good Tip team"|cut:"By "|capfirst }}</b><small>Reviewed every season. Last updated {{ updated|date:"j F Y" }}.</small></div></footer>
     </div>
@@ -113,15 +113,15 @@ faq_open, and a sign-up waitlist_signup (gt-landing.js, gt-waitlist.js).
 <div class="lp-long" id="start">
   {% for s in body %}
   {% if s.type == "chapter" or s.type == "stats" or s.type == "image" or s.type == "pdf" or s.type == "features" or s.type == "compare" %}
-  <section class="lp-wide lp-{{ s.type }}"{% if s.anchor %} id="{{ s.anchor }}"{% endif %}>{% include s.template %}</section>
+  <section class="lp-wide t-{{ s.type }}"{% if s.anchor %} id="{{ s.anchor }}"{% endif %}>{% include s.template %}</section>
   {% else %}
-  <section class="lp-blk lp-col lp-{{ s.type }}{% if s.dropcap %} has-dropcap{% endif %}"{% if s.anchor %} id="{{ s.anchor }}"{% endif %}>{% include s.template %}</section>
+  <section class="lp-blk lp-col t-{{ s.type }}{% if s.dropcap %} has-dropcap{% endif %}"{% if s.anchor %} id="{{ s.anchor }}"{% endif %}>{% include s.template %}</section>
   {% endif %}
   {% endfor %}
 </div>
 {% else %}
 {% for s in body %}
-<section class="lp-band lp-{{ s.type }} tone-{{ s.tone }}"{% if s.anchor %} id="{{ s.anchor }}"{% endif %}><div class="lp-in">{% include s.template %}</div></section>
+<section class="lp-band t-{{ s.type }} tone-{{ s.tone }}"{% if s.anchor %} id="{{ s.anchor }}"{% endif %}><div class="lp-in">{% include s.template %}</div></section>
 {% endfor %}
 {% endif %}
 
@@ -143,6 +143,7 @@ faq_open, and a sign-up waitlist_signup (gt-landing.js, gt-waitlist.js).
     <h2>{{ closing.heading }}{% if closing.headline_accent %} <span class="lp-accent">{{ closing.headline_accent }}</span>{% endif %}</h2>
     {% if closing.text %}<p>{{ closing.text|linebreaksbr }}</p>{% endif %}
     {% include "public/landing/_button.html" with label=closing.cta_label|default:"Join the waiting list" url=closing.cta_url where="closing" %}
+    {% if not closing_says_charity %}<p class="lp-payoff">This season, a charity tops the ladder.</p>{% endif %}
   </div>
 </section>
 {% endif %}

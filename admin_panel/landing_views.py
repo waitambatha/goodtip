@@ -687,6 +687,10 @@ def landing_page(request, slug: str):
         "choose": choose,
         "body": body,
         "closing": closing,
+        # Brief: the closing band always ends "This season, a charity tops the
+        # ladder." Added under the button unless the band already says it.
+        "closing_says_charity": bool(closing) and "charity tops the ladder" in " ".join(
+            str(closing.get(k, "")) for k in ("heading", "headline_accent", "text")).lower(),
         "crumbs": crumbs,
         "audiences": Audience.objects.filter(is_active=True),
         "related": _related(page),

@@ -117,3 +117,14 @@
 .lpa-aud textarea { resize: vertical; min-height: 40px; }
 .lpa-audchip { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 0 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
 @media (max-width: 900px) { .lpa-aud { grid-template-columns: 1fr 1fr; } .lpa-aud textarea, .lpa-aud .lpa-audname { grid-column: 1 / -1; } }
+
+/* Fixes found reviewing on staging (10 Dec 2026). The admin's sheets keep
+   a 560px floor meant for tabbed screens, which left the short panels here
+   mostly empty; Django admin pins <select> to 30px, which clipped the
+   words; and its inputs are content-box, so width:100% plus padding ran
+   past the column into the next field. */
+.lpa-ed .gx-sheet, .lpa-new .gx-sheet { min-height: 0; }
+.lpa-ed .fld input, .lpa-ed .fld select, .lpa-ed .fld textarea, .lpa-new .fld input, .lpa-new .fld select,
+.lpa-ed .lpa-item input, .lpa-ed .lpa-item textarea, .lpa-auds input, .lpa-auds select, .lpa-auds textarea { box-sizing: border-box; max-width: 100%; }
+.lpa-ed select:not([multiple]), .lpa-new select:not([multiple]), .lpa-auds select { height: auto; min-height: 44px; line-height: 1.3; }
+.lpa-ed select[multiple] { height: auto; min-height: 150px; }
