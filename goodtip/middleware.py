@@ -100,3 +100,25 @@ class ServerTimingMiddleware:
                 f'total;dur={total:.0f}, db;dur={stats["t"] * 1000:.0f};desc="{stats["n"]} queries"{dup}'
             )
         return response
+
+
+
+class WwwToApexMiddleware:
+    """One address per page: www.goodtip.com.au answers with a permanent
+    redirect to the same path on goodtip.com.au (Ian's landing brief, "a 301
+    from www to non-www"). Two hosts serving the same page split its ranking
+    and its links between them. Only the www host is touched, so staging and
+    local development never see this."""
+
+    WWW = "www.goodtip.com.au"
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        host = request.META.get("HTTP_HOST", "").split(":")[0].lower()
+        if host == self.WWW:
+            from django.http import HttpResponsePermanentRedirect
+
+            return HttpResponsePermanentRedirect("https://goodtip.com.au" + request.get_full_path())
+        return self.get_response(request)

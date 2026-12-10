@@ -63,6 +63,8 @@ MIDDLEWARE = [
     # First, so its clock covers everything below. Staff-only header.
     "goodtip.middleware.ServerTimingMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    # www.goodtip.com.au -> goodtip.com.au, 301 (Ian's landing brief).
+    "goodtip.middleware.WwwToApexMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "goodtip.staging_gate.StagingGateMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",

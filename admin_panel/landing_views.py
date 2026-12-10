@@ -482,7 +482,7 @@ def landing_audiences(request):
         messages.success(request, "Audiences saved.")
         return redirect("admin:hq_landing_audiences")
     return _hq_page(request, "admin/hub/hq/landing_audiences.html", {
-        "title": "Audiences", "audiences": Audience.objects.annotate(n=Count("pages")),
+        "title": "Audiences", "audiences": Audience.objects.annotate(n=Count("pages")).order_by("sort_order", "name"),
     })
 
 

@@ -513,8 +513,9 @@ class ScrubGuardTests(SimpleTestCase):
 @override_settings(**GATE_ON)
 class StagingRobotsTests(SimpleTestCase):
     """staging.goodtip.com.au must be able to say "do not index me" to a
-    crawler that has not passed the gate -- and production must not gain a
-    robots.txt it never had."""
+    crawler that has not passed the gate -- and production's says the
+    opposite: crawl, and here is the sitemap (Ian's landing brief, 8 Dec
+    2026, which replaced the earlier "production gets no robots.txt" rule)."""
 
     def test_robots_is_exempt_from_the_gate(self):
         # The whole point: a crawler redirected to the lock page never reads
@@ -551,22 +552,31 @@ class StagingRobotsTests(SimpleTestCase):
         # Nothing that could be read as permitting a path.
         self.assertNotIn("Allow:", body)
 
-    def test_robots_route_is_registered_only_on_staging(self):
-        # goodtip/urls.py adds this route at import time, so override_settings
-        # cannot flip it -- whichever environment the suite runs in decides
-        # which half of the invariant is checkable here, and we assert that
-        # half rather than demanding a non-staging env. The half that matters,
-        # "production must not gain a robots.txt it never had", is still
-        # enforced: production's own deploy gate runs this same suite with
-        # IS_STAGING false. Asserting it unconditionally is what made the
-        # staging deploy gate unusable above `warn`.
-        from django.urls import NoReverseMatch, reverse
+    def test_each_environment_serves_its_own_robots(self):
+        # goodtip/urls.py picks the view at import time, so override_settings
+        # cannot flip it; assert whichever half this environment can check.
+        from django.urls import resolve
 
-        if settings.IS_STAGING:
-            self.assertEqual(reverse("robots"), "/robots.txt")
-        else:
-            with self.assertRaises(NoReverseMatch):
-                reverse("robots")
+        from goodtip.staging_gate import live_robots_view, robots_view
+
+        view = resolve("/robots.txt").func
+        self.assertIs(view, robots_view if settings.IS_STAGING else live_robots_view)
+
+    def test_live_robots_allows_crawling_and_names_the_sitemap(self):
+        from django.test import RequestFactory
+
+        from goodtip.staging_gate import live_robots_view
+
+        body = live_robots_view(RequestFactory().get("/robots.txt")).content.decode()
+        self.assertIn("Sitemap: https://goodtip.com.au/sitemap.xml", body)
+        self.assertNotIn("Disallow: /\n", body)
+
+
+@override_settings(ALLOWED_HOSTS=["www.goodtip.com.au", "goodtip.com.au", "testserver"])
+class WwwRedirectTests(SimpleTestCase):
+    def test_www_is_a_permanent_redirect_to_the_bare_host(self):
+        r = self.client.get("/about/?x=1", HTTP_HOST="www.goodtip.com.au")
+        self.assertEqual((r.status_code, r["Location"]), (301, "https://goodtip.com.au/about/?x=1"))
 
 
 class NoTestMayDeleteRealUploadsTests(SimpleTestCase):

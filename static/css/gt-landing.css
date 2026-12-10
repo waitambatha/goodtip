@@ -412,8 +412,9 @@
 
 /* ----------------------------------------------------- sticky join --------- */
 .lp-sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-  background: rgba(4,30,18,.96); box-shadow: 0 -10px 30px -12px rgba(0,0,0,.5); transform: translateY(110%); transition: transform .25s var(--ease); }
-.lp-sticky.on { transform: none; }
+  background: rgba(4,30,18,.96); box-shadow: 0 -10px 30px -12px rgba(0,0,0,.5); transform: translateY(110%); transition: transform .25s var(--ease), visibility 0s linear .25s; }
+.lp-sticky { visibility: hidden; }
+.lp-sticky.on { transform: none; visibility: visible; transition: transform .25s var(--ease), visibility 0s; }
 .lp-sticky .lp-btn { width: 100%; }
 @media (min-width: 761px) { .lp-sticky { display: none !important; } }
 

@@ -150,8 +150,9 @@ faq_open, and a sign-up waitlist_signup (gt-landing.js, gt-waitlist.js).
 {% endif %}
 </main>
 
-<div class="lp-sticky" data-lp-sticky hidden>
-  {% include "public/landing/_button.html" with label=hero.cta_label|default:"Join the waiting list" url=hero.cta_url|default:join where="sticky" %}
+{% comment %}Brief: a sticky "Join the waiting list" bar on phones once the hero has scrolled away. Always the waiting list, whatever the hero's own buttons say. Off screen and invisible until gt-landing.js adds .on.{% endcomment %}
+<div class="lp-sticky" data-lp-sticky aria-hidden="true">
+  {% include "public/landing/_button.html" with label="Join the waiting list" url=join where="sticky" %}
 </div>
 </div>
 

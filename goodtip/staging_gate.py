@@ -271,3 +271,15 @@ def robots_view(request):
         "Disallow: /\n",
         content_type="text/plain",
     )
+
+
+
+def live_robots_view(request):
+    """Production's robots.txt: crawl everything public, here is the map."""
+    return HttpResponse(
+        "User-agent: *\n"
+        "Disallow: /admin/\n"
+        "Allow: /\n\n"
+        "Sitemap: https://goodtip.com.au/sitemap.xml\n",
+        content_type="text/plain",
+    )

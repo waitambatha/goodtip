@@ -169,10 +169,18 @@ urlpatterns = [
 ]
 
 
-# Staging only. Production keeps whatever its own nginx serves at /robots.txt;
-# nothing here should change what a crawler is told about the live site.
+# robots.txt: staging blocks everything; production allows crawling and names
+# the sitemap.
 if getattr(settings, "IS_STAGING", False):
     urlpatterns += [path("robots.txt", robots_view, name="robots")]
+else:
+    # Production (Ian's landing brief, 8 Dec 2026): "robots.txt on production
+    # allows crawling and points to the sitemap. Staging stays blocked." Nginx
+    # was meant to serve one and served a 404, which crawlers read as "allow
+    # everything" but which never names the sitemap.
+    from goodtip.staging_gate import live_robots_view
+
+    urlpatterns += [path("robots.txt", live_robots_view, name="robots")]
 
 
 # LANDING PAGES AT THE ROOT (Ian's brief, 8 Dec 2026: "Root level, for example
