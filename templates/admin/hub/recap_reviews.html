@@ -26,7 +26,7 @@ Keep one, or take it off the Wall; either clears the flag on Services.
     <div class="gx-req-main">
       <p class="gx-req-k"><span>{{ r.org.name }}{% if r.group %} &middot; {{ r.group.name }}{% endif %}</span> <span>{{ r.round.series.name }} {{ r.round.label }}</span></p>
       {% if r.post %}
-      <blockquote class="gx-quote" style="font-size:15px;padding:14px 18px">{{ r.post.body|linebreaksbr }}</blockquote>
+      <blockquote class="gx-quote" style="font-size:15px;padding:14px 18px 14px 48px">{{ r.post.body|linebreaksbr }}</blockquote>
       {% if r.post.is_hidden %}<p class="gx-note">{% translate "Already off the Wall." %}</p>{% endif %}
       {% else %}
       <p class="gx-note">{% translate "Its Wall post has been removed." %}</p>
