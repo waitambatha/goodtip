@@ -163,11 +163,9 @@ class User(AbstractUser, OriginMixin):
         """Two letters for an avatar with no photo: first and last name
         ("Erick Test" -> "ET"), or the first two letters of a one-word name.
         Not the first two letters of the whole name, which gave "ER"."""
-        name = self.display_name or (self.email or "?").split("@")[0]
-        words = [w for w in name.replace(".", " ").replace("_", " ").split() if w[:1].isalnum()]
-        if len(words) >= 2:
-            return (words[0][0] + words[-1][0]).upper()
-        return (words[0][:2] if words else "?").upper()
+        from goodtip.monogram import monogram
+
+        return monogram(self.display_name or (self.email or "?").split("@")[0])
 
 
 class LoginCode(models.Model):

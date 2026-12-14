@@ -21,7 +21,7 @@ only line here that differs between one organisation and the next, and "Members"
 labels a screen the nav has already named.
 {% endcomment %}
 <div class="app-head is-centred is-orgfirst mg-hero">
-  <span class="mg-badge" aria-hidden="true">{% if org.logo %}<img src="{{ org.logo.url }}" alt="">{% else %}{{ org.name|slice:":2"|upper }}{% endif %}</span>
+  <span class="mg-badge" aria-hidden="true">{% if org.logo %}<img src="{{ org.logo.url }}" alt="">{% else %}{{ org.initials }}{% endif %}</span>
   <div>
     <div class="app-eyebrow">{{ org.name }}</div>
     <h1 class="app-h1">Members</h1>

@@ -24,7 +24,7 @@ congratulations plays over it on arrival.
 
 <section class="ow-fin">
   <header class="ow-fin-hero" style="--hero: url('{% static 'video/crowd-salute-poster.jpg' %}')">
-    <span class="ow-fin-badge">{% if org.logo %}<img src="{{ org.logo.url }}" alt="">{% else %}{{ org.name|slice:":2"|upper }}{% endif %}</span>
+    <span class="ow-fin-badge">{% if org.logo %}<img src="{{ org.logo.url }}" alt="">{% else %}{{ org.initials }}{% endif %}</span>
     <div class="ow-fin-id">
       <span class="ow-fin-k">You're live</span>
       <h1>{{ org.name }}</h1>

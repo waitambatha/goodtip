@@ -173,6 +173,13 @@ class Organisation(OriginMixin, models.Model):
             ),
         ]
 
+    @property
+    def initials(self) -> str:
+        """Badge letters when there is no logo. See goodtip.monogram."""
+        from goodtip.monogram import monogram
+
+        return monogram(self.name)
+
     def __str__(self):
         return f"{self.name} ({self.season})"
 
@@ -504,6 +511,13 @@ class Group(OriginMixin, models.Model):
                 name="unique_live_id_group",
             ),
         ]
+
+    @property
+    def initials(self) -> str:
+        """Badge letters when there is no logo. See goodtip.monogram."""
+        from goodtip.monogram import monogram
+
+        return monogram(self.name)
 
     def __str__(self):
         return f"{self.name} ({self.org.name})"
@@ -1307,7 +1321,9 @@ class WallReply(models.Model):
 
     @property
     def initials(self) -> str:
-        return (self.display_name or "?")[:2].upper()
+        from goodtip.monogram import monogram
+
+        return monogram(self.display_name)
 
     @property
     def quote(self) -> str:

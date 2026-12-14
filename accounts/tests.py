@@ -1575,6 +1575,13 @@ class UserInitialsTests(TestCase):
         self.assertEqual(User(display_name="priya").initials, "PR")
         self.assertEqual(User(display_name="", email="a.b@x.com").initials, "AB")
 
+    def test_organisations_and_groups_use_the_same_letters(self):
+        from orgs.models import Group, Organisation
+
+        self.assertEqual(Organisation(name="GoodTip QA Test Crew").initials, "GC")
+        self.assertEqual(Organisation(name="Acme").initials, "AC")
+        self.assertEqual(Group(name="The Tuesday Lot").initials, "TL")
+
 
 class DashboardPreviewCardTests(TestCase):
     """A member with no organisation sees the fixtures in the member card.

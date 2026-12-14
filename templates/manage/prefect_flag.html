@@ -17,7 +17,7 @@ a person to make exactly the mistake Prefect is not trusted to make.
 {% endcomment %}
 <div class="pfx-top">
   <a class="og-back" href="{% url 'manage:prefect' %}?org={{ org.id }}" aria-label="Back to Prefect"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
-  <span class="og-badge">{% if org.logo %}<img src="{{ org.logo.url }}" alt="">{% else %}{{ org.name|slice:":2"|upper }}{% endif %}</span>
+  <span class="og-badge">{% if org.logo %}<img src="{{ org.logo.url }}" alt="">{% else %}{{ org.initials }}{% endif %}</span>
   <div class="og-name"><b>{{ org.name }}</b><small>{% if thread.group %}{{ thread.group.name }} &middot; {% endif %}{{ flag.created_at|date:"j M Y, g:i a" }}</small></div>
   {% if flag.is_open %}<span class="gx-pill is-wait"><i></i>Waiting for you</span>{% else %}<span class="gx-pill is-ok"><i></i>{{ flag.get_status_display }}</span>{% endif %}
 </div>

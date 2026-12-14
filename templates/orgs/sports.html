@@ -14,7 +14,7 @@ their sports menu, can pin it and tip it. View: orgs.views.org_sports_view.
 {% block app_content %}
 <div class="osp">
   <header class="app-head is-centred mg-hero">
-    <span class="mg-badge" aria-hidden="true">{% if org.logo %}<img src="{{ org.logo.url }}" alt="">{% else %}{{ org.name|slice:":2"|upper }}{% endif %}</span>
+    <span class="mg-badge" aria-hidden="true">{% if org.logo %}<img src="{{ org.logo.url }}" alt="">{% else %}{{ org.initials }}{% endif %}</span>
     <div>
       <div class="app-eyebrow">{{ org.name }}{% if org.season %} &middot; {{ org.season }} season{% endif %}</div>
       <h1 class="app-h1">What your members tip on</h1>

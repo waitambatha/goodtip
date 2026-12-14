@@ -14,14 +14,14 @@
   <nav class="og-glist" aria-label="Groups">
     {% for g in groups %}
     <a class="og-gitem{% if current and g.id == current.id %} on{% endif %}" href="?group={{ g.id }}">
-      <span class="mc-av og-grp">{{ g.name|slice:":2"|upper }}</span>
+      <span class="mc-av og-grp">{{ g.initials }}</span>
       <span class="ov-org-t"><b>{{ g.name }}</b><small>{{ g.n }} member{{ g.n|pluralize }}{% if g.approval_status == "pending" %} &middot; waiting{% endif %}</small></span>
     </a>
     {% endfor %}
   </nav>
   <section class="og-gpanel">
     <header class="og-ghead">
-      <span class="mc-av og-grp is-big">{{ current.name|slice:":2"|upper }}</span>
+      <span class="mc-av og-grp is-big">{{ current.initials }}</span>
       <div><b>{{ current.name }}</b><small>{{ people|length }} member{{ people|length|pluralize }}{% if current.charity %} &middot; raising for {{ current.charity.name }}{% endif %}{% if current.created_by %} &middot; started by {{ current.created_by.display_name }}{% endif %}</small></div>
       {% if current.approval_status == "approved" %}<span class="gx-pill is-ok"><i></i>Running</span>{% else %}<span class="gx-pill is-wait"><i></i>{{ current.get_approval_status_display }}</span>{% endif %}
     </header>

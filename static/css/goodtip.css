@@ -28780,9 +28780,11 @@ body.ow-page.ow-page.ow-page.ow-page .wiz-card .ow-comp .oc-series-chip { gap: 5
 .ow-fin-link input { flex: 1; min-width: 0; padding: 0 10px; border: 0; font-size: 14px; color: #0F172A; background: transparent; outline: 0; }
 .ow-fin-copy { flex: none; padding: 12px 18px; border: 0; border-radius: 12px; cursor: pointer; font: 800 14px/1 var(--body); color: #fff; background: #0F172A; transition: background .2s ease; }
 .ow-fin-copy.is-done { background: #16A34A; }
-.ow-fin-socials { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
-.ow-fin-socials:has(.is-more:not([hidden])) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 560px) { .ow-fin-socials { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Columns from the card's own width, not the screen's: on a laptop this card
+   is half the page, six columns came to 58px and "WhatsApp" ran under the
+   Facebook tile (14 Dec 2026). 96px holds the longest label; six across where
+   there is room, three by two in a half-width card or on a phone. */
+.ow-fin-socials { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-top: 4px; }
 .ow-soc { display: grid; justify-items: center; gap: 7px; padding: 14px 6px 12px; border: 0; border-radius: 16px; cursor: pointer; text-decoration: none !important; font: 700 12.5px/1 var(--body); color: #0F172A !important; background: #F8FAFC; transition: transform .15s ease, background .15s ease; }
 .ow-soc[hidden] { display: none; }
 .ow-soc:hover { transform: translateY(-3px); background: #F1F5F9; }

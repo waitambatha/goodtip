@@ -45,7 +45,7 @@
   {% for c in org_cards.cards %}
   <a class="ox-org" style="--c: {{ c.colour }}" href="{% url 'manage:org_home' c.org.id %}" data-switch-org="{% url 'orgs:switch_org' c.org.id %}">
     <span class="ox-org-top">
-      <span class="og-badge">{% if c.org.logo %}<img src="{{ c.org.logo.url }}" alt="">{% else %}{{ c.org.name|slice:":2"|upper }}{% endif %}</span>
+      <span class="og-badge">{% if c.org.logo %}<img src="{{ c.org.logo.url }}" alt="">{% else %}{{ c.org.initials }}{% endif %}</span>
       {% if c.waiting %}<span class="ox-flag">{{ c.waiting }} waiting</span>{% endif %}
     </span>
     <b class="ox-org-n">{{ c.org.name }}</b>
