@@ -92,10 +92,24 @@
     var ch = btn.textContent;
     ta.value = ta.value.slice(0, at) + ch + ta.value.slice(to);
     ta.selectionStart = ta.selectionEnd = at + ch.length;
-    ta.focus();
+    if (!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) ta.focus();
     ta.dispatchEvent(new Event('input', { bubbles: true }));
     /* Stays open, as WhatsApp's does: people add three faces, not one. */
   }, true);
+
+  /* THE KEYBOARD KEY (14 Dec 2026). With the tray open the smiley is a
+     keyboard: pressing it puts the tray away and the caret back in the box,
+     which on a phone brings the keyboard up where the tray was. Emoji are put
+     in without focusing the box on a touch screen, or the keyboard would
+     jump up over the tray after every face. */
+  document.addEventListener('click', function (e) {
+    var sum = e.target.closest && e.target.closest('.gtm-composer .cc-emoji > summary');
+    if (!sum || !sum.parentNode.open) return;
+    var form = sum.closest('form');
+    var box = form && form.querySelector('textarea');
+    if (box) setTimeout(function () { box.focus(); }, 0);
+  });
+
   document.addEventListener('input', function (e) {
     if (!e.target.matches || !e.target.matches('[data-wl-composer] [data-emoji-search]')) return;
     var menu = e.target.closest('[data-emoji-menu]');

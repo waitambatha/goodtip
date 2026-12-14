@@ -51,7 +51,7 @@ Expects: entries (from orgs.views._thread_entries), thread.
       attribute has.)
       {% endcomment %}
       <span class="chat-av" aria-hidden="true">
-        {% if e.author.avatar %}<img src="{{ e.author.avatar.url }}" alt="">
+        {% if e.author.photo %}<img src="{{ e.author.photo }}" alt="">
         {% else %}{{ e.author.display_name|slice:":1"|upper }}{% endif %}
       </span>
 
@@ -71,7 +71,7 @@ Expects: entries (from orgs.views._thread_entries), thread.
         </div>
         <div class="chat-peek" hidden>
           <span class="cp-av">
-            {% if e.author.avatar %}<img src="{{ e.author.avatar.url }}" alt="">
+            {% if e.author.photo %}<img src="{{ e.author.photo }}" alt="">
             {% else %}{{ e.author.display_name|slice:":1"|upper }}{% endif %}
           </span>
           <span class="cp-body">

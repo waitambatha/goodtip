@@ -28,7 +28,7 @@ works here exactly as it does over there.
    hx-target="[data-gtm-chat-slot]" hx-swap="innerHTML"
    hx-push-url="{% url 'orgs:message_direct' row.org.id row.user.id %}">
   <span class="gtm-av person sm" aria-hidden="true">
-    {% if row.user.avatar %}<img src="{{ row.user.avatar.url }}" alt="">{% else %}{{ row.user.display_name|slice:":1"|upper }}{% endif %}
+    {% if row.user.photo %}<img src="{{ row.user.photo }}" alt="">{% else %}{{ row.user.display_name|slice:":1"|upper }}{% endif %}
   </span>
   <span class="gtm-mem-txt">
     <b>{{ row.user.display_name }}</b>

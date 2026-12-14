@@ -146,7 +146,7 @@ the member app alone hang off this class.
                   {% include "partials/_role_badge.html" with org=o %}
                 </div>
                 {% else %}
-                <form method="post" action="{% url 'orgs:switch_org' o.id %}" data-anctx-row-form data-switch-to="{{ o.name }}">
+                <form method="post" action="{% url 'orgs:switch_org' o.id %}" data-anctx-row-form data-switch-to="{{ o.name }}" data-switch-logo="{{ o.logo_src }}" data-switch-initials="{{ o.initials }}">
                   {% csrf_token %}
                   <input type="hidden" name="next" value="{{ request.path }}">
                   {% comment %}
@@ -183,7 +183,7 @@ the member app alone hang off this class.
               {% if o.groups_enabled %}
               <div class="an-ctx-listwrap">
                 <div class="an-ctx-scroll">
-                  <form method="post" action="{% url 'orgs:switch_org' o.id %}" data-switch-to="{{ o.name }}">
+                  <form method="post" action="{% url 'orgs:switch_org' o.id %}" data-switch-to="{{ o.name }}" data-switch-logo="{{ o.logo_src }}" data-switch-initials="{{ o.initials }}">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ request.path }}">
                     <button type="submit" class="an-ctx-row{% if o.id == current_org.id and not current_group %} on{% endif %}">
@@ -191,7 +191,7 @@ the member app alone hang off this class.
                     </button>
                   </form>
                   {% for g in o.nav_groups %}
-                  <form method="post" action="{% url 'orgs:switch_group' o.id g.id %}" data-switch-to="{{ g.name }}">
+                  <form method="post" action="{% url 'orgs:switch_group' o.id g.id %}" data-switch-to="{{ g.name }}" data-switch-logo="{{ o.logo_src }}" data-switch-initials="{{ g.initials }}">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ request.path }}">
                     <button type="submit" class="an-ctx-row{% if o.id == current_org.id and current_group.id == g.id %} on{% endif %}">
@@ -355,7 +355,7 @@ the member app alone hang off this class.
         <span class="an-iconbtn an-profile" title="Profile"><span class="an-avatar">G</span></span>
         <span class="an-iconbtn an-logout" title="Log out"><svg aria-hidden="true"><use href="#ic-logout"/></svg></span>
         {% else %}
-        <a href="{% url 'profile' %}" class="an-iconbtn an-profile" title="Profile" aria-label="Profile">{% if user.avatar %}<span class="an-avatar has-img"><img src="{{ user.avatar.url }}" alt=""></span>{% else %}<span class="an-avatar">{{ user.display_name|slice:":1"|upper }}</span>{% endif %}</a>
+        <a href="{% url 'profile' %}" class="an-iconbtn an-profile" title="Profile" aria-label="Profile">{% if user.photo %}<span class="an-avatar has-img"><img src="{{ user.photo }}" alt=""></span>{% else %}<span class="an-avatar">{{ user.display_name|slice:":1"|upper }}</span>{% endif %}</a>
         <a href="{% url 'accounts:logout' %}" class="an-iconbtn an-logout" title="Log out" aria-label="Log out"><svg aria-hidden="true"><use href="#ic-logout"/></svg></a>
         {% endif %}
         {% comment %}
@@ -469,7 +469,7 @@ the member app alone hang off this class.
         </span>
         {% else %}
         <a href="{% url 'profile' %}" class="sheet-me">
-          {% if user.avatar %}<span class="an-avatar has-img"><img src="{{ user.avatar.url }}" alt=""></span>{% else %}<span class="an-avatar">{{ user.display_name|slice:":1"|upper }}</span>{% endif %}
+          {% if user.photo %}<span class="an-avatar has-img"><img src="{{ user.photo }}" alt=""></span>{% else %}<span class="an-avatar">{{ user.display_name|slice:":1"|upper }}</span>{% endif %}
           <span class="sheet-me-txt">
             <b>{{ user.display_name }}</b>
             {% if primary_org %}<i>{{ primary_org.name }}</i>{% endif %}

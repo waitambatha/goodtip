@@ -17,7 +17,7 @@
     <span class="ox-ic"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
     <span class="ox-card-t"><b>Members</b><small>{{ n_managers }} running it{% if n_new_week %} &middot; {{ n_new_week }} new this week{% endif %}</small></span>
     <b class="ox-big">{{ n_members }}</b>
-    <span class="ox-faces">{% for m in faces %}<span class="mc-av">{% if m.user.avatar %}<img src="{{ m.user.avatar.url }}" alt="">{% else %}{{ m.user.display_name|slice:":1"|upper }}{% endif %}</span>{% endfor %}</span>
+    <span class="ox-faces">{% for m in faces %}<span class="mc-av">{% if m.user.photo %}<img src="{{ m.user.photo }}" alt="">{% else %}{{ m.user.display_name|slice:":1"|upper }}{% endif %}</span>{% endfor %}</span>
     <span class="ox-go">Manage members</span>
   </a>
   <a class="ox-card" style="--c:#A78BFA" href="{% url 'manage:org_groups' org.id %}">

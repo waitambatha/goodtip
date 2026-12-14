@@ -12,7 +12,7 @@ Expects `r` (a WallReply dressed by orgs.views._dress_reply) and org, user.
   <div class="wl-col">
     <div class="chat-bubble wl-bubble">
       <div class="wl-head">
-        <span class="wl-av" aria-hidden="true">{% if r.author.avatar %}<img src="{{ r.author.avatar.url }}" alt="">{% else %}{{ r.initials }}{% endif %}</span>
+        <span class="wl-av" aria-hidden="true">{% if r.author.photo %}<img src="{{ r.author.photo }}" alt="">{% else %}{{ r.initials }}{% endif %}</span>
         <b class="wl-who">{% if r.is_mine %}You{% else %}{{ r.display_name }}{% endif %}</b>
       </div>
       <a class="chat-quote wl-q{% if r.q_ai %} is-ai{% endif %}" href="#{{ r.q_anchor }}" data-wl-jump="{{ r.q_anchor }}">

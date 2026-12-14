@@ -507,6 +507,11 @@ a { color: inherit; }
 @media (max-width: 1100px) {
   .board-shell { grid-template-columns: minmax(0, 1fr); }
 }
+/* A PHONE GIVES THE CLUB THE ROOM (client, 14 Dec 2026: "in the column club
+   it's not good, not spaces"). Under 520px the five form dots took 66px and
+   left "Penrith Panthers" about 90px, so names broke over two cramped lines.
+   The dots go; the name gets the row. The rule itself sits just after the
+   720px block below, so it wins in the cascade. */
 @media (max-width: 720px) {
   .bd-cols, .bd-row { grid-template-columns: 26px 36px minmax(0, 1fr) 66px 52px; gap: 10px; padding-left: 16px; padding-right: 16px; }
   .bd-cols span:nth-child(n+5):nth-child(-n+7), .bd-row .pl, .bd-row .rec, .bd-row .df { display: none; }
@@ -519,6 +524,12 @@ a { color: inherit; }
   .bd-charts { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "p1" "p2" "p3" "p4"; }
   .bd-line { min-height: 110px; } .bd-hist { min-height: 130px; } .bd-pie { min-height: 110px; }
 }
+@media (max-width: 520px) {
+  .bd-cols, .bd-row { grid-template-columns: 22px 32px minmax(0, 1fr) 44px; gap: 8px; padding-left: 12px; padding-right: 12px; }
+  .bd-cols span:nth-child(4), .bd-row .form { display: none; }
+  .bd-row .who { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :where(html:not(.gt-motion)) .bd-in, :where(html:not(.gt-motion)) .bd-in *, :where(html:not(.gt-motion)) .bd-row.chg, :where(html:not(.gt-motion)) .bd-now.tick span.on::after, :where(html:not(.gt-motion)) .bd-updated i{ animation: none !important; }
   :where(html:not(.gt-motion)) .bd-in .bd-draw{ stroke-dasharray: none; stroke-dashoffset: 0; }
@@ -27742,6 +27753,11 @@ a.tk-stat.on { box-shadow: inset 0 0 0 2px #10231A; }
 .gt-switching { position: fixed; inset: 0; z-index: 9999; display: grid; place-content: center; justify-items: center; gap: 16px; color: #10231A; background: rgba(255,255,255,.92); backdrop-filter: blur(6px); }
 .gt-switching b { font: 800 19px/1.2 var(--body); color: #10231A; background: transparent; }
 .gt-switching-ring { width: 72px; height: 72px; border-radius: 50%; border: 6px solid #E7EEE9; border-top-color: #176B45; border-right-color: var(--lime); animation: bvLogoSpin .9s linear infinite; }
+/* The ring goes round the organisation's logo, which stays still. */
+.gt-switching-mark { position: relative; width: 112px; height: 112px; display: grid; place-items: center; }
+.gt-switching-mark .gt-switching-ring { position: absolute; inset: 0; width: auto; height: auto; }
+.gt-switching-face { width: 80px; height: 80px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #fff; color: #176B45; font: 900 26px/1 var(--display, var(--body)); letter-spacing: .02em; box-shadow: 0 6px 18px -10px rgba(15,46,34,.45); }
+.gt-switching-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* ---- The leaderboard --------------------------------------------------------
    Each board has its own colour, on its button and through the whole sheet
@@ -30004,6 +30020,22 @@ body.sheet-open .gt-toasts { visibility: hidden; }
   .an-ctx .an-ctx-scroll { max-height: 38dvh; }
   .an-ctx .an-ctx-row, .an-ctx .an-ctx-row * { overflow-wrap: normal; word-break: normal; }
   .an-ctx .an-ctx-create { min-height: 0; }
+}
+/* SCROLLING THE MENU ON A PHONE FELT LIKE LOADING (client, 14 Dec 2026).
+   Two causes. The sheet blurred whatever was behind it, and a backdrop blur is
+   redrawn on every frame of a scroll, which a phone does not keep up with. And
+   it was a scroller full of scrollers: the organisation and group lists each
+   stopped at 38dvh inside a sheet that also scrolled, so a swipe moved one,
+   stuck at its end, and had to be started again on the other. On a phone the
+   sheet is solid and is the only thing that scrolls. */
+@media (max-width: 640px) {
+  .an-ctx .an-menu-panel.an-menu-panel {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    background: rgb(15, 46, 34) !important; -webkit-overflow-scrolling: touch;
+    contain: layout paint;
+  }
+  .an-ctx .an-menu-panel .an-ctx-scroll { max-height: none !important; overflow: visible !important; }
+  .an-ctx .an-menu-panel .an-ctx-listwrap::after { display: none; }
 }
 @media (max-width: 640px) {
   .an-ctx .an-menu-panel { top: 64px !important; left: 8px !important; right: 8px !important; bottom: auto !important; transform: none !important; margin: 0 !important; }
@@ -32539,6 +32571,13 @@ body.tip-page .saved-tick:not(.show) { display: none; }
 
 /* ---- settings: competition tiles ---- */
 .ost-form { display: grid; gap: 14px; }
+.ost-logo { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; padding: 16px; border-radius: 18px; background: #F8FAFC; box-shadow: inset 0 0 0 1.5px rgba(21,28,39,.08); }
+.ost-logo-face { flex: none; width: 84px; height: 84px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #fff; color: #176B45; font: 900 26px/1 var(--display, var(--body)); box-shadow: 0 0 0 1.5px rgba(21,28,39,.10); }
+.ost-logo-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ost-logo-txt h2 { margin: 0 0 4px; font: 400 20px/1.1 var(--display); color: #151C27; }
+.ost-logo-txt p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.45; color: #4A5464; }
+.ost-logo-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ost-logo-acts label { cursor: pointer; }
 .ost-head h2 { margin: 0 0 6px; font: 400 22px/1.1 var(--display); color: #151C27; }
 .ost-head p, .ost-fine, .ost-none { margin: 0; font-size: 13.5px; line-height: 1.45; color: #4A5464; }
 .ost-tools { display: flex; gap: 8px; }

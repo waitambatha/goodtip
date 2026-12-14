@@ -35,7 +35,7 @@ Field names, ids and data-coach marks are unchanged.
       <form method="post" action="{% url 'profile' %}" enctype="multipart/form-data" id="avatarForm">
         {% csrf_token %}
         <label class="avatar-edit prf-avatar" data-coach="profile-photo" title="Add or update your profile photo">
-          <span class="av-face" id="avFace">{% if user.avatar %}<img src="{{ user.avatar.url }}" alt="Your profile photo">{% else %}{{ user.display_name|slice:":1"|upper }}{% endif %}</span>
+          <span class="av-face" id="avFace">{% if user.photo %}<img src="{{ user.photo }}" alt="Your profile photo">{% else %}{{ user.display_name|slice:":1"|upper }}{% endif %}</span>
           <span class="av-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
           <input type="file" name="avatar" id="avFile" accept="image/*" hidden>
           <span class="sr-only">Change your profile photo</span>
@@ -83,9 +83,9 @@ Field names, ids and data-coach marks are unchanged.
           <div class="prf-acts"><button type="submit" class="prf-btn">Save name</button></div>
         </form>
         <div class="prf-photo">
-          <span class="prf-photo-face">{% if user.avatar %}<img src="{{ user.avatar.url }}" alt="">{% else %}{{ user.display_name|slice:":1"|upper }}{% endif %}</span>
-          <label for="avFile" class="prf-btn is-soft">{% if user.avatar %}Change photo{% else %}Add a photo{% endif %}</label>
-          {% if user.avatar %}
+          <span class="prf-photo-face">{% if user.photo %}<img src="{{ user.photo }}" alt="">{% else %}{{ user.display_name|slice:":1"|upper }}{% endif %}</span>
+          <label for="avFile" class="prf-btn is-soft">{% if user.photo %}Change photo{% else %}Add a photo{% endif %}</label>
+          {% if user.photo %}
           <form method="post" action="{% url 'profile' %}">
             {% csrf_token %}
             <button type="submit" name="remove_avatar" value="1" class="prf-link is-muted">Remove photo</button>

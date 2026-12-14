@@ -27,6 +27,7 @@
   <script src="{% static 'js/gt-live.js' %}" defer></script>
   {% block extra_head %}{% endblock %}
   {% include "partials/_analytics.html" %}
+{% include "partials/_avatar_fallback.html" %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
 

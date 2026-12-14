@@ -100,7 +100,7 @@
           </div>
         </div>
         <a href="{% url 'profile' %}" class="an-chip" title="Profile">
-          {% if user.avatar %}<span class="an-avatar has-img"><img src="{{ user.avatar.url }}" alt=""></span>
+          {% if user.photo %}<span class="an-avatar has-img"><img src="{{ user.photo }}" alt=""></span>
           {% else %}<span class="an-avatar">{{ user.display_name|slice:":1"|upper }}</span>{% endif %}
           <span class="cn"><b>{{ user.display_name }}</b><small>Organisation admin</small></span>
         </a>
@@ -114,7 +114,7 @@
     <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Menu">
       <div class="sheet-head">
         <a href="{% url 'profile' %}" class="sheet-me">
-          {% if user.avatar %}<span class="an-avatar has-img"><img src="{{ user.avatar.url }}" alt=""></span>{% else %}<span class="an-avatar">{{ user.display_name|slice:":1"|upper }}</span>{% endif %}
+          {% if user.photo %}<span class="an-avatar has-img"><img src="{{ user.photo }}" alt=""></span>{% else %}<span class="an-avatar">{{ user.display_name|slice:":1"|upper }}</span>{% endif %}
           <span class="sheet-me-txt"><b>{{ user.display_name }}</b><i>Organisation admin</i></span>
         </a>
         <button type="button" class="sheet-x" aria-label="Close menu" data-sheet-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>

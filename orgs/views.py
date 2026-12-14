@@ -3465,6 +3465,50 @@ def org_settings_view(request, org_id: int):
     })
 
 
+@login_required
+@require_POST
+def org_logo_view(request, org_id: int):
+    """Change or remove an organisation's logo (14 Dec 2026).
+
+    The logo could only be set in the create wizard and then never again. It
+    is what members see on the switch loader and in every badge, so its
+    admins can now change it from Settings. The file is opened with Pillow
+    before it is kept, so only a real picture is ever stored.
+    """
+    org = get_object_or_404(Organisation, pk=org_id, parent__isnull=True)
+    if not _is_creator_admin(request.user, org):
+        return HttpResponseForbidden()
+    old = org.logo.name if org.logo else ""
+    if request.POST.get("remove"):
+        org.logo = None
+        org.save(update_fields=["logo"])
+        if old:
+            default_storage.delete(old)
+        messages.success(request, "Logo removed. Your initials show in its place.")
+        return redirect("orgs:settings", org_id=org.pk)
+    upload = request.FILES.get("logo")
+    if not upload:
+        messages.error(request, "Choose a picture for the logo.")
+        return redirect("orgs:settings", org_id=org.pk)
+    if upload.size > 5 * 1024 * 1024:
+        messages.error(request, "That picture is over 5 MB. Try a smaller one.")
+        return redirect("orgs:settings", org_id=org.pk)
+    try:
+        from PIL import Image
+
+        Image.open(upload).verify()
+        upload.seek(0)
+    except Exception:  # noqa: BLE001 — anything Pillow cannot read is not a logo
+        messages.error(request, "That file isn't a picture we can use. Try a PNG or JPG.")
+        return redirect("orgs:settings", org_id=org.pk)
+    org.logo.save(upload.name, upload, save=False)
+    org.save(update_fields=["logo"])
+    if old and old != org.logo.name:
+        default_storage.delete(old)
+    messages.success(request, "Logo updated.")
+    return redirect("orgs:settings", org_id=org.pk)
+
+
 # ---------------------------------------------------------------------------
 # Groups — the directory, and the switch that turns the feature on
 # ---------------------------------------------------------------------------

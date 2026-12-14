@@ -1957,3 +1957,33 @@ html body .gtm-tabs.is-end { -webkit-mask-image: none; mask-image: none; }
   html body .gtm-tabs { flex-wrap: wrap !important; overflow-x: visible !important; row-gap: 6px; padding-right: 0;
     -webkit-mask-image: none; mask-image: none; }
 }
+
+/* THE EMOJI TRAY, WHATSAPP'S WAY (client, 14 Dec 2026: "when I press it it
+   comes down and not at the top ... just like WhatsApp ... have a keyboard
+   icon ... it should not close when I click an emoji").
+
+   Open, the picker is no longer a popover above the box: it is a tray under
+   the line you type on, the width of the composer, and the composer grows by
+   the tray's height so the box rides up above it. The smiley becomes a
+   keyboard; pressing it puts the tray away and the caret back in the box
+   (gt-messages.js / gt-wall-chat.js). Every ancestor between the tray and the
+   form goes static while it is open, so the tray is placed against the form
+   whatever those ancestors do for the attach menu the rest of the time. */
+.gtm-composer { position: relative; --emoji-tray: min(300px, 42vh); }
+.gtm-composer:has(.cc-emoji[open]) { padding-bottom: calc(var(--emoji-tray) + 12px) !important; }
+.gtm-composer:has(.cc-emoji[open]) :is(.cc-row, .cc-field, .wl-row-box, .cc-emoji) { position: static !important; }
+.gtm-composer .cc-emoji[open] > .cc-emoji-menu {
+  position: absolute !important; top: auto !important; bottom: 8px !important;
+  left: 8px !important; right: 8px !important; width: auto !important;
+  height: var(--emoji-tray); max-height: none !important;
+  display: flex !important; flex-direction: column; overflow: hidden;
+  border-radius: 16px; box-shadow: none; z-index: 5;
+}
+.gtm-composer .cc-emoji[open] > .cc-emoji-menu .cc-emoji-grid {
+  flex: 1 1 auto; min-height: 0; max-height: none !important;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+}
+.gtm-composer .cc-emoji[open] > .cc-emoji-menu .cc-emoji-grid button { font-size: 24px; padding: 6px 0; }
+.cc-emoji > summary .ic-kbd { display: none !important; }
+.cc-emoji[open] > summary .ic-kbd { display: block !important; }
+.cc-emoji[open] > summary .ic-smile { display: none !important; }

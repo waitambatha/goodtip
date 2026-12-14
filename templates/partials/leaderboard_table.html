@@ -41,7 +41,7 @@ table in one code's colour would be claiming to be that code's table.
     <div class="gb-row{% if row.place %} is-p{{ row.place }}{% endif %}{% if row.user.id == me.id %} me{% endif %}">
       <span class="gb-rank">{{ row.rank }}</span>
       <span class="gb-who">
-        <span class="gb-av">{% if row.user.avatar %}<img src="{{ row.user.avatar.url }}" alt="" loading="lazy">{% else %}{{ row.user.display_name|slice:":1"|upper }}{% endif %}</span>
+        <span class="gb-av">{% if row.user.photo %}<img src="{{ row.user.photo }}" alt="" loading="lazy">{% else %}{{ row.user.display_name|slice:":1"|upper }}{% endif %}</span>
         <span class="gb-name">{{ row.user.display_name }}</span>
         {% if row.place %}{% include "partials/_rank_badge.html" with place=row.place kind="person" %}{% endif %}
       </span>

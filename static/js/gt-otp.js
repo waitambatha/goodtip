@@ -71,6 +71,46 @@
     }
 
     if (input.autofocus || input.hasAttribute('autofocus')) input.focus();
+
+    /* PICK THE CODE UP FROM THE CLIPBOARD (client, 14 Dec 2026: "permissions
+     * ... to auto pick the code from email ... it just picks it and auto
+     * authenticates"). A website cannot read a mailbox; what it can be given,
+     * with the person's say-so, is the clipboard. "Paste code" asks once; once
+     * the browser has that permission, coming back to this tab after copying
+     * the code in the mail app fills it in and signs in by itself. Only six
+     * bare digits are ever taken, so a clipboard holding anything else is
+     * left alone. */
+    var paste = host.parentNode && host.parentNode.querySelector('[data-otp-paste]');
+    var canRead = navigator.clipboard && navigator.clipboard.readText;
+    if (!paste || !canRead) return;
+    paste.hidden = false;
+    function codeFrom(text) {
+      var m = String(text || '').match(new RegExp('(?:^|\\D)(\\d{' + want + '})(?:\\D|$)'));
+      return m ? m[1] : '';
+    }
+    function tryClipboard(fromButton) {
+      if (fired) return;
+      navigator.clipboard.readText().then(function (text) {
+        var code = codeFrom(text.replace(/\s+/g, ''));
+        if (!code) {
+          if (fromButton) paste.textContent = 'No code on the clipboard yet. Copy it from the email.';
+          return;
+        }
+        input.value = code;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }).catch(function () {
+        if (fromButton) paste.textContent = 'Paste was not allowed. Type the code instead.';
+      });
+    }
+    paste.addEventListener('click', function () { tryClipboard(true); });
+    function whenBack() {
+      if (document.visibilityState !== 'visible' || !navigator.permissions) return;
+      navigator.permissions.query({ name: 'clipboard-read' }).then(function (p) {
+        if (p.state === 'granted') tryClipboard(false);
+      }).catch(function () { /* Firefox and Safari do not say; the button still works */ });
+    }
+    document.addEventListener('visibilitychange', whenBack);
+    window.addEventListener('focus', whenBack);
   }
 
   function init() {

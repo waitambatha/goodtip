@@ -118,6 +118,21 @@ class User(AbstractUser, OriginMixin):
     # pin follows them to their phone.
     pinned_series = models.JSONField(default=list, blank=True)
 
+    # WHERE THIS PERSON IS STANDING: the organisation, and group inside it,
+    # they last picked. Kept on the account, not only in the browser session,
+    # so the laptop and the phone are in the same place (client, 14 Dec 2026:
+    # the phone opened a different organisation and offered to "add" the
+    # Premier League the laptop was tipping). orgs.context keeps the session
+    # in step with these; nothing else should write them.
+    context_org = models.ForeignKey(
+        "orgs.Organisation", null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    context_group = models.ForeignKey(
+        "orgs.Group", null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="+",
+    )
+
     # THE WALL ROOMS THIS PERSON HAS STARRED, as Series slugs (client, 9 Nov
     # 2026: "have a way of also having favourites"). Pins put a room at the top
     # of the list (recap_codes); favourites are the ones the Favourites filter
@@ -157,6 +172,29 @@ class User(AbstractUser, OriginMixin):
 
     def __str__(self):
         return self.display_name or self.email
+
+    @property
+    def photo(self) -> str:
+        """The profile picture's address, or "" when there is none to show.
+
+        "" too when the row names a file that is not there (client, 14 Dec
+        2026: Ian's picture on the public Wall drew as a broken, squashed
+        image; staging had his row but not the file). Templates test this
+        rather than `avatar`, so a lost file falls back to initials instead of
+        a broken icon. One stat per avatar, remembered on the instance.
+        """
+        cached = getattr(self, "_photo_cache", None)
+        if cached is not None:
+            return cached
+        url = ""
+        if self.avatar:
+            try:
+                if self.avatar.storage.exists(self.avatar.name):
+                    url = self.avatar.url
+            except Exception:  # noqa: BLE001 — a storage hiccup must not break a page
+                url = ""
+        self._photo_cache = url
+        return url
 
     @property
     def initials(self) -> str:

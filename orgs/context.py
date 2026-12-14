@@ -29,6 +29,48 @@ ORG_KEY = "current_org_id"
 GROUP_KEY = "current_group_id"
 
 
+# ONE PLACE PER PERSON, NOT PER DEVICE (14 Dec 2026).
+#
+# The choice used to live only in the session, and a session is one browser.
+# Signing in on a phone started with no choice, fell back to the first
+# organisation by name, and showed a different slate from the laptop: one
+# fixture, and the Premier League offered as something to add. The account
+# (User.context_org / context_group) is now the record; the session is a copy
+# of it, refreshed at the start of every read. A picker on any device writes
+# the account, so the other devices follow on their next page.
+#
+# An account that has never picked (null) leaves the session alone, which is
+# also what keeps tests that plant a session id working.
+
+def _sync_from_account(request) -> None:
+    user = request.user
+    acc_org = getattr(user, "context_org_id", None)
+    if acc_org is None:
+        return
+    session = request.session
+    if session.get(ORG_KEY) != acc_org:
+        session[ORG_KEY] = acc_org
+    acc_group = getattr(user, "context_group_id", None)
+    if session.get(GROUP_KEY) != acc_group:
+        if acc_group is None:
+            session.pop(GROUP_KEY, None)
+        else:
+            session[GROUP_KEY] = acc_group
+
+
+def _save_to_account(request, org_id, group_id) -> None:
+    user = request.user
+    if not getattr(user, "is_authenticated", False) or not hasattr(user, "context_org_id"):
+        return
+    if user.context_org_id == org_id and user.context_group_id == group_id:
+        return
+    from django.contrib.auth import get_user_model
+
+    get_user_model().objects.filter(pk=user.pk).update(context_org_id=org_id, context_group_id=group_id)
+    user.context_org_id = org_id
+    user.context_group_id = group_id
+
+
 def memberships_for(user):
     """Every organisation this user belongs to, ordered so a fallback is stable.
 
@@ -64,10 +106,15 @@ def current_org(request):
         _forget(request)
         return None
 
+    _sync_from_account(request)
     chosen_id = request.session.get(ORG_KEY)
     if chosen_id is not None:
         for org in orgs:
             if org.pk == chosen_id:
+                if getattr(user, "context_org_id", 1) is None:
+                    # An account from before the record existed: this
+                    # device's choice becomes everyone's.
+                    _save_to_account(request, org.pk, request.session.get(GROUP_KEY))
                 return org
         # Named an organisation they are not in any more.
         _forget(request)
@@ -80,6 +127,10 @@ def current_org(request):
     # for the whole site.
     if request.session.get(ORG_KEY) != fallback.pk:
         request.session[ORG_KEY] = fallback.pk
+    if getattr(user, "context_org_id", None) is not None:
+        # The account named somewhere they have left: move the record too, or
+        # the next request would copy the stale id back into the session.
+        _save_to_account(request, fallback.pk, None)
     return fallback
 
 
@@ -87,6 +138,7 @@ def set_current_org(request, org) -> None:
     """Move to an organisation. Any current group is dropped with it."""
     request.session[ORG_KEY] = org.pk
     request.session.pop(GROUP_KEY, None)
+    _save_to_account(request, org.pk, None)
 
 
 def groups_for(user, org):
@@ -145,6 +197,7 @@ def current_group(request, org=None):
 
     asked_about = org
     org = org if org is not None else current_org(request)
+    _sync_from_account(request)
     chosen_id = request.session.get(GROUP_KEY)
     if chosen_id is None:
         # The common case by far, and it must not touch the session: groups are
@@ -161,6 +214,8 @@ def current_group(request, org=None):
         """
         if asked_about is None or asked_about.pk == request.session.get(ORG_KEY):
             request.session.pop(GROUP_KEY, None)
+            if getattr(user, "context_group_id", None) is not None:
+                _save_to_account(request, user.context_org_id, None)
 
     if org is None or not org.groups_enabled:
         # Groups switched off underneath someone standing in one.
@@ -189,11 +244,15 @@ def set_current_group(request, group) -> None:
     never disagree about where the user is."""
     request.session[ORG_KEY] = group.org_id
     request.session[GROUP_KEY] = group.pk
+    _save_to_account(request, group.org_id, group.pk)
 
 
 def leave_group_context(request) -> None:
     """Step back out to the organisation, staying in it."""
     request.session.pop(GROUP_KEY, None)
+    org_id = request.session.get(ORG_KEY)
+    if org_id is not None:
+        _save_to_account(request, org_id, None)
 
 
 def is_group_member(user, group) -> bool:

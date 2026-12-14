@@ -25,7 +25,7 @@ a person to make exactly the mistake Prefect is not trusted to make.
 <div class="pfx">
   <section class="pfx-case">
     <header class="pfx-who">
-      <span class="mc-av pfx-av">{% if flag.author.avatar %}<img src="{{ flag.author.avatar.url }}" alt="">{% else %}{{ flag.author.display_name|slice:":1"|upper }}{% endif %}</span>
+      <span class="mc-av pfx-av">{% if flag.author.photo %}<img src="{{ flag.author.photo }}" alt="">{% else %}{{ flag.author.display_name|slice:":1"|upper }}{% endif %}</span>
       <div><b>{{ flag.author.display_name }}</b><small>wrote the message below</small></div>
       <span class="pfx-src {% if flag.raised_by %}is-member{% else %}is-prefect{% endif %}">{% if flag.raised_by %}Reported by {{ flag.raised_by.display_name }}{% else %}Found by Prefect{% endif %}</span>
     </header>

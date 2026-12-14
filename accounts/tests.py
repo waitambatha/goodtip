@@ -1664,3 +1664,16 @@ class ElectionToastTests(DashboardRoundNavTests):
         self._vote(0)
         body = self.client.get(f"/dashboard/?org={self.org.id}").content.decode()
         self.assertIn('data-toast-title="Charity election not set up"', body)
+
+
+class PhotoFallbackTests(TestCase):
+    """A profile row naming a file that is not on disk shows initials, not a
+    broken image (client, 14 Dec 2026)."""
+
+    def test_missing_file_means_no_photo(self):
+        from accounts.models import User
+
+        u = User(display_name="Ian Hopkinson", email="ian@example.com")
+        u.avatar.name = "avatars/not-here-at-all.jpg"
+        self.assertEqual(u.photo, "")
+        self.assertEqual(User(display_name="No Pic").photo, "")

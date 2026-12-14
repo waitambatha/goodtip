@@ -14,6 +14,7 @@ urlpatterns = [
     path("<int:org_id>/members/", views.members_view, name="members"),
     path("<int:org_id>/manage/", views.org_console_view, name="console"),
     path("<int:org_id>/settings/", views.org_settings_view, name="settings"),
+    path("<int:org_id>/settings/logo/", views.org_logo_view, name="org_logo"),
     path("<int:org_id>/sports/", views.org_sports_view, name="sports"),
     path("<int:org_id>/groups/", views.groups_view, name="groups"),
     path("<int:org_id>/groups/toggle/", views.groups_toggle, name="groups_toggle"),

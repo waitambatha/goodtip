@@ -104,7 +104,7 @@ gradient over the whole article.
           {% if post.created_by %}
           <span class="rd-who">
             <span class="rd-av" data-initial="{{ post.created_by.display_name|slice:":1"|upper }}">
-              {% if post.created_by.avatar %}<img src="{{ post.created_by.avatar.url }}" alt="">
+              {% if post.created_by.photo %}<img src="{{ post.created_by.photo }}" alt="">
               {% else %}{{ post.created_by.display_name|slice:":1"|upper }}{% endif %}
             </span>
             <b>{{ post.created_by.display_name }}</b>

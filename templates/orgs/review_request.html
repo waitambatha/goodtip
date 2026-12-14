@@ -9,7 +9,7 @@
 {% block mc_body %}
 <div class="jr">
   <div class="jr-top">
-    <span class="jr-face">{% if join_req.user.avatar %}<img src="{{ join_req.user.avatar.url }}" alt="">{% else %}{{ join_req.user.display_name|slice:":1"|upper }}{% endif %}</span>
+    <span class="jr-face">{% if join_req.user.photo %}<img src="{{ join_req.user.photo }}" alt="">{% else %}{{ join_req.user.display_name|slice:":1"|upper }}{% endif %}</span>
     <span class="jr-id"><b>{{ join_req.user.display_name }}</b><span>{{ join_req.user.email }}</span><small>Asked {{ join_req.created_at|date:"j M Y, g:i A" }}</small></span>
   </div>
   {% if join_req.is_pending %}

@@ -33,6 +33,7 @@ between the two rotating backdrop panes.
     {{ form.code }}
     {% if form.code.errors %}<div class="fld-err">{{ form.code.errors|join:" " }}</div>{% endif %}
   </div>
+  <button type="button" class="abtn abtn-ghost abtn-block otp-paste" data-otp-paste hidden>Paste code from the email</button>
   <button type="submit" class="abtn abtn-primary abtn-block">Verify &rarr;</button>
   <p class="sub otp-auto-note">Enter all {{ code_length }} digits and we'll take it from there.</p>
 </form>

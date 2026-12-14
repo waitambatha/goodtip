@@ -23,7 +23,7 @@ back to where you were with no explanation.
 {% if row.user.id == user.id %}
 <div class="gtm-mem is-you">
   <span class="gtm-av person sm" aria-hidden="true">
-    {% if row.user.avatar %}<img src="{{ row.user.avatar.url }}" alt="">{% else %}{{ row.user.display_name|slice:":1"|upper }}{% endif %}
+    {% if row.user.photo %}<img src="{{ row.user.photo }}" alt="">{% else %}{{ row.user.display_name|slice:":1"|upper }}{% endif %}
   </span>
   <span class="gtm-mem-txt"><b>{{ row.user.display_name }}</b><i>You</i></span>
   {% for badge in row.badges %}<span class="gtm-tagchip {% if badge == 'Admin' %}is-admin{% endif %}">{{ badge }}</span>{% endfor %}
@@ -32,7 +32,7 @@ back to where you were with no explanation.
 <a class="gtm-mem" href="{% url 'orgs:message_direct' thread.org_id row.user.id %}"
    title="Message {{ row.user.display_name }}">
   <span class="gtm-av person sm" aria-hidden="true">
-    {% if row.user.avatar %}<img src="{{ row.user.avatar.url }}" alt="">{% else %}{{ row.user.display_name|slice:":1"|upper }}{% endif %}
+    {% if row.user.photo %}<img src="{{ row.user.photo }}" alt="">{% else %}{{ row.user.display_name|slice:":1"|upper }}{% endif %}
   </span>
   <span class="gtm-mem-txt">
     <b>{{ row.user.display_name }}</b>

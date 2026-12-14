@@ -123,7 +123,7 @@ the admin. Signing out is last, alone, and the only red thing in the menu.
 <details class="gta-acct">
   <summary>
     <span class="gta-avatar">
-      {% if user.avatar %}<img src="{{ user.avatar.url }}" alt="">{% else %}{% firstof user.get_short_name user.get_username|slice:":2" %}{% endif %}
+      {% if user.photo %}<img src="{{ user.photo }}" alt="">{% else %}{% firstof user.get_short_name user.get_username|slice:":2" %}{% endif %}
     </span>
     <span class="gta-acct-who">
       <b>{% firstof user.display_name user.get_short_name user.get_username %}</b>
@@ -135,7 +135,7 @@ the admin. Signing out is last, alone, and the only red thing in the menu.
 
     <div class="gta-acct-card">
       <span class="gta-acct-face">
-        {% if user.avatar %}<img src="{{ user.avatar.url }}" alt="">{% else %}{% firstof user.get_short_name user.get_username|slice:":2" %}{% endif %}
+        {% if user.photo %}<img src="{{ user.photo }}" alt="">{% else %}{% firstof user.get_short_name user.get_username|slice:":2" %}{% endif %}
       </span>
       <span class="gta-acct-id">
         <b>{% firstof user.display_name user.get_short_name user.get_username %}</b>

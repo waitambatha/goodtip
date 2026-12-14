@@ -382,11 +382,28 @@ document.addEventListener('submit', function (e) {
   var box = document.createElement('div');
   box.className = 'gt-switching';
   box.setAttribute('role', 'status');
+  /* The organisation's own logo sits still in the middle of the spinning
+     ring (client, 14 Dec 2026), its initials where it has no logo. */
+  var mark = document.createElement('span');
+  mark.className = 'gt-switching-mark';
   var ring = document.createElement('i');
   ring.className = 'gt-switching-ring busy-run';
+  mark.appendChild(ring);
+  var logo = form.getAttribute('data-switch-logo');
+  var face = document.createElement('span');
+  face.className = 'gt-switching-face';
+  if (logo) {
+    var img = document.createElement('img');
+    img.src = logo; img.alt = '';
+    img.onerror = function () { img.remove(); face.textContent = form.getAttribute('data-switch-initials') || ''; };
+    face.appendChild(img);
+  } else {
+    face.textContent = form.getAttribute('data-switch-initials') || '';
+  }
+  mark.appendChild(face);
   var text = document.createElement('b');
   text.textContent = 'Switching to ' + form.getAttribute('data-switch-to');
-  box.appendChild(ring);
+  box.appendChild(mark);
   box.appendChild(text);
   document.body.appendChild(box);
 });

@@ -38,7 +38,7 @@ left behind from the previous room would be describing the wrong one.
     {# ---- the card at the top: face, name, and what this is ---- #}
     <div class="gtm-card">
       <span class="gtm-av xl {% if other %}person{% elif thread.kind == 'group' %}group{% elif thread.kind == 'org' %}org{% else %}admins{% endif %}" aria-hidden="true">
-        {% if other and other.avatar %}<img src="{{ other.avatar.url }}" alt="">
+        {% if other and other.avatar %}<img src="{{ other.photo }}" alt="">
         {% elif other %}{{ other.display_name|slice:":1"|upper }}
         {% elif thread.kind == 'group' %}{{ thread.group.name|slice:":1"|upper }}
         {% elif thread.kind == 'org' %}<svg><use href="#ic-f-org"/></svg>

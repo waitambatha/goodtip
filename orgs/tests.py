@@ -8697,3 +8697,94 @@ class OrganisationStepsTests(SimpleTestCase):
         self.assertTrue(rail["finished"])
         self.assertEqual(rail["percent"], 100)
         self.assertTrue(all(r["done"] for r in rail["steps"]))
+
+
+class ContextFollowsTheAccountTests(TestCase):
+    """The organisation (and group) a person picked is the same on every
+    device (client, 14 Dec 2026: laptop and phone showed different slates)."""
+
+    def setUp(self):
+        from django.test import Client
+
+        User = get_user_model()
+        self.user = User.objects.create_user(email="two@devices.test", password="x", display_name="Two Dev")
+        season = Season.objects.create(year=2094, label="2094")
+        self.a = Organisation.objects.create(name="Alpha Crew", season=season)
+        self.b = Organisation.objects.create(name="Bravo Crew", season=season)
+        OrgMember.objects.create(user=self.user, org=self.a)
+        OrgMember.objects.create(user=self.user, org=self.b)
+        self.laptop, self.phone = Client(), Client()
+        self.laptop.force_login(self.user)
+        self.phone.force_login(self.user)
+
+    def _where(self, client):
+        from .context import ORG_KEY
+
+        client.get(reverse("dashboard"))
+        return client.session.get(ORG_KEY)
+
+    def test_a_pick_on_one_device_is_where_the_other_opens(self):
+        self.laptop.post(reverse("orgs:switch_org", args=[self.b.id]))
+        self.assertEqual(self._where(self.phone), self.b.id)
+
+    def test_switching_back_on_the_phone_moves_the_laptop_too(self):
+        self.laptop.post(reverse("orgs:switch_org", args=[self.b.id]))
+        self.phone.post(reverse("orgs:switch_org", args=[self.a.id]))
+        self.assertEqual(self._where(self.laptop), self.a.id)
+
+    def test_leaving_the_picked_organisation_falls_back_everywhere(self):
+        self.laptop.post(reverse("orgs:switch_org", args=[self.b.id]))
+        OrgMember.objects.filter(user=self.user, org=self.b).delete()
+        self.assertEqual(self._where(self.phone), self.a.id)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.context_org_id, self.a.id)
+
+
+@override_settings(MEDIA_ROOT=temp_media())
+class OrgLogoTests(TestCase):
+    """An organisation's admin can change or remove its logo after creation."""
+
+    def setUp(self):
+        User = get_user_model()
+        season = Season.objects.create(year=2093, label="2093")
+        self.org = Organisation.objects.create(name="Logo Crew", season=season)
+        self.admin = User.objects.create_user(email="logo@admin.test", password="x", display_name="Lo Go")
+        self.member = User.objects.create_user(email="logo@member.test", password="x", display_name="Mem Ber")
+        self.org.created_by = self.admin
+        self.org.save()
+        OrgMember.objects.create(user=self.admin, org=self.org, role=OrgMember.ROLE_MANAGER)
+        OrgMember.objects.create(user=self.member, org=self.org)
+
+    def _png(self):
+        import io
+
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+
+        buf = io.BytesIO()
+        Image.new("RGB", (32, 32), "#176B45").save(buf, "PNG")
+        return SimpleUploadedFile("crest.png", buf.getvalue(), content_type="image/png")
+
+    def test_admin_uploads_then_removes(self):
+        self.client.force_login(self.admin)
+        url = reverse("orgs:org_logo", args=[self.org.id])
+        self.client.post(url, {"logo": self._png()})
+        self.org.refresh_from_db()
+        self.assertTrue(self.org.logo_src)
+        self.client.post(url, {"remove": "1"})
+        self.org.refresh_from_db()
+        self.assertFalse(self.org.logo)
+
+    def test_not_a_picture_is_refused(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        self.client.force_login(self.admin)
+        self.client.post(reverse("orgs:org_logo", args=[self.org.id]),
+                         {"logo": SimpleUploadedFile("x.png", b"not an image", content_type="image/png")})
+        self.org.refresh_from_db()
+        self.assertFalse(self.org.logo)
+
+    def test_a_member_cannot(self):
+        self.client.force_login(self.member)
+        r = self.client.post(reverse("orgs:org_logo", args=[self.org.id]), {"logo": self._png()})
+        self.assertEqual(r.status_code, 403)

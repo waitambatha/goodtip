@@ -86,7 +86,7 @@ the line under them shows everyone else how far off it they are.
             {% for p in podium %}
             <div class="lb-pod lb-pod-{{ p.place }}{% if p.user.id == me.id %} is-me{% endif %}">
               <span class="lb-pod-face">
-                <span class="lb-pod-av">{% if p.user.avatar %}<img src="{{ p.user.avatar.url }}" alt="">{% else %}{{ p.user.display_name|slice:":1"|upper }}{% endif %}</span>
+                <span class="lb-pod-av">{% if p.user.photo %}<img src="{{ p.user.photo }}" alt="">{% else %}{{ p.user.display_name|slice:":1"|upper }}{% endif %}</span>
                 {% include "partials/_rank_badge.html" with place=p.place kind="person" %}
               </span>
               <span class="lb-pod-n">{{ p.place }}</span>

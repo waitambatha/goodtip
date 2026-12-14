@@ -38,7 +38,7 @@ of a column of facts. Everything that changes somebody is one card along.
   {% for m in members %}
     <div class="gb-row">
       <span class="gb-who">
-        <span class="gb-av">{% if m.user.avatar %}<img src="{{ m.user.avatar.url }}" alt="" loading="lazy">{% else %}{{ m.user.display_name|slice:":1"|upper }}{% endif %}</span>
+        <span class="gb-av">{% if m.user.photo %}<img src="{{ m.user.photo }}" alt="" loading="lazy">{% else %}{{ m.user.display_name|slice:":1"|upper }}{% endif %}</span>
         <span class="gb-name">{{ m.user.display_name }}<small>{{ m.user.email }}</small></span>
       </span>
       <span class="mb-roles">{% for label in m.role_labels %}<span class="pill-role {{ label|lower }}">{{ label }}</span> {% endfor %}</span>
@@ -179,7 +179,7 @@ decides who may set a role, and opening this panel grants nothing.
   {% for m in members %}
     <div class="gb-row">
       <span class="gb-who">
-        <span class="gb-av">{% if m.user.avatar %}<img src="{{ m.user.avatar.url }}" alt="" loading="lazy">{% else %}{{ m.user.display_name|slice:":1"|upper }}{% endif %}</span>
+        <span class="gb-av">{% if m.user.photo %}<img src="{{ m.user.photo }}" alt="" loading="lazy">{% else %}{{ m.user.display_name|slice:":1"|upper }}{% endif %}</span>
         <span class="gb-name">{{ m.user.display_name }}<small>{{ m.user.email }}</small></span>
       </span>
       <span class="mb-roles">{% for label in m.role_labels %}<span class="pill-role {{ label|lower }}">{{ label }}</span> {% endfor %}</span>

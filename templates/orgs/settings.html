@@ -13,6 +13,32 @@ Competitions are tiles, two to a row on a phone, with a search, an On filter
 and a save button that stays in reach. Competitions used to be frozen after
 the create wizard; this is the page that edits them.
 {% endcomment %}
+{% comment %}
+THE LOGO (14 Dec 2026). Set in the wizard and then frozen until now. Choosing
+a file sends it straight away; there is nothing else on this form to fill in.
+{% endcomment %}
+<section class="ost-logo">
+  <span class="ost-logo-face">{% if org.logo_src %}<img src="{{ org.logo_src }}" alt="">{% else %}{{ org.initials }}{% endif %}</span>
+  <div class="ost-logo-txt">
+    <h2>Logo</h2>
+    <p>Shown on your badge, the switch loader and certificates. A square picture works best.</p>
+    <div class="ost-logo-acts">
+      <form method="post" action="{% url 'orgs:org_logo' org.id %}" enctype="multipart/form-data" data-busy="Uploading">
+        {% csrf_token %}
+        <label class="abtn abtn-primary abtn-sm">{% if org.logo_src %}Change logo{% else %}Upload a logo{% endif %}
+          <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" hidden onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()">
+        </label>
+      </form>
+      {% if org.logo %}
+      <form method="post" action="{% url 'orgs:org_logo' org.id %}">
+        {% csrf_token %}
+        <button type="submit" name="remove" value="1" class="abtn abtn-ghost abtn-sm">Remove</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
 <form method="post" action="{% url 'orgs:settings' org.id %}" data-busy="Saving" class="ost-form" data-st>
   {% csrf_token %}
   <header class="ost-head">

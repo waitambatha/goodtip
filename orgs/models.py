@@ -174,6 +174,23 @@ class Organisation(OriginMixin, models.Model):
         ]
 
     @property
+    def logo_src(self) -> str:
+        """The logo's address, or "" when there is no file to show (the row can
+        name one the disk does not have — see accounts.User.photo)."""
+        cached = getattr(self, "_logo_cache", None)
+        if cached is not None:
+            return cached
+        url = ""
+        if self.logo:
+            try:
+                if self.logo.storage.exists(self.logo.name):
+                    url = self.logo.url
+            except Exception:  # noqa: BLE001
+                url = ""
+        self._logo_cache = url
+        return url
+
+    @property
     def initials(self) -> str:
         """Badge letters when there is no logo. See goodtip.monogram."""
         from goodtip.monogram import monogram

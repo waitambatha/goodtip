@@ -253,7 +253,7 @@ gt-messages.js and the .gtm-page media queries.
                data-veil-for="[data-gtm-chat-slot]" data-veil-label="Opening {{ c.title }}"
                hx-push-url="{% url 'orgs:member_message_thread' c.org.id c.id %}" data-gtm-open>
               <span class="gtm-av {{ c.face }}" aria-hidden="true">
-                {% if c.avatar_user and c.avatar_user.avatar %}<img src="{{ c.avatar_user.avatar.url }}" alt="">
+                {% if c.avatar_user and c.avatar_user.avatar %}<img src="{{ c.avatar_user.photo }}" alt="">
                 {% elif c.face == 'admins' %}<svg><use href="#ic-shield-check"/></svg>
                 {% elif c.face == 'org' %}<svg><use href="#ic-f-org"/></svg>
                 {% else %}{{ c.letter }}{% endif %}

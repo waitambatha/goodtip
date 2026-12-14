@@ -432,12 +432,26 @@
     var ch = e.target.textContent;
     box.value = box.value.slice(0, at) + ch + box.value.slice(to);
     box.selectionStart = box.selectionEnd = at + ch.length;
-    box.focus();
+    if (!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) box.focus();
     autosize(box);
     refreshSendState(form);
-    var picker = menu.closest('details');
-    if (picker) picker.open = false;
+    /* Stays open (client, 14 Dec 2026): people add three faces, not one. The
+       keyboard key on the button puts it away. */
   });
+
+  /* THE KEYBOARD KEY (14 Dec 2026). With the tray open the smiley is a
+     keyboard: pressing it puts the tray away and the caret back in the box,
+     which on a phone brings the keyboard up where the tray was. Emoji are put
+     in without focusing the box on a touch screen, or the keyboard would
+     jump up over the tray after every face. */
+  document.addEventListener('click', function (e) {
+    var sum = e.target.closest && e.target.closest('.gtm-composer .cc-emoji > summary');
+    if (!sum || !sum.parentNode.open) return;
+    var form = sum.closest('form');
+    var box = form && form.querySelector('textarea');
+    if (box) setTimeout(function () { box.focus(); }, 0);
+  });
+
 
   /* Any open <details> popover — emoji, the reaction picker — closes on a
      press elsewhere and on Escape. Left alone they stay open behind whatever

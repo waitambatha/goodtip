@@ -5,7 +5,7 @@ looks the same wherever it lands. `compact` is the bigger hero treatment.
 {% endcomment %}
 <article class="wr-card{% if compact %} is-compact{% endif %}" {% if not compact %}id="post-{{ post.id }}"{% endif %}>
   <div class="wr-top">
-    <span class="wr-av">{% if post.author.avatar %}<img src="{{ post.author.avatar.url }}" alt="">{% else %}{{ post.author.initials }}{% endif %}</span>
+    <span class="wr-av">{% if post.author.photo %}<img src="{{ post.author.photo }}" alt="">{% else %}{{ post.author.initials }}{% endif %}</span>
     <span class="wr-who">
       <b>{{ post.author.display_name }}</b>
       <small><svg class="wr-gic"><use href="#ic-users"/></svg> {{ post.org.name }}{% if post.org.category_label %} &middot; {{ post.org.category_label }}{% endif %}</small>
