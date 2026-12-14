@@ -1987,3 +1987,19 @@ html body .gtm-tabs.is-end { -webkit-mask-image: none; mask-image: none; }
 .cc-emoji > summary .ic-kbd { display: none !important; }
 .cc-emoji[open] > summary .ic-kbd { display: block !important; }
 .cc-emoji[open] > summary .ic-smile { display: none !important; }
+/* THE CATEGORY ROW MUST SHOW (client, 14 Dec 2026: "the top column where
+   you select ... sports to flags ... it's not even been seen"). In the tray
+   the search box and the category row were flex children allowed to shrink,
+   and the row gave way first: 16px of a 44px row, every icon cut in half.
+   Neither shrinks now; only the grid does. The icons are bigger and the
+   chosen one carries a lime bar, as a keyboard's emoji tabs do. */
+.gtm-composer .cc-emoji[open] > .cc-emoji-menu > .cc-emoji-find,
+.gtm-composer .cc-emoji[open] > .cc-emoji-menu > .cc-emoji-tabs { flex: none; }
+.gtm-composer .cc-emoji[open] > .cc-emoji-menu > .cc-emoji-tabs {
+  justify-content: space-between; gap: 4px; padding: 2px 2px 0; margin-bottom: 6px; overflow-y: hidden;
+}
+.gtm-composer .cc-emoji[open] .cc-emoji-tab {
+  flex: 1 0 40px; width: auto !important; height: 42px !important; font-size: 22px;
+  opacity: .7; border-radius: 10px 10px 0 0; border-bottom: 3px solid transparent;
+}
+.gtm-composer .cc-emoji[open] .cc-emoji-tab.on { opacity: 1; border-bottom-color: var(--m-accent, #C8F135); background: rgba(200,241,53,.14); }
