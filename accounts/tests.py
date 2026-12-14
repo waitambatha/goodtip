@@ -1629,3 +1629,32 @@ class DashboardPreviewCardTests(TestCase):
         self.assertEqual(body.count('class="fxc-team" data-needs-group'), 2)
         self.assertNotIn('name="match_', body)
         self.assertNotIn("hx-post=", body.split('id="needGroup"')[0].split("Coming up on GoodTip")[1])
+
+
+class ElectionToastTests(DashboardRoundNavTests):
+    """A draft vote that already has its ballot is set up, not "not set up"."""
+
+    def setUp(self):
+        super().setUp()
+        from orgs.models import OrgMember
+
+        OrgMember.objects.filter(user=self.user, org=self.org).update(role=OrgMember.ROLE_MANAGER)
+
+    def _vote(self, n):
+        from catalog.models import Charity
+        from orgs.models import CharityVote, CharityVoteOption
+
+        vote = CharityVote.objects.create(org=self.org, status=CharityVote.STATUS_DRAFT)
+        for i in range(n):
+            CharityVoteOption.objects.create(vote=vote, charity=Charity.objects.create(name=f"Cause {i}", slug=f"cause-{i}"))
+
+    def test_a_draft_with_a_ballot_is_ready_to_open(self):
+        self._vote(3)
+        body = self.client.get(f"/dashboard/?org={self.org.id}").content.decode()
+        self.assertIn('data-toast-title="Charity vote ready to open"', body)
+        self.assertIn("3 charities on the ballot", body)
+
+    def test_a_draft_with_no_ballot_still_asks_to_be_set_up(self):
+        self._vote(0)
+        body = self.client.get(f"/dashboard/?org={self.org.id}").content.decode()
+        self.assertIn('data-toast-title="Charity election not set up"', body)

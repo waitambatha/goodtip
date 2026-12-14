@@ -247,18 +247,23 @@ then we have that pulled up so we see those fixtures").
   it arrives, is seen, and gets out of the way, while the action it wants stays
   one click away for as long as it is on screen.
   {% endcomment %}
-  {% if c.is_admin %}{% with pe=c.org.pending_election %}{% if pe %}
+  {% comment %}
+  A draft that already has a ballot (the create wizard makes one) is set up,
+  just not open. Calling it "not set up" contradicted the wizard's own
+  "Charity vote set up — 3 options on the ballot" (14 Dec 2026).
+  {% endcomment %}
+  {% if c.is_admin %}{% with pe=c.org.pending_election %}{% if pe %}{% with n_opts=pe.options.count %}
   <div data-auto-toast
        data-toast-eyebrow="{{ c.org.name }}"
-       data-toast-title="{% if pe.status == 'scheduled' %}Charity election scheduled{% else %}Charity election not set up{% endif %}"
-       data-toast-msg="{% if pe.status == 'scheduled' %}Opens {{ pe.scheduled_open_at|date:'D j M, g:i A' }}.{% else %}Members can't vote until it opens.{% endif %}"
-       data-toast-cta="{% if pe.status == 'scheduled' %}Reschedule{% else %}Set it up{% endif %}"
+       data-toast-title="{% if pe.status == 'scheduled' %}Charity election scheduled{% elif n_opts >= 2 %}Charity vote ready to open{% else %}Charity election not set up{% endif %}"
+       data-toast-msg="{% if pe.status == 'scheduled' %}Opens {{ pe.scheduled_open_at|date:'D j M, g:i A' }}.{% elif n_opts >= 2 %}{{ n_opts }} charities on the ballot. Members can vote once you open it.{% else %}Members can't vote until it opens.{% endif %}"
+       data-toast-cta="{% if pe.status == 'scheduled' %}Reschedule{% elif n_opts >= 2 %}Open it{% else %}Set it up{% endif %}"
        data-toast-url="{% url 'orgs:election_setup' c.org.id %}"
        data-toast-icon="ic-vote"
        data-toast-key="election-{{ pe.id }}-{{ pe.status }}"
        data-toast-ms="6000"
        hidden></div>
-  {% endif %}{% endwith %}{% endif %}
+  {% endwith %}{% endif %}{% endwith %}{% endif %}
 
   {% if c.round %}
   <div class="dash-slatecard">
