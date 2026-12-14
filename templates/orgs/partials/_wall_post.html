@@ -31,7 +31,7 @@ Expects `p` (a WallPost from orgs.views._wall_posts_context), plus the page's
     <div class="chat-bubble wl-bubble">
       <div class="wl-head">
         {% if p.kind == 'member' and p.author %}
-          <span class="wl-av" aria-hidden="true">{% if p.author.avatar %}<img src="{{ p.author.avatar.url }}" alt="">{% else %}{{ p.author.display_name|slice:":2"|upper }}{% endif %}</span>
+          <span class="wl-av" aria-hidden="true">{% if p.author.avatar %}<img src="{{ p.author.avatar.url }}" alt="">{% else %}{{ p.author.initials }}{% endif %}</span>
           <b class="wl-who">{% if p.author_id == user.id %}You{% else %}{{ p.author.display_name }}{% endif %}</b>
           {% if p.series and not room.code %}<span class="wl-tag gpt-code" data-code="{{ p.series.slug }}">{{ p.series.name }}</span>{% endif %}
           {% if p.is_public %}<span class="wl-tag is-pub" title="This post is on the public Wall too">Public</span>{% endif %}

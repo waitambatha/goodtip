@@ -25,7 +25,18 @@ Expects: team, form (a reader row, optional), pick ("home"|"away"),
   wraps to a second line rather than shrinking, so "Canterbury-Bankstown
   Bulldogs" reads as two words of a club rather than as truncated text.
   {% endcomment %}
-  {% if editable and mode == "htmx" %}
+  {% if editable and mode == "preview" %}
+  {% comment %}
+  PREVIEW (no organisation yet, dashboard). The same side, but nothing to save
+  to: pressing it opens the join prompt (data-needs-group in dashboard.html).
+  {% endcomment %}
+  <button type="button" class="fxc-team" data-needs-group>
+    <span class="fxc-crest">{% crest team %}</span>
+    <span class="fxc-name">{{ team.name }}</span>
+    <span class="fxc-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+  </button>
+
+  {% elif editable and mode == "htmx" %}
   {% comment %}
   Pressing the side you already picked posts "none", which takes the tip back
   rather than saving the same thing again. aria-pressed already told a screen

@@ -1564,3 +1564,61 @@ class BossNoteAjaxTests(TestCase):
         resp = self.client.get(reverse("tell_the_boss"), **self.AJAX)
         self.assertEqual(resp.status_code, 200)
         self.assertNotIn("application/json", resp["Content-Type"])
+
+
+class UserInitialsTests(TestCase):
+    def test_initials_are_first_and_last_name(self):
+        from accounts.models import User
+
+        self.assertEqual(User(display_name="Erick Test").initials, "ET")
+        self.assertEqual(User(display_name="Mary Jane Smith").initials, "MS")
+        self.assertEqual(User(display_name="priya").initials, "PR")
+        self.assertEqual(User(display_name="", email="a.b@x.com").initials, "AB")
+
+
+class DashboardPreviewCardTests(TestCase):
+    """A member with no organisation sees the fixtures in the member card.
+
+    The preview had its own older row design, so a newcomer's first look at
+    the fixtures did not match what they would get once they joined (client,
+    14 Dec 2026).
+    """
+
+    def setUp(self):
+        from catalog.models import Competition, Season, Series, Sport
+        from orgs.models import Organisation
+        from tipping.models import Match, Round, Team
+
+        User = get_user_model()
+        self.user = User.objects.create_user(
+            email="newbie@example.com", password="x", display_name="New Bie"
+        )
+        sport = Sport.objects.create(name="Prev Footy", slug="prev-footy")
+        series = Series.objects.create(sport=sport, name="Prev Series", slug="prev-series")
+        season = Season.objects.create(year=2099, label="2099")
+        comp = Competition.objects.create(sport=sport, season=season, name="Prev", slug="prev")
+        comp.series.add(series)
+        org = Organisation.objects.create(name="Somebody Else's League", season=season)
+        rnd = Round.objects.create(
+            org=org, round_number=1, series=series, competition=comp,
+            lockout_at=timezone.now() + timedelta(days=3),
+        )
+        Match.objects.create(
+            round=rnd,
+            home_team=Team.objects.create(name="Reds", slug="prev-reds", series=series),
+            away_team=Team.objects.create(name="Blues", slug="prev-blues", series=series),
+            kickoff_at=timezone.now() + timedelta(days=3), status="scheduled",
+        )
+        self.client.force_login(self.user)
+
+    def test_preview_uses_the_member_fixture_card(self):
+        body = self.client.get("/dashboard/").content.decode()
+        self.assertIn("You're not in an organisation yet", body)
+        self.assertIn('class="fxc ', body)
+        self.assertNotIn('class="fxp"', body)
+
+    def test_each_side_opens_the_join_prompt_and_posts_nothing(self):
+        body = self.client.get("/dashboard/").content.decode()
+        self.assertEqual(body.count('class="fxc-team" data-needs-group'), 2)
+        self.assertNotIn('name="match_', body)
+        self.assertNotIn("hx-post=", body.split('id="needGroup"')[0].split("Coming up on GoodTip")[1])

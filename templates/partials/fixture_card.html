@@ -159,7 +159,7 @@ neither, and every pick they show is a confirmed one.
     touched must not clear a tip made last week from another device, so only an
     explicit press writes this.
     {% endcomment %}
-    {% if editable and mode != "htmx" %}
+    {% if editable and mode == "form" %}
     <input type="radio" name="match_{{ match.id }}" value="none" hidden data-no-tip{% if draft == "none" %} checked{% endif %}>
     {% endif %}
     {% include "partials/_fixture_team.html" with team=match.home_team form=reader.home pick="home" side="home" %}

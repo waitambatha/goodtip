@@ -8,7 +8,11 @@ gt-fixture.js picks and un-picks it with no code of its own, and it posts
 "draw" where a side posts "home" or "away".
 {% endcomment %}
 <div class="fxc-drawcol">
-{% if editable and mode == "htmx" %}
+{% if editable and mode == "preview" %}
+  <button type="button" class="fxc-team fxc-draw" data-needs-group>
+    {% include "partials/_draw_face.html" %}<small class="fxc-draw-note">Counts as correct</small>
+  </button>
+{% elif editable and mode == "htmx" %}
   <button type="button" class="fxc-team fxc-draw{% if selection == 'draw' %} sel{% endif %}"
           hx-post="{% url 'tipping:tip_save' org.id match.round_id match.id %}"
           hx-vals='{"selection":"{% if selection == 'draw' %}none{% else %}draw{% endif %}","view":"mytips"}'

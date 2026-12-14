@@ -13,7 +13,7 @@
   {% csrf_token %}
   <div class="wp-stage">
     <div class="wp-avatar" id="wpAvatar" data-empty="true">
-      <span class="wp-initials" id="wpInitials">{{ user.display_name|slice:":2"|upper }}</span>
+      <span class="wp-initials" id="wpInitials">{{ user.initials }}</span>
       <img id="wpPreview" alt="" hidden>
       <span class="wp-ring" aria-hidden="true"></span>
     </div>

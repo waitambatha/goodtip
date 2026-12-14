@@ -54,23 +54,13 @@ stacking context, so a strip rendered inside it paints over the sheet.
 
     <div class="gt-listwrap">
       <div class="fixtures gt-scroll">
+        {% comment %}
+        The member card (partials/fixture_card.html) in "preview" mode, so a
+        newcomer sees the fixtures exactly as they will look once they join.
+        Each side opens the join prompt instead of saving a pick.
+        {% endcomment %}
         {% for g in games %}
-        <div class="fxp">
-          <div class="fxp-meta">
-            <span class="fxp-date">{{ g.kickoff_at|date:"D j M · g:i A" }}</span>
-            {% if g.venue %}<span class="fxp-venue">{{ g.venue }}</span>{% endif %}
-            {% comment %}
-            Preview for visitors with no organisation: honest about the round's own
-            state rather than always claiming Open.
-            {% endcomment %}
-            <span class="fxp-state {% if g.is_locked %}is-missed{% else %}is-open{% endif %}">{% if g.is_locked %}Closed{% else %}Open{% endif %}</span>
-          </div>
-          <div class="pick pick-sm">
-            <button type="button" class="team" data-needs-group>{% crest g.home_team %}<span>{{ g.home_team.name }}</span></button>
-            <div class="vs">vs</div>
-            <button type="button" class="team away" data-needs-group>{% crest g.away_team %}<span>{{ g.away_team.name }}</span></button>
-          </div>
-        </div>
+        {% include "partials/fixture_card.html" with match=g reader=g.reader editable=g.can_preview mode="preview" %}
         {% endfor %}
       </div>
     </div>
@@ -83,8 +73,7 @@ stacking context, so a strip rendered inside it paints over the sheet.
     <div class="ts-panel ng-panel" role="dialog" aria-modal="true" aria-labelledby="ngTitle">
       <header class="ts-head">
         <div>
-          <div class="ng-emoji" aria-hidden="true">😔</div>
-          <h3 id="ngTitle">Ah, you'll need an organisation first</h3>
+                    <h3 id="ngTitle">Ah, you'll need an organisation first</h3>
           <p class="ts-sub">Tips are counted inside an organisation. That's where your ladder, your rivals and the money you're raising all live, so there's nowhere to put this pick just yet.</p>
         </div>
         <button type="button" class="ts-x" data-sheet-close aria-label="Close">&times;</button>

@@ -1209,9 +1209,22 @@ def dashboard_view(request):
         if preview_round:
             games = list(
                 preview_round.matches
-                .select_related("home_team", "away_team")
+                .select_related("home_team", "away_team", "round__series__sport")
                 .order_by("kickoff_at", "id")
             )
+            # Drawn with the member card (fixture_card.html, "preview" mode),
+            # so it needs what that card reads: the form strip and whether
+            # the side would be pressable.
+            preview_readers = {}
+            try:
+                from matchreader.services import read_matches_verbose
+
+                preview_readers = read_matches_verbose(games)
+            except Exception:                   # noqa: BLE001 — never break the dashboard
+                logger.exception("MatchReader failed for the dashboard preview")
+            for g in games:
+                g.reader = preview_readers.get(g.id)
+                g.can_preview = not g.is_locked
 
     # News & blog — posted by the super admin from /manage/news/.
     from admin_panel.models import NewsPost
