@@ -30,6 +30,21 @@ fi
 
 if [ "${1:-}" = "--off" ]; then
   sk=""; pk=""; wh=""
+elif [ "${1:-}" = "--stdin" ]; then
+  # KEY=VALUE lines piped in, e.g. from a dev machine's .env:
+  #   grep '^STRIPE_' .env | ssh goodtip 'bash .../stripe-test-keys-staging.sh --stdin'
+  sk=""; pk=""; wh=""
+  while IFS='=' read -r name value; do
+    value="${value%$'\r'}"; value="${value%\"}"; value="${value#\"}"
+    case "$name" in
+      STRIPE_SECRET_KEY) sk="$value" ;;
+      STRIPE_PUBLISHABLE_KEY) pk="$value" ;;
+      STRIPE_WEBHOOK_SECRET) wh="$value" ;;
+    esac
+  done
+  [[ "$sk" == sk_test_* || "$sk" == rk_test_* ]] || { echo "Refusing: secret key is not a TEST key." >&2; exit 1; }
+  [[ "$pk" == pk_test_* ]] || { echo "Refusing: publishable key is not a TEST key." >&2; exit 1; }
+  [[ "$wh" == whsec_* ]] || { echo "Refusing: webhook secret should start whsec_." >&2; exit 1; }
 else
   read -rsp "Stripe TEST secret key (sk_test_...): " sk; echo
   read -rsp "Stripe TEST publishable key (pk_test_...): " pk; echo
