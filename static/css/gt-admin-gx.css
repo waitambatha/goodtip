@@ -370,6 +370,11 @@ a.gx-score:hover { transform: translateY(-3px); border-color: rgba(200,241,53,.5
 .gx-journey span { font-size: 13.5px; color: var(--gx-muted); }
 
 @media (max-width: 1280px) { .gx-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Tablets: the stat board beside a title leaves the title one word a line. */
+@media (max-width: 1180px) {
+  .gx-hero { grid-template-columns: 1fr; }
+  .gx-hero .gx-board { justify-content: flex-start; }
+}
 @media (max-width: 1000px) {
   .gx-hero, .gx-split { grid-template-columns: 1fr; }
   .gx-board { justify-content: flex-start; }

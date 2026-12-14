@@ -147,7 +147,7 @@ class OrgCreateForm(forms.ModelForm):
     # Manage → Charities, after creation, by an admin who is looking at the
     # existing list while they do it — see services.add_charity_for_org.
     charity = forms.ModelChoiceField(
-        queryset=Charity.objects.filter(is_approved=True),
+        queryset=Charity.objects.approved(),
         required=False,
         label="Charity",
         empty_label="Choose a charity",
@@ -168,7 +168,7 @@ class OrgCreateForm(forms.ModelForm):
         widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
     )
     vote_charities = forms.ModelMultipleChoiceField(
-        queryset=Charity.objects.filter(is_approved=True),
+        queryset=Charity.objects.approved(),
         required=False,
         widget=forms.CheckboxSelectMultiple,
         label="Charities to put to the vote (pick at least 2)",

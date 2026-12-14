@@ -798,7 +798,7 @@ missed click and got submitted twice.
           One shared ladder for everyone. Groups start at {{ groups_plan_label }}, ${{ groups_plan_price }}/year.
         {% endif %}
       </small>
-      <small class="pp-fine">Creating the organisation is free and nothing is charged today. Sign up before 31 December 2026 and your rate is locked for the three seasons after it. If the fee is what&rsquo;s stopping you, <a href="{% url 'sponsorship' %}" target="_blank" rel="noopener">apply for a sponsored place</a>.</small>
+      <small class="pp-fine">Creating the organisation is free and nothing is charged today. Sign up by {{ founding_closes|date:"j F Y" }} and your rate is locked for three seasons. If the fee is what&rsquo;s stopping you, <a href="{% url 'sponsorship' %}" target="_blank" rel="noopener">apply for a sponsored place</a>.</small>
     </div>
   </div>
   <div class="card pad-lg wiz-card terms-card" style="margin-bottom:16px;">

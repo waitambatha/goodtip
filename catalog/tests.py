@@ -110,6 +110,14 @@ class HiddenCharityTests(TestCase):
         self.assertIn(self.shown, approved)
         self.assertNotIn(self.hidden, approved)
 
+    def test_a_hidden_charity_is_out_of_the_create_wizard(self):
+        from orgs.forms import OrgCreateForm
+
+        form = OrgCreateForm()
+        for field in ("charity", "vote_charities"):
+            self.assertIn(self.shown, form.fields[field].queryset)
+            self.assertNotIn(self.hidden, form.fields[field].queryset)
+
     def test_a_hidden_charity_is_out_of_every_picker(self):
         available = Charity.objects.available_to(None)
         self.assertNotIn(self.hidden, available)

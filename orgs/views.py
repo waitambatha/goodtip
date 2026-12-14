@@ -1032,6 +1032,7 @@ def _render_wizard(request, draft, form, step, parent_org, *, errors=None, dupli
         for n, label, sub, _ in WIZARD_STEPS
     ]
     return render(request, "orgs/create.html", {
+        "founding_closes": pricing.FOUNDING_WINDOW_CLOSES,
         # Until the type settles whether there is a domain to verify, count the
         # longest road: a total that drops by one reads as progress, one that
         # grows reads as a trick.

@@ -2960,7 +2960,7 @@ body.gta-shell #container { height: auto !important; min-height: 100vh; min-heig
    more. */
 @media (max-width: 760px) {
   body.gta-shell :is(.gd-tabs, .gx-tabs, .gx-chips, .gta-chipset, .gx-seg, .gx-run-chips, .gx-bridge-chips, .gta-media-filters, .gta-chips, .sp-chips) {
-    display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden;
+    display: flex !important; flex-wrap: nowrap !important; max-width: 100% !important; min-width: 0; overflow-x: auto !important; overflow-y: hidden;
     gap: 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity;
     -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); padding-right: 26px !important;
   }
