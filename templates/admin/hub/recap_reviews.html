@@ -31,6 +31,12 @@ Keep one, or take it off the Wall; either clears the flag on Services.
       {% else %}
       <p class="gx-note">{% translate "Its Wall post has been removed." %}</p>
       {% endif %}
+      {% if r.games %}
+      <p class="gx-req-k" style="margin-top:10px">{% translate "Scores now" %}</p>
+      <ul class="gx-health-items" style="margin-bottom:8px">
+        {% for m in r.games %}<li>{{ m.home_team.name }} {% if m.home_score is not None %}<b>{{ m.home_score }}&ndash;{{ m.away_score }}</b>{% else %}v{% endif %} {{ m.away_team.name }}</li>{% endfor %}
+      </ul>
+      {% endif %}
       <p class="gx-req-who">{% blocktranslate with t=r.created_at|timesince %}Posted {{ t }} ago{% endblocktranslate %}</p>
     </div>
     <form method="post" class="gx-req-act">{% csrf_token %}

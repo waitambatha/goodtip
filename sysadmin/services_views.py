@@ -691,6 +691,17 @@ def recap_reviews(request):
 
     rows = list(flagged.select_related("org", "group", "round__series", "post")
                 .order_by("-created_at"))
+    # The scores as they stand now, beside the words written before the
+    # correction: the review is reading one against the other.
+    from tipping.models import Match
+
+    games = (Match.objects.filter(round_id__in={r.round_id for r in rows})
+             .select_related("home_team", "away_team").order_by("kickoff_at"))
+    by_round = {}
+    for m in games:
+        by_round.setdefault(m.round_id, []).append(m)
+    for r in rows:
+        r.games = by_round.get(r.round_id, [])
     return render(request, "admin/hub/recap_reviews.html", _ctx(
         request, "Recaps to review", recaps=rows,
     ))

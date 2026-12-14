@@ -327,6 +327,20 @@ class RecapReviewTests(_AdminBase):
     def test_the_review_page_shows_the_recap(self):
         self.assertContains(self.client.get(self.url), "REVIEW-RECAP-BODY")
 
+    def test_the_review_page_shows_the_scores_as_they_stand(self):
+        from tipping.models import Match, Team
+
+        rnd = self.recap.round
+        Match.objects.create(
+            round=rnd, kickoff_at=rnd.lockout_at,
+            home_team=Team.objects.create(name="Home Side", slug="home-side", series=rnd.series),
+            away_team=Team.objects.create(name="Away Side", slug="away-side", series=rnd.series),
+            home_score=81, away_score=77,
+        )
+        body = self.client.get(self.url).content.decode()
+        self.assertIn("Scores now", body)
+        self.assertIn("81&ndash;77", body)
+
     def test_keep_clears_the_flag_and_leaves_the_post(self):
         self.client.post(self.url, {"action": "keep", "recap": self.recap.pk})
         self.recap.refresh_from_db(); self.post.refresh_from_db()
