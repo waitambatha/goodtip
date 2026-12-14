@@ -11,7 +11,7 @@ changes" without saying which changes teaches nobody anything.
 {% endcomment %}
 {% block title %}{% if outcome == "declined" %}Your change was sent back{% elif outcome == "amended" %}Approved, with a few changes{% else %}Your change is live{% endif %}{% endblock %}
 {% block eyebrow %}Review complete{% endblock %}
-{% block badge %}{% if outcome == "declined" %}&#128221;{% else %}&#9989;{% endif %}{% endblock %}
+{% block badge %}{% if outcome == "declined" %}&#9998;{% else %}&#10003;{% endif %}{% endblock %}
 {% block preheader %}{{ reviewer }} reviewed "{{ summary }}".{% endblock %}
 {% block content %}
 
