@@ -29971,8 +29971,10 @@ body.sheet-open .gt-toasts { visibility: hidden; }
 
 /* My Tips, ladder, leaderboard, stats on a phone: the competition list was a
    tall panel filling the first screen before the content it filters. It
-   becomes one swipeable row of chips. */
-@media (max-width: 760px) {
+   becomes one swipeable row of chips.
+   1180, not 760 (14 Dec 2026): the page goes to one column at 1180, so on a
+   tablet the ladder sat under a 700px list of every competition. */
+@media (max-width: 1180px) {
   .dash-sports.tk-side-menu { width: auto !important; padding: 10px; border-radius: 18px; }
   .dash-sports.tk-side-menu .ds-head { display: none; }
   .dash-sports.tk-side-menu .ds-list { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; margin: 0; padding: 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
