@@ -134,3 +134,14 @@ class LateArrivalTests(TestCase):
         tip = Tip.objects.get(match=match, user=user)
         self.assertTrue(tip.is_auto)
         self.assertEqual(tip.selection, "away")
+
+
+class VenueLabelTests(TestCase):
+    def test_city_is_not_repeated_when_the_venue_already_ends_in_it(self):
+        from tipping.models import Match
+
+        self.assertEqual(Match(venue="Manuka Oval, Canberra", venue_city="Canberra").venue_label,
+                         "Manuka Oval, Canberra")
+        self.assertEqual(Match(venue="Perth Stadium", venue_city="Perth").venue_label,
+                         "Perth Stadium, Perth")
+        self.assertEqual(Match(venue="", venue_city="Perth").venue_label, "Perth")

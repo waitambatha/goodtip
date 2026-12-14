@@ -365,7 +365,12 @@ class Match(models.Model):
 
     @property
     def venue_label(self) -> str:
+        # ESPN's venue name often already ends in its city ("Manuka Oval,
+        # Canberra"); adding the city again read "Canberra, Canberra".
         if self.venue and self.venue_city:
+            last = self.venue.rsplit(",", 1)[-1].strip().lower()
+            if last == self.venue_city.strip().lower():
+                return self.venue
             return f"{self.venue}, {self.venue_city}"
         return self.venue or self.venue_city or ""
 
