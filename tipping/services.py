@@ -1,9 +1,13 @@
+import logging
+
 from django.db import transaction
 from django.db.models import F, Count, Exists, Max, OuterRef, Q, Sum, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from .models import Match, Round, Tip
+
+logger = logging.getLogger("tipping")
 
 # How long after kickoff a fixture can still honestly be called "yet to be
 # played". Long enough for any AFL or NRL game plus a rain delay and a slow
@@ -95,20 +99,27 @@ def record_match_result(match: Match, home_score: int, away_score: int) -> int:
     if match.status == Match.STATUS_POSTPONED:
         return match.tips.update(is_correct=None, points_awarded=0)
 
-    had_result = match.result is not None
-    # Re-entering the same score is not a correction; only a changed one puts
-    # a posted recap in doubt.
-    changed = (match.home_score, match.away_score) != (home_score, away_score)
+    old_result = match.result
+    old_scores = (match.home_score, match.away_score)
     match.home_score = home_score
     match.away_score = away_score
     match.result = derive_result(home_score, away_score)
     match.save(update_fields=["home_score", "away_score", "result"])
-    if had_result and changed:
-        # A correction after grading: any recap already posted for this round
-        # is flagged for admin review, never silently rewritten (recap spec §3).
+    # A posted recap is put in doubt only when the WINNER changes. Tips are
+    # graded on the result and a recap never quotes a score, so a corrected
+    # margin cannot make one wrong. Comparing scores instead flagged recaps
+    # every few minutes: the live poll writes provisional scores straight onto
+    # the match, so the results sync that follows always "corrected" them
+    # (14 Dec 2026, Depot Dream Team AFL Round 1 re-flagged within a minute).
+    if old_result is not None and old_result != match.result:
         from orgs.models import RoundRecap
 
-        RoundRecap.objects.filter(round=match.round).update(needs_review=True)
+        flagged = RoundRecap.objects.filter(round=match.round).update(needs_review=True)
+        if flagged:
+            logger.warning(
+                "Result corrected on match %s (%s): %s-%s -> %s-%s; %s recap(s) flagged for review",
+                match.pk, match, *old_scores, home_score, away_score, flagged,
+            )
     _fill_missed_tips(match)
     return _recalculate_tips_for_match(match)
 

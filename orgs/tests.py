@@ -1046,6 +1046,20 @@ class RoundRecapTests(TestCase):
         record_match_result(self.match, self.match.home_score, self.match.away_score)
         self.assertFalse(RoundRecap.objects.get(org=self.org, round=self.rnd).needs_review)
 
+    def test_a_new_margin_with_the_same_winner_does_not_flag_the_recap(self):
+        from tipping.services import record_match_result
+
+        from .models import RoundRecap
+        from .recaps import generate_recaps
+
+        self._tip_and_settle()
+        generate_recaps(org=self.org)
+        self.match.refresh_from_db()
+        h, a = self.match.home_score, self.match.away_score
+        # Widen the margin without changing who won.
+        record_match_result(self.match, h + 5 if h > a else h, a + 5 if a > h else a)
+        self.assertFalse(RoundRecap.objects.get(org=self.org, round=self.rnd).needs_review)
+
 
 class PublicWallTests(TestCase):
     """The two-consent rule for public posts, and how outsiders reply."""
