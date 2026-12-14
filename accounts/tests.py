@@ -1654,6 +1654,12 @@ class ElectionToastTests(DashboardRoundNavTests):
         self.assertIn('data-toast-title="Charity vote ready to open"', body)
         self.assertIn("3 charities on the ballot", body)
 
+    def test_the_vote_page_tells_the_admin_their_ballot_is_ready(self):
+        self._vote(3)
+        body = self.client.get(f"/leagues/{self.org.id}/charity-vote/").content.decode()
+        self.assertIn("Your ballot is ready with 3 charities", body)
+        self.assertNotIn("Your admin hasn", body)
+
     def test_a_draft_with_no_ballot_still_asks_to_be_set_up(self):
         self._vote(0)
         body = self.client.get(f"/dashboard/?org={self.org.id}").content.decode()

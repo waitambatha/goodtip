@@ -40,11 +40,24 @@
       <h2 class="app-h1" style="color:var(--forest);margin-top:6px;">Opens {{ vote.scheduled_open_at|date:"l j F, g:i A" }}</h2>
       <p class="app-sub" style="margin-top:8px;">You'll get an email and an in-app heads-up the moment voting opens.</p>
     {% else %}
+      {% comment %}
+      The admin reading this IS the admin, and the create wizard has usually
+      built the ballot already: "Your admin hasn't scheduled the election"
+      told them about themselves in the third person (14 Dec 2026).
+      {% endcomment %}
+      {% with n_opts=vote.options.count %}
       <h2 class="app-h1" style="color:var(--forest);margin-top:6px;">Not open yet</h2>
-      <p class="app-sub" style="margin-top:8px;">Your admin hasn't scheduled the election yet. You'll be notified the moment it opens.</p>
+      {% if is_admin and n_opts >= 2 %}
+      <p class="app-sub" style="margin-top:8px;">Your ballot is ready with {{ n_opts }} charities. Open the vote now, or pick a time and members will be told when it opens.</p>
+      {% elif is_admin %}
+      <p class="app-sub" style="margin-top:8px;">Choose the charities for the ballot, then open the vote or pick a time for it.</p>
+      {% else %}
+      <p class="app-sub" style="margin-top:8px;">Your admin hasn't opened the vote yet. You'll be notified the moment it opens.</p>
+      {% endif %}
+      {% endwith %}
     {% endif %}
     {% if is_admin %}
-    <a href="{% url 'orgs:election_setup' org.id %}" class="abtn abtn-primary" style="margin-top:18px;">{% if vote.status == "scheduled" %}Reschedule or start now{% else %}Set up the election{% endif %} &rarr;</a>
+    <a href="{% url 'orgs:election_setup' org.id %}" class="abtn abtn-primary" style="margin-top:18px;">{% if vote.status == "scheduled" %}Reschedule or start now{% elif vote.options.count >= 2 %}Open the vote{% else %}Set up the election{% endif %} &rarr;</a>
     {% endif %}
   </div>
 </div>
