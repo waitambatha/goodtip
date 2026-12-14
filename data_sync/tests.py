@@ -217,6 +217,24 @@ class LiveSyncTests(_FixtureBase):
         self.assertEqual(m.result, "home")
         self.assertEqual(m.status, Match.STATUS_COMPLETE)
 
+    def test_two_feed_rows_for_one_held_game_do_not_flip_its_result(self):
+        """A held game with no feed id is found by its teams; a feed round that
+        lists the same two teams twice sent both rows to it, and each results
+        run wrote one winner then the other (14 Dec 2026)."""
+        self._match(4)
+        svc = AflScrapeSyncService()
+        first = {**self.GAME, "external_id": "CD_A", "kickoff_at": timezone.now(),
+                 "status": "complete", "period": "Full Time", "home_score": 75, "away_score": 71}
+        second = {**first, "external_id": "CD_B", "home_score": 60, "away_score": 80}
+        svc._scraper.fixtures = MagicMock(
+            side_effect=lambda *, series, season, round_number: [first, second] if series == "AFL" else []
+        )
+        svc.sync_results(competition="AFL", round_number=1, org=self.org)
+        m = Match.objects.get()
+        self.assertEqual((m.home_score, m.away_score, m.result), (75, 71, "home"))
+        # A second pass finds it settled: nothing written, nothing flipped.
+        self.assertEqual(svc.sync_results(competition="AFL", round_number=1, org=self.org), 0)
+
     def test_fixtures_sync_is_idempotent(self):
         svc = self._svc_with(status="scheduled")
         svc.sync_fixtures(competition="AFL", round_number=1, org=self.org)

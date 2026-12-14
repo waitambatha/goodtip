@@ -17,6 +17,27 @@ from .prewarm import fixture_cache_get, fixture_cache_put
 logger = logging.getLogger(__name__)
 
 
+
+def _first_claim(claimed: set, match, row) -> bool:
+    """One feed row per held game, per pass.
+
+    A game held without a feed id is found by its two teams, so a feed round
+    listing the same two teams twice (a merged Opening Round, a rematch) sent
+    BOTH rows to the one game. Each results pass then wrote one score and then
+    the other — winner flipped and flipped back, the scores looked unchanged
+    afterwards, and the round's recap was flagged for review on every run
+    (Depot Dream Team, AFL Round 1, 14 Dec 2026). The first row keeps it; the
+    rest are logged and left alone.
+    """
+    if match.id in claimed:
+        logger.warning(
+            "Feed row %s also matches held game %s (%s); skipped, first row kept",
+            row.get("external_id") or "?", match.id, match,
+        )
+        return False
+    claimed.add(match.id)
+    return True
+
 class SyncError(Exception):
     pass
 
@@ -748,6 +769,7 @@ class _ScrapeSyncService:
             if round_obj is None:
                 continue
             by_ext, by_pair = self._match_index(round_obj)
+            claimed: set[int] = set()
 
             for r in rows:
                 if r["status"] == "scheduled":
@@ -758,6 +780,8 @@ class _ScrapeSyncService:
                     continue
                 match = self._lookup(by_ext, by_pair, r["external_id"], home, away)
                 if match is None:
+                    continue
+                if not _first_claim(claimed, match, r):
                     continue
 
                 wanted = {
@@ -863,6 +887,7 @@ class _ScrapeSyncService:
                 continue
             by_ext, by_pair = self._match_index(round_obj)
             recorded = False
+            claimed: set[int] = set()
 
             for r in rows:
                 # Only a finished game grades. Anything else is provisional.
@@ -882,6 +907,8 @@ class _ScrapeSyncService:
 
                 match = self._lookup(by_ext, by_pair, r["external_id"], home, away)
                 if match is None:
+                    continue
+                if not _first_claim(claimed, match, r):
                     continue
 
                 settled = (
