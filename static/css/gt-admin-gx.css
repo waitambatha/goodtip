@@ -1813,3 +1813,5 @@ a.gd-kpi:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(18,26,38,
 ::-webkit-scrollbar-thumb { background-color: rgba(63,158,85,.85); border-radius: 100px; border: 2px solid transparent; background-clip: content-box; }
 ::-webkit-scrollbar-thumb:hover { background-color: #3F9E55; }
 @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; } }
+.fc-notes > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #3B4656; }
+.fc-notes > .gx-note { margin: 6px 0 8px; }

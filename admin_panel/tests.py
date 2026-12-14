@@ -2310,6 +2310,22 @@ class SyncPanelFeedCheckTests(TestCase):
         self.assertIn("fc-card is-good", body)
         self.assertIn("Everything matches the feeds", body)
 
+    def test_an_ok_check_with_orphans_does_not_claim_everything_matches(self):
+        from data_sync.feedcheck import WARNING, _issue
+        from data_sync.models import FeedCheck
+
+        FeedCheck.objects.create(
+            finished_at=timezone.now(), ok=True, games_checked=40,
+            unresolved=[_issue("orphan_match", severity=WARNING, series="NBA", year=2026,
+                               round_number=50, orgs=[1], detail="TBD v TBD")],
+        )
+        body = self.client.get(reverse("admin:hq_sync")).content.decode()
+        self.assertIn("fc-card is-good", body)
+        self.assertNotIn("Everything matches the feeds", body)
+        self.assertIn("1 game here is not in the feed", body)
+        self.assertIn("1 league<br>", body)
+        self.assertNotIn("1 leagues", body)
+
     def test_a_failed_check_reads_as_bad_and_lists_its_issues(self):
         from data_sync.feedcheck import _issue
         from data_sync.models import FeedCheck
