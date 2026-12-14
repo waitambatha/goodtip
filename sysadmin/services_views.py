@@ -180,7 +180,12 @@ def _beat(panel, last, expect=None):
     now = timezone.now()
     panel["last"] = last
     panel["stalled"] = bool(last and expect and now - last > expect * 3)
-    if last is None:
+    if last is None and panel.get("always_on"):
+        # Prefect reads every message as it is sent; its activity is the flags
+        # it raises, and none yet means nothing has needed one, not that it
+        # never started.
+        panel["status"] = "quiet"
+    elif last is None:
         panel["status"] = "off"
     elif panel["stalled"]:
         panel["status"] = "stalled"
@@ -305,6 +310,7 @@ def _prefect_panel(since):
     return {
         "key": "prefect",
         "label": "Prefect",
+        "always_on": True,
         "icon": "ic-shield-check",
         "blurb": "Reads the rooms and raises anything that needs a person's "
                  "eye. It never hides a message or acts on its own — every "

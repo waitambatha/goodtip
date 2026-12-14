@@ -343,3 +343,12 @@ class RecapReviewTests(_AdminBase):
         self.client.post(self.url, {"action": "keep_all"})
         self.recap.refresh_from_db()
         self.assertFalse(self.recap.needs_review)
+
+
+class PrefectQuietTests(_AdminBase):
+    def test_prefect_with_no_flags_is_quiet_not_not_started(self):
+        import json
+
+        r = self.client.get(reverse("admin:hq_services") + "?format=json")
+        prefect = next(s for s in json.loads(r.content)["services"] if s["key"] == "prefect")
+        self.assertEqual(prefect["status"], "quiet")
