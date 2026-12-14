@@ -30492,7 +30492,7 @@ body.sheet-open .gt-toasts { visibility: hidden; }
 }
 /* The same sideways scrollbar as the dashboard rows: My Tips' competition
    chips and its All / Correct / Lost / Missed / Pending tabs. */
-@media (max-width: 760px) {
+@media (max-width: 1180px) {
   .dash-sports.tk-side-menu .ds-list, .tk-tabs {
 !important; padding-bottom: 10px !important;
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
@@ -30696,7 +30696,7 @@ body.sheet-open .gt-toasts { visibility: hidden; }
 
 /* THE COMPETITION CHIPS SAY THERE IS MORE. gt-ui.js marks the row while chips
    lie past an edge; that edge fades. */
-@media (max-width: 760px) {
+@media (max-width: 1180px) {
   .dash-sports.tk-side-menu .ds-list.more-right { -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
   .dash-sports.tk-side-menu .ds-list.more-left { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%); mask-image: linear-gradient(90deg, transparent, #000 18%); }
   .dash-sports.tk-side-menu .ds-list.more-left.more-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
