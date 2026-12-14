@@ -294,3 +294,52 @@ class HistoryStripTests(TestCase):
         self.assertEqual(strip[1]["state"], "none")
         # Outside the window (after now) clamps to the last slot, as before.
         self.assertEqual(strip[-1]["n"], 1)
+
+
+class RecapReviewTests(_AdminBase):
+    """A corrected result flags a posted recap; until 14 Dec 2026 nothing showed
+    the flag or cleared it, so Services read "Needs a look" for good."""
+
+    def setUp(self):
+        super().setUp()
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from catalog.models import Season, Series, Sport
+        from orgs.models import Organisation, RoundRecap, WallPost
+        from tipping.models import Round
+
+        sport = Sport.objects.create(name="Review Sport", slug="review-sport")
+        series = Series.objects.create(sport=sport, name="Review Comp", slug="review-comp")
+        org = Organisation.objects.create(name="Review Club", season=Season.objects.create(year=2096, label="2096"))
+        rnd = Round.objects.create(org=org, round_number=3, series=series,
+                                   lockout_at=timezone.now() - timedelta(days=1))
+        self.post = WallPost.objects.create(org=org, kind=WallPost.KIND_RECAP, body="REVIEW-RECAP-BODY")
+        self.recap = RoundRecap.objects.create(org=org, round=rnd, post=self.post, needs_review=True)
+        self.url = reverse("admin:hq_recap_reviews")
+
+    def test_services_links_to_the_flagged_recaps(self):
+        body = self.client.get(reverse("admin:hq_services")).content.decode()
+        self.assertIn("Review the flagged recaps", body)
+        self.assertIn(self.url, body)
+
+    def test_the_review_page_shows_the_recap(self):
+        self.assertContains(self.client.get(self.url), "REVIEW-RECAP-BODY")
+
+    def test_keep_clears_the_flag_and_leaves_the_post(self):
+        self.client.post(self.url, {"action": "keep", "recap": self.recap.pk})
+        self.recap.refresh_from_db(); self.post.refresh_from_db()
+        self.assertFalse(self.recap.needs_review)
+        self.assertFalse(self.post.is_hidden)
+
+    def test_hide_takes_it_off_the_wall(self):
+        self.client.post(self.url, {"action": "hide", "recap": self.recap.pk})
+        self.recap.refresh_from_db(); self.post.refresh_from_db()
+        self.assertFalse(self.recap.needs_review)
+        self.assertTrue(self.post.is_hidden)
+
+    def test_keep_all(self):
+        self.client.post(self.url, {"action": "keep_all"})
+        self.recap.refresh_from_db()
+        self.assertFalse(self.recap.needs_review)

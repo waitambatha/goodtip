@@ -482,6 +482,8 @@ def _get_urls():
              name="hq_media_replace"),
         path("services/", admin.site.admin_view(services_views.services_hub),
              name="hq_services"),
+        path("services/recaps/", admin.site.admin_view(services_views.recap_reviews),
+             name="hq_recap_reviews"),
 
         # THE WAITING LIST, 25 Sep 2026. Everyone who joined from the holding
         # page, and the one email that tells them GoodTip is open — written

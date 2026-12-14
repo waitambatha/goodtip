@@ -96,11 +96,14 @@ def record_match_result(match: Match, home_score: int, away_score: int) -> int:
         return match.tips.update(is_correct=None, points_awarded=0)
 
     had_result = match.result is not None
+    # Re-entering the same score is not a correction; only a changed one puts
+    # a posted recap in doubt.
+    changed = (match.home_score, match.away_score) != (home_score, away_score)
     match.home_score = home_score
     match.away_score = away_score
     match.result = derive_result(home_score, away_score)
     match.save(update_fields=["home_score", "away_score", "result"])
-    if had_result:
+    if had_result and changed:
         # A correction after grading: any recap already posted for this round
         # is flagged for admin review, never silently rewritten (recap spec §3).
         from orgs.models import RoundRecap

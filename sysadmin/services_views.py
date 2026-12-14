@@ -42,7 +42,8 @@ from datetime import timedelta
 from django.contrib import admin
 from django.db.models import Avg, Count, Q
 from django.http import Http404
-from django.shortcuts import render
+from django.contrib import messages
+from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from . import access
@@ -418,7 +419,14 @@ def _recap_panel(since):
         "facts": [
             ("Last written", last.created_at if last else "never"),
         ],
-        "recent": [],
+        "recent": [{
+            "what": f"{r.org.name} · {r.round.series.name} {r.round.label}",
+            "why": "A result changed after this recap was posted.",
+            "when": r.created_at,
+        } for r in RoundRecap.objects.filter(needs_review=True)
+            .select_related("org", "round__series").order_by("-created_at")[:5]],
+        "recent_label": "Flagged for review",
+        "link": ("Review the flagged recaps", "admin:hq_recap_reviews") if review else None,
         "note": "A recap falls back to a plain factual line when the round was "
                 "too thin to find two sentences in. That is the feature "
                 "working, not failing — a high rate means quiet rounds.",
@@ -635,4 +643,48 @@ def services_hub(request):
         hub_icon="ic-chart",
         overall=_overall(panels),
         refresh=REFRESH_SECONDS,
+    ))
+
+
+# ---------------------------------------------------------------------------
+# Recaps a result correction has put in doubt
+
+def recap_reviews(request):
+    """The recaps a corrected result has flagged, and what to do with each.
+
+    record_match_result flags a posted recap rather than rewriting it (recap
+    spec §3). Until 14 Dec 2026 nothing showed those flags or cleared them, so
+    the Services page said "Needs a look" for good. A person reads the recap
+    against the corrected score and either keeps it or takes it off the Wall.
+    """
+    _guard(request)
+    from orgs.models import RoundRecap
+
+    flagged = RoundRecap.objects.filter(needs_review=True)
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "keep_all":
+            n = flagged.update(needs_review=False)
+            messages.success(request, f"{n} recap{'' if n == 1 else 's'} marked as looked at.")
+        else:
+            recap = flagged.filter(pk=request.POST.get("recap")).select_related("post").first()
+            if recap is None:
+                messages.info(request, "That recap is no longer flagged.")
+            elif action == "hide":
+                if recap.post_id and not recap.post.is_hidden:
+                    recap.post.is_hidden = True
+                    recap.post.save(update_fields=["is_hidden"])
+                recap.needs_review = False
+                recap.save(update_fields=["needs_review"])
+                messages.success(request, "Recap taken off the Wall.")
+            else:
+                recap.needs_review = False
+                recap.save(update_fields=["needs_review"])
+                messages.success(request, "Recap kept and marked as looked at.")
+        return redirect("admin:hq_recap_reviews")
+
+    rows = list(flagged.select_related("org", "group", "round__series", "post")
+                .order_by("-created_at"))
+    return render(request, "admin/hub/recap_reviews.html", _ctx(
+        request, "Recaps to review", recaps=rows,
     ))

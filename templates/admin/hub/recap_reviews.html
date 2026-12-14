@@ -1,0 +1,48 @@
+{% extends "admin/hub/gx_base.html" %}
+{% load i18n %}
+
+{% comment %}
+Recaps a corrected result has flagged (sysadmin.services_views.recap_reviews).
+Keep one, or take it off the Wall; either clears the flag on Services.
+{% endcomment %}
+
+{% block gx_crumbs %}<li><a href="{% url 'admin:hq_services' %}">{% translate "Services" %}</a></li>{% endblock %}
+{% block gx_kicker %}{% translate "Services" %} &middot; {% translate "group recaps" %}{% endblock %}
+{% block gx_title %}{% translate "Recaps to" %} <em>{% translate "review" %}</em>{% endblock %}
+{% block gx_lead %}{% translate "A result changed after these recaps went up, so a line in one may no longer be true. Read it against the final score, then keep it or take it off the Wall." %}{% endblock %}
+{% block gx_board %}
+<div class="gx-score"><b>{{ recaps|length }}</b><span>{% translate "Waiting" %}</span></div>
+{% endblock %}
+
+{% block gx_body %}
+<section class="gx-sheet">
+  {% if recaps|length > 1 %}
+  <form method="post" style="margin-bottom:16px">{% csrf_token %}
+    <button class="gx-btn is-ghost" type="submit" name="action" value="keep_all">{% translate "Keep them all" %}</button>
+  </form>
+  {% endif %}
+  {% for r in recaps %}
+  <article class="gx-req">
+    <div class="gx-req-main">
+      <p class="gx-req-k"><span>{{ r.org.name }}{% if r.group %} &middot; {{ r.group.name }}{% endif %}</span> <span>{{ r.round.series.name }} {{ r.round.label }}</span></p>
+      {% if r.post %}
+      <blockquote class="gx-quote" style="font-size:15px;padding:14px 18px">{{ r.post.body|linebreaksbr }}</blockquote>
+      {% if r.post.is_hidden %}<p class="gx-note">{% translate "Already off the Wall." %}</p>{% endif %}
+      {% else %}
+      <p class="gx-note">{% translate "Its Wall post has been removed." %}</p>
+      {% endif %}
+      <p class="gx-req-who">{% blocktranslate with t=r.created_at|timesince %}Posted {{ t }} ago{% endblocktranslate %}</p>
+    </div>
+    <form method="post" class="gx-req-act">{% csrf_token %}
+      <input type="hidden" name="recap" value="{{ r.pk }}">
+      <button class="gx-btn is-block" type="submit" name="action" value="keep">{% translate "Keep it" %}</button>
+      {% if r.post and not r.post.is_hidden %}
+      <button class="gx-btn is-ghost is-block" type="submit" name="action" value="hide" data-gx-ask="{% translate 'Take this recap off the Wall? Members will no longer see it.' %}">{% translate "Take it off the Wall" %}</button>
+      {% endif %}
+    </form>
+  </article>
+  {% empty %}
+  <div class="gx-empty"><svg aria-hidden="true"><use href="#ic-check"/></svg><b>{% translate "Nothing to review" %}</b><span>{% translate "Recaps a corrected result puts in doubt land here." %}</span></div>
+  {% endfor %}
+</section>
+{% endblock %}

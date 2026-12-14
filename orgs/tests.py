@@ -1034,6 +1034,18 @@ class RoundRecapTests(TestCase):
         # Not regenerated, not rewritten — same single post (spec §3).
         self.assertEqual(WallPost.objects.filter(org=self.org, kind="recap").count(), 1)
 
+    def test_re_entering_the_same_score_does_not_flag_the_recap(self):
+        from tipping.services import record_match_result
+
+        from .models import RoundRecap
+        from .recaps import generate_recaps
+
+        self._tip_and_settle()
+        generate_recaps(org=self.org)
+        self.match.refresh_from_db()
+        record_match_result(self.match, self.match.home_score, self.match.away_score)
+        self.assertFalse(RoundRecap.objects.get(org=self.org, round=self.rnd).needs_review)
+
 
 class PublicWallTests(TestCase):
     """The two-consent rule for public posts, and how outsiders reply."""
