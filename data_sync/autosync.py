@@ -95,6 +95,18 @@ def claim(kind: str) -> bool:
     return bool(claimed)
 
 
+def release(kind: str) -> None:
+    """Give a claimed run back, so the next tick takes it.
+
+    For a kind the dispatcher claimed and then chose not to run this tick (the
+    library, when the earlier kinds left too little of the unit's time limit).
+    Without it the claim would push the run a whole interval away.
+    """
+    from .models import SyncSchedule
+
+    SyncSchedule.objects.filter(kind=kind).update(next_run_at=timezone.now())
+
+
 def stamp(kind: str) -> None:
     """Mark a kind as just-run, moving it to its next due time.
 

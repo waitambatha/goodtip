@@ -81,3 +81,53 @@ class OrgSportsPageTests(TestCase):
         self.client.force_login(other)
         r = self.client.get(reverse("orgs:sports", args=[self.org.pk]))
         self.assertEqual(r.status_code, 403)
+
+
+class LibraryTimeBudgetTests(TestCase):
+    """The scheduler's unit kills run_due_syncs at ten minutes; the library ran
+    last and was cut off mid-competition every hour (NBA, NBL — 14 Dec 2026)."""
+
+    def test_past_the_deadline_no_competition_is_started(self):
+        import time
+
+        from data_sync.library import refresh
+
+        with mock.patch("data_sync.services.get_sync_service") as get:
+            out = refresh(only=["NBA", "NBL"], deadline=time.monotonic() - 1)
+        self.assertEqual(out, {})
+        get.assert_not_called()
+
+    def test_auto_takes_the_least_recently_refreshed_first(self):
+        from datetime import timedelta
+
+        from django.core.management import call_command
+        from django.utils import timezone
+
+        from data_sync.models import SyncRun
+
+        now = timezone.now()
+        for comp, hours in (("NBA", 1), ("NBL", 5)):
+            run = SyncRun.objects.create(kind=SyncRun.KIND_LIBRARY, competition=comp, ok=True,
+                                         message="full sweep")
+            SyncRun.objects.filter(pk=run.pk).update(started_at=now - timedelta(hours=hours))
+        seen = []
+
+        def fake_refresh(*, full, only, log=None, deadline=None):
+            seen.extend(only)
+            return {c: 0 for c in only}
+
+        with mock.patch("data_sync.library.competitions", return_value=["NBA", "NBL"]), \
+             mock.patch("data_sync.library.refresh", side_effect=fake_refresh):
+            call_command("refresh_library", auto=True, budget=100, stdout=mock.MagicMock())
+        self.assertEqual(seen, ["NBL", "NBA"])
+
+    def test_a_skipped_library_is_due_again_next_tick(self):
+        from django.utils import timezone
+
+        from data_sync.autosync import claim, release
+        from data_sync.models import SyncSchedule
+
+        SyncSchedule.objects.update_or_create(kind="library", defaults={"next_run_at": timezone.now()})
+        self.assertTrue(claim("library"))
+        release("library")
+        self.assertTrue(claim("library"))

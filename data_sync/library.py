@@ -27,6 +27,7 @@ keep them current. Adding football takes seconds, not a crawl of a season.
 from __future__ import annotations
 
 import logging
+import time
 
 from django.utils import timezone
 
@@ -49,8 +50,16 @@ def competitions() -> list[str]:
     return list(LEAGUES)
 
 
-def refresh(*, full: bool = False, only: list[str] | None = None, log=None) -> dict:
-    """Bring the library current. Returns {competition: rows read}."""
+def refresh(*, full: bool = False, only: list[str] | None = None, log=None,
+            deadline: float | None = None) -> dict:
+    """Bring the library current. Returns {competition: rows read}.
+
+    `deadline` is a time.monotonic() value. Past it, no further competition is
+    started: the ones not reached are simply absent from the result, neither
+    read nor failed, and go first next time (see refresh_library --auto). The
+    scheduler runs this inside a unit with a hard time limit, and being killed
+    mid-competition left a run with no finish and no reason, every hour
+    (NBA and NBL, the last two reached, 14 Dec 2026)."""
     from catalog.models import Season, Series
 
     from .ladder import current_season_year, rebuild_ladder
@@ -61,6 +70,10 @@ def refresh(*, full: bool = False, only: list[str] | None = None, log=None) -> d
     seasons = [year, year - 1] if full else [year]
     out = {}
     for comp in (only or competitions()):
+        if deadline is not None and time.monotonic() > deadline:
+            if log:
+                log(f"  library: out of time, {comp} and the rest wait for the next run")
+            break
         try:
             svc = get_sync_service(comp)
         except SyncError:

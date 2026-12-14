@@ -22,7 +22,15 @@ from __future__ import annotations
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 
-from data_sync.autosync import INTERVALS, claim
+import time
+
+from data_sync.autosync import INTERVALS, claim, release
+
+# goodtip(-staging)-matchsync.service: TimeoutStartSec=600.
+UNIT_TIME_LIMIT = 600
+# Room for the competition in progress when the budget runs out to finish.
+LIBRARY_MARGIN = 180
+LIBRARY_MIN_BUDGET = 60
 
 
 class Command(BaseCommand):
@@ -46,6 +54,7 @@ class Command(BaseCommand):
         # The feed check last of all: it judges what the others just wrote,
         # and re-syncs whatever they left wrong.
         # The library last: live scores and results must never wait on it.
+        started = time.monotonic()
         order = ["fixtures", "results", "live", "ladder", "check", "library"]
         ran = []
         for kind in order:
@@ -55,7 +64,15 @@ class Command(BaseCommand):
                 call_command("check_feeds", verbosity=opts["verbosity"])
             elif kind == "library":
                 # Every competition with a feed, tipped or not — data_sync.library.
-                call_command("refresh_library", auto=True, verbosity=opts["verbosity"])
+                # Whatever is left of the unit's hard limit, less a margin: the
+                # systemd unit kills this process at TimeoutStartSec, and a kill
+                # mid-competition records a run with no finish and no reason.
+                budget = UNIT_TIME_LIMIT - LIBRARY_MARGIN - (time.monotonic() - started)
+                if budget < LIBRARY_MIN_BUDGET:
+                    self.stdout.write("Library skipped: too little time left this tick.")
+                    release(kind)
+                    continue
+                call_command("refresh_library", auto=True, budget=budget, verbosity=opts["verbosity"])
             else:
                 call_command("sync_matches", **{kind: True}, verbosity=opts["verbosity"])
             ran.append(kind)
