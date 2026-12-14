@@ -1396,7 +1396,13 @@ def _chip_row(user, selected, org_series, active_slugs):
     in_org = {s.id for s in org_series} | set(
         org.root.competitions.values_list("series__id", flat=True))
     pins = [p for p in (getattr(user, "pinned_series", None) or []) if p not in DEFAULT_CHIPS]
-    by_slug = {s.slug: s for s in Series.objects.filter(slug__in=list(DEFAULT_CHIPS) + pins)}
+    # THE ORGANISATION'S OWN COMPETITIONS, after the four defaults. An
+    # organisation tipping only the Big Bash and the Premier League got four
+    # outlined chips it does not tip and none for what it does, so it could
+    # not filter its own fixtures without pinning them first (14 Dec 2026).
+    own = [s.slug for s in sorted(org_series, key=lambda x: (x.sort_order, x.name))
+           if s.slug not in DEFAULT_CHIPS and s.slug not in pins]
+    by_slug = {s.slug: s for s in Series.objects.filter(slug__in=list(DEFAULT_CHIPS) + own + pins)}
     now = timezone.now()
     upcoming = dict(
         Match.objects.filter(round__org=org, kickoff_at__gte=now,
@@ -1404,7 +1410,7 @@ def _chip_row(user, selected, org_series, active_slugs):
         .values_list("round__series").annotate(n=Count("id")).values_list("round__series", "n")
     )
     chips = []
-    for slug in list(DEFAULT_CHIPS) + pins:
+    for slug in list(DEFAULT_CHIPS) + own + pins:
         s = by_slug.get(slug)
         if s is None or (slug not in DEFAULT_CHIPS and not (s.is_active and s.sport.is_active)):
             continue

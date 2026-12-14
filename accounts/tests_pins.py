@@ -61,3 +61,34 @@ class PinTests(TestCase):
         body = self.client.get(reverse("dashboard")).content.decode()
         self.assertIn('class="an-ctx-create"', body)
         self.assertIn(reverse("orgs:create"), body)
+
+
+class OwnCompetitionChipTests(TestCase):
+    """An organisation that tips none of the four defaults still gets a chip
+    for each competition it does tip (14 Dec 2026)."""
+
+    def test_own_competitions_follow_the_defaults(self):
+        from django.utils import timezone
+
+        from catalog.models import Competition
+        from tipping.models import Match, Round, Team
+
+        season = Season.objects.create(year=2095, label="2095")
+        org = Organisation.objects.create(name="Cricket Co", season=season)
+        user = User.objects.create_user(email="bbl@example.com", password="x", display_name="Bea")
+        OrgMember.objects.create(user=user, org=org)
+        sport = Sport.objects.create(name="Chip Cricket", slug="chip-cricket")
+        bbl = Series.objects.create(sport=sport, name="Chip Bash", slug="chip-bash")
+        comp = Competition.objects.create(sport=sport, season=season, name="Chip Bash", slug="chip-bash-c")
+        comp.series.add(bbl)
+        org.competitions.add(comp)
+        soon = timezone.now() + timezone.timedelta(days=2)
+        rnd = Round.objects.create(org=org, round_number=1, series=bbl, competition=comp, lockout_at=soon)
+        Match.objects.create(round=rnd, kickoff_at=soon,
+                             home_team=Team.objects.create(name="Heat", slug="chip-heat", series=bbl),
+                             away_team=Team.objects.create(name="Sixers", slug="chip-sixers", series=bbl))
+        self.client.force_login(user)
+        body = self.client.get(reverse("dashboard")).content.decode()
+        row = body.split('class="crow-chips"')[1].split("</div>")[0]
+        self.assertIn("Chip Bash", row)
+        self.assertLess(row.index("NRLW"), row.index("Chip Bash"))
