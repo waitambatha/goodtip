@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Turn Stripe on for STAGING, in test mode only.
 #
-#   sudo bash ~/projects/goodtip-staging/deploy/stripe-test-keys-staging.sh
+#   bash ~/projects/goodtip-staging/deploy/stripe-test-keys-staging.sh   (no sudo needed)
 #
 # Asks for the three Stripe TEST values (typed, not echoed), writes them into
-# staging's .env (a dated backup is kept next to it), and restarts staging's
-# gunicorn. Refuses live keys, and refuses to touch production's checkout.
+# staging's .env (a dated backup is kept next to it), and reloads staging's
+# gunicorn the way deploy.sh does (HUP to the arbiter whose cwd is staging). Refuses live keys, and refuses to touch production's checkout.
 #
 # In the Stripe dashboard, with "Test mode" on:
 #   Developers -> API keys            : Secret key (sk_test_...) and Publishable key (pk_test_...)
@@ -53,10 +53,14 @@ set_line STRIPE_PUBLISHABLE_KEY "$pk"
 set_line STRIPE_WEBHOOK_SECRET "$wh"
 unset sk pk wh
 
-systemctl restart "$UNIT"
-sleep 2
-if systemctl is-active --quiet "$UNIT"; then
-  echo "Done: $UNIT restarted. Stripe on staging is now: $([ "${1:-}" = "--off" ] && echo off || echo TEST mode)."
-else
-  echo "$UNIT did not come back up. Check: journalctl -u $UNIT -n 50" >&2; exit 1
+STAGING_DIR="$(dirname "$ENV_FILE")"
+want="$(readlink -f "$STAGING_DIR")"
+pids=()
+for pid in $(pgrep -f "gunicorn.*goodtip.wsgi" 2>/dev/null); do
+  [ "$(readlink -f "/proc/$pid/cwd" 2>/dev/null)" = "$want" ] && pids+=("$pid")
+done
+if [ ${#pids[@]} -eq 0 ]; then
+  echo "Saved, but no staging gunicorn found to reload. Run: sudo systemctl restart $UNIT" >&2; exit 1
 fi
+kill -HUP "${pids[@]}"
+echo "Done: staging reloaded. Stripe on staging is now: $([ "${1:-}" = "--off" ] && echo off || echo TEST mode)."
