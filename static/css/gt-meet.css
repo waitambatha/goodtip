@@ -379,3 +379,80 @@
 .look-meet .contact-shell .ddx-opt.on,
 .look-meet .ddx-menu.is-fixed .ddx-opt.on { background: rgba(106,51,184,.14); color: var(--mt-ink); }
 .look-meet #contact-form .field label { left: 16px; }
+
+/* ---- Fifth pass: the hero is one screen, the split runs edge to edge ----- */
+@media (min-width: 1000px) {
+  .look-meet .hero.has-shots {
+    height: calc(100svh - var(--mt-nav, 64px)); min-height: 560px;
+    padding: 0; display: flex; align-items: center; justify-content: center;
+  }
+  .look-meet .hero .mt-copy {
+    width: 100%; padding: 16px var(--gutter);
+    transform: scale(var(--mt-fit, 1)); transform-origin: center center;
+  }
+  .look-meet .hero .mt-copy.mt-out { transform: scale(var(--mt-fit, 1)) translateY(12px); }
+  /* Tighter rhythm, so the scale above rarely has to do anything. */
+  .look-meet .hero .mt-script { margin: 0 0 10px; }
+  .look-meet .hero .pill { margin-bottom: 18px; }
+  .look-meet .hero h1 { margin-bottom: 16px; font-size: clamp(46px, min(7.5vw, 10.5vh), 86px); }
+  .look-meet .hero .hero-sub { margin-bottom: 22px; }
+  .look-meet .hero .hero-ctas { margin-bottom: 10px; }
+  .look-meet .hero .hero-note { margin-top: 6px; margin-bottom: 0; }
+  .look-meet .hero .mt-who { margin: 16px auto 18px; }
+  .look-meet .hero .scoreboard { margin-top: 0; }
+
+  /* The photos and clips: half the hero, from edge to edge, no box. */
+  .look-meet .hero .hero-bg { border-radius: 0; clip-path: inset(0 0 0 100%); }
+  .look-meet .hero.mt-media-left .hero-bg  { clip-path: inset(0 50% 0 0); }
+  .look-meet .hero.mt-media-right .hero-bg { clip-path: inset(0 0 0 50%); }
+  .look-meet .hero.mt-media-left .mt-copy,
+  .look-meet .hero.mt-media-right .mt-copy { width: 50%; padding: 16px 3.5vw; }
+  .look-meet .hero.mt-media-left .mt-copy  { margin-left: 50%; }
+  .look-meet .hero.mt-media-right .mt-copy { margin-left: 0; margin-right: 50%; }
+  .look-meet .hero.mt-media-left .scoreboard,
+  .look-meet .hero.mt-media-right .scoreboard { transform: none; }
+  .look-meet .hero.mt-media-left h1,
+  .look-meet .hero.mt-media-right h1 { font-size: clamp(40px, min(4.8vw, 9vh), 68px); }
+}
+
+/* ---- Forms that lift to the middle: they move, nothing else changes ------- */
+/* The lifted form used to grow its text and fields as it left the page. Here
+   the page form is already that size, so lifting it changes only where it is. */
+.look-meet [data-form-shell] .tmw-form { gap: 22px; }
+.look-meet [data-form-shell] .tmw-rows { gap: 18px; }
+.look-meet [data-form-shell] .tmw-pair { gap: 16px; }
+.look-meet [data-form-shell] .tmw-lab { font-size: 13px; }
+.look-meet [data-form-shell] .tmw-field input,
+.look-meet [data-form-shell] .tmw-field select { font-size: 16px; padding: 15px 17px; }
+.look-meet [data-form-shell] .tmw-submit { font-size: 16px; padding: 17px 24px; }
+.look-meet [data-form-shell] .ddx-btn { padding: 15px 18px; font-size: 16px; }
+.look-meet [data-form-shell] textarea,
+.look-meet #contact-form input:not([type="hidden"]) { font-size: 16px; }
+
+/* The waiting list, lifted: the section's own sky-to-lime gradient. */
+.look-meet .tmw-card.ff-active {
+  background: var(--mt-pitch) !important; border: 1px solid rgba(255,255,255,.55);
+  box-shadow: 0 60px 120px -30px rgba(10,70,50,.65);
+}
+.look-meet .tmw-card.ff-active::before { display: none; }
+.look-meet .tmw-card.ff-active .tmw-lab,
+.look-meet .tmw-card.ff-active .tmw-fine,
+.look-meet .tmw-card.ff-active .tmw-fine a { color: var(--mt-ink); font-weight: 700; }
+.look-meet .tmw-card.ff-active .tmw-field input,
+.look-meet .tmw-card.ff-active .ddx-btn { background: #fff; border-color: rgba(15,46,34,.14); color: var(--mt-ink); font-weight: 700; }
+.look-meet .tmw-card.ff-active .ff-close { background: rgba(255,255,255,.75); color: var(--mt-ink); }
+.look-meet [data-form-shell] .ddx-menu::before { background: linear-gradient(90deg, var(--mt-pink), var(--mt-purple) 50%, var(--mt-sky)); }
+
+@media (min-width: 1000px) {
+  /* Hidden, the panel waits on the left edge; after the right-hand turn it
+     leaves by the right edge. */
+  .look-meet .hero .hero-bg { clip-path: inset(0 100% 0 0); }
+  .look-meet .hero.mt-exit-right .hero-bg { clip-path: inset(0 0 0 100%); }
+}
+
+/* ---- The headline on one line ------------------------------------------- */
+@media (min-width: 1000px) {
+  .look-meet .hero h1 { white-space: nowrap; max-width: none; font-size: clamp(36px, 4.2vw, 76px); }
+  .look-meet .hero.mt-media-left h1,
+  .look-meet .hero.mt-media-right h1 { font-size: clamp(26px, 2.15vw, 42px); }
+}

@@ -28,6 +28,11 @@
   var hero = document.querySelector('[data-hero]');
   if (!hero) return;
   var tyEls = [].slice.call(hero.querySelectorAll('[data-ty]'));
+  // The gradient look types the headline only; everything else is already
+  // there, so the hero reads at once (client, Dec 2026).
+  if (document.body.classList.contains('look-meet')) {
+    tyEls = tyEls.filter(function (el) { return el.tagName === 'H1'; });
+  }
   if (!tyEls.length) return;
 
   var forced = document.documentElement.classList.contains('gt-motion');

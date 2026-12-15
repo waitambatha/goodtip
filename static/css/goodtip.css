@@ -1094,14 +1094,14 @@ body.ff-lock { overflow: hidden; }
 [data-form-shell].ff-active {
   position: fixed; z-index: 600; margin: 0; overflow: auto; max-height: 90vh;
   box-shadow: 0 60px 120px -30px rgba(0,0,0,.75);
-  transition: left .45s cubic-bezier(.5,0,.2,1), top .45s cubic-bezier(.5,0,.2,1),
-              width .45s cubic-bezier(.5,0,.2,1), transform .45s cubic-bezier(.5,0,.2,1);
+  /* Only the position moves, so the path is a straight line and the box keeps
+     its shape. transform is pinned: .reveal's entrance transform and its
+     transition would otherwise still act on the lifted box. */
+  transform: none !important;
+  transition: left .45s cubic-bezier(.5,0,.2,1), top .45s cubic-bezier(.5,0,.2,1) !important;
 }
-[data-form-shell].ff-active.ff-instant { transition: none; }
-[data-form-shell].ff-active.ff-centered {
-  left: 50%; top: 50%; transform: translate(-50%,-50%);
-  width: min(560px, 92vw);
-}
+[data-form-shell].ff-active.ff-instant { transition: none !important; }
+/* ff-centered's position is set by gt-formfocus.js (centre()), in pixels. */
 /* The contact shell carries no card of its own on the page — its fields are
    designed to read as part of the dark section behind them. Lifted onto a
    backdrop over every kind of section, it needs one; the waiting list's

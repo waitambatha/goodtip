@@ -122,11 +122,28 @@
     setTimeout(function () {
       if (!active || active.shell !== shell) return;
       shell.classList.add('ff-centered');
-      shell.style.left = '';
-      shell.style.top = '';
-      shell.style.width = '';
+      centre(shell);
     }, OPEN_MS);
   }
+
+  /* Straight to the middle (Dec 2026, client: "the only movement I want is
+     to the centre and then closing"). It used to change its width and swap
+     to a translate(-50%,-50%) on the way, so the box changed shape while
+     travelling and its path bowed; and the page's entrance transforms
+     (.reveal) were still live on it, so a click inside set it drifting. Now
+     it keeps the size it had in the page (narrowed only if the screen is
+     narrower) and only its left and top move: one straight line, there and
+     back. */
+  function centre(shell) {
+    var w = Math.min(shell.getBoundingClientRect().width, window.innerWidth * 0.92);
+    shell.style.width = w + 'px';
+    var h = Math.min(shell.offsetHeight, window.innerHeight * 0.9);
+    shell.style.left = Math.round((window.innerWidth - w) / 2) + 'px';
+    shell.style.top = Math.max(12, Math.round((window.innerHeight - h) / 2)) + 'px';
+  }
+  window.addEventListener('resize', function () {
+    if (active) { active.shell.classList.add('ff-instant'); centre(active.shell); void active.shell.offsetWidth; active.shell.classList.remove('ff-instant'); }
+  });
 
   function close(shell, immediate) {
     if (!active || active.shell !== shell) return;

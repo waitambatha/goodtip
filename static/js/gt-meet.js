@@ -50,12 +50,32 @@
   window.addEventListener('load', onScroll);
   [600, 1500, 3000, 5000].forEach(function (ms) { setTimeout(onScroll, ms); });
 
-  /* ---- 2. hero loop ------------------------------------------------- */
+  /* ---- 2. hero: one screen, then the loop -------------------------- */
   var hero = document.querySelector('.hero[data-hero]');
   var copy = hero && hero.querySelector('.mt-copy');
   if (!hero || !copy) return;
-  if (!document.documentElement.classList.contains('gt-motion')) return;
   var wide = window.matchMedia('(min-width: 1000px)');
+
+  // The hero fills the screen under the menu bar, and everything it says, from
+  // "Good Tip, Mate." to the scoreboard, fits inside it: if the words need
+  // more room than the screen has, they are scaled down to fit rather than
+  // pushed below the fold.
+  function fit() {
+    if (nav) document.documentElement.style.setProperty('--mt-nav', nav.offsetHeight + 'px');
+    if (!wide.matches) { copy.style.removeProperty('--mt-fit'); return; }
+    var room = hero.clientHeight - 32;
+    var need = copy.offsetHeight;          // layout size, unaffected by the scale
+    copy.style.setProperty('--mt-fit', Math.min(1, room / need).toFixed(3));
+  }
+  fit();
+  window.addEventListener('load', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  var rs;
+  window.addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(fit, 120); });
+  // The typed lines grow as they are typed; keep the fit honest meanwhile.
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(copy);
+
+  if (!document.documentElement.classList.contains('gt-motion')) return;
 
   var STEPS = [
     ['', 10000],               // the full gradient, time to read
@@ -64,23 +84,24 @@
   ];
   var step = 0, timer = null;
 
-  // Hold the hero at the taller of its two shapes so the page below never
-  // jumps when it changes.
-  function holdHeight() {
-    hero.style.minHeight = '';
-    var full = hero.offsetHeight;
-    hero.classList.add('mt-measure', 'mt-media-left');
-    var split = hero.offsetHeight;
-    hero.classList.remove('mt-measure', 'mt-media-left');
-    hero.style.minHeight = Math.max(full, split) + 'px';
-  }
-
   function show(cls) {
     // Words fade out, the layout changes under them, they slide back in.
     copy.classList.add('mt-out');
     setTimeout(function () {
+      var wasRight = hero.classList.contains('mt-media-right');
+      var bg = hero.querySelector('.hero-bg');
+      if (cls === 'mt-media-left' && bg) {
+        // Park the hidden panel on the left edge without animating, so it
+        // wipes in from the left rather than sweeping across from the right.
+        bg.style.transition = 'none';
+        hero.classList.remove('mt-exit-right');
+        void bg.offsetWidth;
+        bg.style.transition = '';
+      }
       hero.classList.remove('mt-media-left', 'mt-media-right');
+      if (!cls && wasRight) hero.classList.add('mt-exit-right');   // leave by the right edge
       if (cls) hero.classList.add(cls);
+      fit();
       requestAnimationFrame(function () { copy.classList.remove('mt-out'); });
     }, 420);
   }
@@ -95,8 +116,8 @@
     clearTimeout(timer);
     hero.classList.remove('mt-media-left', 'mt-media-right');
     step = 0;
-    if (!wide.matches) { hero.style.minHeight = ''; return; }
-    holdHeight();
+    fit();
+    if (!wide.matches) return;
     timer = setTimeout(next, STEPS[0][1]);
   }
 
@@ -109,9 +130,4 @@
   hero.addEventListener('gt:typed', startOnce);
   setTimeout(startOnce, 25000);   // in case the typing never runs
   if (wide.addEventListener) wide.addEventListener('change', start);
-  var rs;
-  window.addEventListener('resize', function () {
-    clearTimeout(rs);
-    rs = setTimeout(function () { if (wide.matches && !hero.classList.contains('mt-media-left') && !hero.classList.contains('mt-media-right')) holdHeight(); }, 250);
-  });
 })();
