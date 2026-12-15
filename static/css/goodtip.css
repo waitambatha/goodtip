@@ -32858,3 +32858,55 @@ body.mc-page .page-scenes .scene { width: var(--gt-strip) !important; }
   content-visibility: auto;
   contain-intrinsic-size: auto 240px;
 }
+
+/* ==========================================================================
+   Home, "Women's sport included, always": the sample round is the app's own
+   fixture card now (15 Dec 2026, accounts/sample_round.py). The old drawn
+   fixture rules above (.wm-fix, .wm-pick) no longer match anything; these
+   only fit the real card into the frame.
+   -------------------------------------------------------------------------- */
+.wm-card.wm-real, .wm-card.wm-real.is-nrlw { background: #F4F2EA; }
+.wm-real .wm-panel { gap: 14px; }
+.wm-real .fxc { background: #fff; text-align: left; }
+.wm-real .fxc-team { cursor: default; }
+.wm-real .fxc-team.sel { animation: wmPop .4s var(--ease); }
+.wm-real .fxc-form { pointer-events: none; }
+.wm-real .wm-cursor { z-index: 6; }
+.wm-real .wm-toast.fxc-locktip {
+  right: auto; bottom: auto; z-index: 7;
+  background: var(--gt-deep, #0F2E22); color: #fff; box-shadow: 0 14px 28px -12px rgba(0,0,0,.5);
+  transform: translate(-50%, calc(-100% - 4px));
+}
+.wm-real .wm-toast.fxc-locktip svg { stroke: var(--lime, #CDF53A); }
+.wm-card.wm-real.warn .wm-toast { opacity: 1; transform: translate(-50%, calc(-100% - 10px)); }
+.wm-real .wm-slip { background: #fff; }
+/* Compact: the card sits in half a section, not a full-width dashboard. */
+.wm-real .fxc { padding: 11px 12px 12px; gap: 9px; }
+.wm-real .fxc-teams { gap: 8px; }
+.wm-real .fxc-team { grid-template-columns: 34px minmax(0,1fr); gap: 9px; padding: 10px 11px; }
+.wm-real .fxc-crest .crest { width: 34px; height: 34px; }
+.wm-real .fxc-name { font-size: 14px; word-break: normal; overflow-wrap: anywhere; }
+.wm-real .fxc-side { gap: 6px; }
+.wm-real .fxc-form { padding: 3px 8px; }
+.wm-real .fxc-dots i { width: 10px; height: 10px; }
+/* Short (client, 15 Dec 2026: "I am heavy on sections being short"): the
+   sample keeps the card's face — pill, time, sides, medallion, state — and
+   leaves the venue line and form dots to the app. */
+.wm-real .fxc-details, .wm-real .fxc-form, .wm-real .fxc-rnd { display: none; }
+.wm-real .wm-panel { gap: 10px; }
+.wm-real .fxc { padding: 9px 11px 10px; gap: 7px; }
+.wm-real .fxc-meta { gap: 8px; }
+.wm-real .fxc-meta .fxc-code { font-size: 12px; padding: 3px 11px 3px 3px; gap: 6px; }
+.wm-real .fxc-meta .fxc-code-logo { width: 22px; height: 22px; }
+.wm-real .fxc-team { padding: 8px 10px; }
+.wm-real .wm-head { margin-bottom: 10px; }
+.wm-real .wm-slip { margin-top: 10px; }
+.wm-real .ms-ticker { display: none; }
+.wm-real .fxc-meta { flex-wrap: nowrap; white-space: nowrap; }
+.wm-real .fxc-teams { align-items: center !important; }
+.wm-real .fxc .fxc-teams > :is(.fxc-drawcol, .fxc-v) { margin-top: 0 !important; transform: none !important; align-self: center !important; }
+.wm-real .fxc-team { min-height: 0 !important; height: auto !important; }
+.wm-real .fxc-drawcol, .wm-real .fxc-draw { min-height: 0 !important; height: auto !important; }
+.wm-real .fxc .fxc-teams { --fxt-h: 62px; }
+.wm-real .fxc .fxc-teams > .fxc-side > .fxc-team { height: var(--fxt-h) !important; }
+.wm-real .fxc-draw-face .fxc-board { font-size: 20px; }

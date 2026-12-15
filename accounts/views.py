@@ -1743,7 +1743,10 @@ def home_view(request):
 
     from data_sync.public_board import board
 
+    from .sample_round import sample_rounds
+
     ctx = {
+        "wm_rounds": sample_rounds(),
         "active": "home",
         "board": board(),
         "price_cards": public_cards(4),
