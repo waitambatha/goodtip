@@ -607,6 +607,8 @@ def _get_urls():
         path("landing/new/", admin.site.admin_view(landing_views.landing_new), name="hq_landing_new"),
         path("landing/audiences/", admin.site.admin_view(landing_views.landing_audiences),
              name="hq_landing_audiences"),
+        path("landing/open/<slug:slug>/", admin.site.admin_view(landing_views.landing_open),
+             name="hq_landing_open"),
         path("landing/<int:page_id>/", admin.site.admin_view(landing_views.landing_edit),
              name="hq_landing_edit"),
         path("landing/<int:page_id>/duplicate/", admin.site.admin_view(landing_views.landing_duplicate),

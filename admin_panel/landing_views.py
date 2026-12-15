@@ -411,6 +411,13 @@ def _relink_stories(old: str, new: str) -> int:
     return len(touched)
 
 
+def landing_open(request, slug: str):
+    """Open a page's editor by its address, so a link in a document survives
+    the page having a different id on each database."""
+    page = get_object_or_404(LandingPage, slug=slug)
+    return redirect("admin:hq_landing_edit", page.pk)
+
+
 @requires("landing.edit", "Duplicate a landing page")
 @require_POST
 def landing_duplicate(request, page_id: int):

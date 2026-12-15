@@ -414,3 +414,13 @@ class PageMapDraftsTests(TestCase):
     def test_a_draft_is_not_reachable_by_the_public(self):
         r = self.client.get("/afl-tipping/")
         self.assertEqual(r.status_code, 404)
+
+    def test_a_document_link_opens_the_editor_by_address(self):
+        admin = User.objects.create_superuser(
+            email="pm@goodtip.test", password="Str0ng!pass", display_name="PM")
+        sign_in_to_hq(self.client, admin)
+        page = LandingPage.objects.get(slug="afl-tipping")
+        r = self.client.get(reverse("admin:hq_landing_open", args=["afl-tipping"]))
+        self.assertRedirects(r, reverse("admin:hq_landing_edit", args=[page.pk]))
+        r = self.client.get(f"/afl-tipping/")
+        self.assertEqual(r.status_code, 200)  # an admin sees the draft as a preview
