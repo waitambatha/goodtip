@@ -456,3 +456,13 @@
   .look-meet .hero.mt-media-left h1,
   .look-meet .hero.mt-media-right h1 { font-size: clamp(26px, 2.15vw, 42px); }
 }
+
+/* ---- "Have a laugh and do something good." (the deck's cover line) -------- */
+.mt-laugh { background: var(--mt-light); padding: clamp(64px, 9vw, 120px) var(--gutter); }
+.mt-laugh .wrap { max-width: var(--maxw); margin: 0 auto; }
+.look-meet main .mt-laugh-h {
+  font-family: var(--display); font-weight: 900; color: var(--mt-ink);
+  font-size: clamp(44px, 6.4vw, 96px); line-height: 1.02; letter-spacing: -.02em; margin: 0 0 22px;
+}
+.look-meet main .mt-laugh-h em { color: var(--mt-purple); font-style: normal; }
+.mt-laugh-sub { font-family: var(--body); font-size: clamp(18px, 1.6vw, 22px); color: var(--mt-ink); margin: 0; }
