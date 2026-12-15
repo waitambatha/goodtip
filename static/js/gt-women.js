@@ -32,15 +32,25 @@
   var cursor = card.querySelector('.wm-cursor');
   var count = card.querySelector('.wm-count b');
   var bar = card.querySelector('.wm-bar i');
-  var CHOICE = [[0, 1, 0], [1, 0, 1]];    /* which side of each open game gets tipped, per tab */
+  var CHOICE = [[0, 1], [1, 0]];    /* which side of each open game gets tipped, per tab */
+  var toast = card.querySelector('.wm-toast');
 
   var token = 0, tab = 0, inView = false, running = false, typed = false;
 
   function wait(ms, t) { return new Promise(function (res) { setTimeout(function () { res(t === token); }, ms); }); }
 
-  /* ---- the sample round --------------------------------------------------- */
-  function open(n) { return [].slice.call(panels[n].querySelectorAll('.wm-fix:not(.locked)')); }
-  function picks(fix) { return [].slice.call(fix.querySelectorAll('.wm-pick')); }
+  /* ---- the sample round ---------------------------------------------------
+     15 Dec 2026: the games are the app's own fixture cards (.fxc), so a tip
+     here is what a tip is on the dashboard: the side turns lime with its
+     tick, and the card's chip goes from Open to Picked. */
+  function open(n) { return [].slice.call(panels[n].querySelectorAll('.fxc:not(.is-pending-lock)')); }
+  function picks(fix) { return [].slice.call(fix.querySelectorAll('.fxc-team')); }
+  function chip(fix, picked) {
+    var c = fix.querySelector('.fxc-state');
+    if (!c) return;
+    c.className = 'fxc-state ' + (picked ? 'is-tipped' : 'is-open');
+    c.textContent = picked ? 'Picked' : 'Open';
+  }
 
   function setTab(n) {
     tab = n;
@@ -53,24 +63,30 @@
     card.classList.remove('done', 'warn');
     cursor.classList.remove('show');
     panels.forEach(function (p) {
-      [].forEach.call(p.querySelectorAll('.wm-pick'), function (k) { k.classList.remove('on', 'off'); });
-      [].forEach.call(p.querySelectorAll('.wm-fix'), function (f) { f.classList.remove('nope'); });
+      [].forEach.call(p.querySelectorAll('.fxc-team'), function (k) { k.classList.remove('sel'); k.setAttribute('aria-pressed', 'false'); });
+      [].forEach.call(p.querySelectorAll('.fxc'), function (f) {
+        f.classList.remove('is-shaking', 'is-picked', 'is-confirmed');
+        if (!f.classList.contains('is-pending-lock')) chip(f, false);
+      });
     });
     tally(0);
   }
   function tally(k) {
     count.textContent = k;
-    bar.style.width = (k / 3 * 100) + '%';
+    bar.style.width = (k / open(tab).length * 100) + '%';
   }
   function tip(n, i) {
-    var pk = picks(open(n)[i]);
-    pk[CHOICE[n][i]].classList.add('on');
-    pk[1 - CHOICE[n][i]].classList.add('off');
+    var fix = open(n)[i], pk = picks(fix);
+    pk[CHOICE[n][i]].classList.add('sel');
+    pk[CHOICE[n][i]].setAttribute('aria-pressed', 'true');
+    fix.classList.add('is-picked', 'is-confirmed');
+    chip(fix, true);
   }
   function finished(n) {
     setTab(n);
-    for (var i = 0; i < 3; i++) tip(n, i);
-    tally(3);
+    var k = open(n).length;
+    for (var i = 0; i < k; i++) tip(n, i);
+    tally(k);
     card.classList.add('done');
   }
 
@@ -94,17 +110,20 @@
     if (!(await wait(900, t))) return false;
 
     /* the game that has started: it will not take a tip */
-    var lockedFix = panels[n].querySelector('.wm-fix.locked');
+    var lockedFix = panels[n].querySelector('.fxc.is-pending-lock');
     if (!(await moveTo(picks(lockedFix)[0], t))) return false;
     tap();
-    lockedFix.classList.remove('nope'); void lockedFix.offsetWidth; lockedFix.classList.add('nope');
+    lockedFix.classList.remove('is-shaking'); void lockedFix.offsetWidth; lockedFix.classList.add('is-shaking');
+    var lr = lockedFix.getBoundingClientRect(), cr = card.getBoundingClientRect();
+    toast.style.left = (lr.left - cr.left + lr.width / 2) + 'px';
+    toast.style.top = (lr.top - cr.top) + 'px';
     card.classList.add('warn');
     if (!(await wait(1500, t))) return false;
     card.classList.remove('warn');
     if (!(await wait(250, t))) return false;
 
     /* the ones still open */
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < open(n).length; i++) {
       if (!(await moveTo(picks(open(n)[i])[CHOICE[n][i]], t))) return false;
       tap();
       if (!(await wait(140, t))) return false;

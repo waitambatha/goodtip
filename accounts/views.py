@@ -1752,8 +1752,11 @@ def home_view(request):
 
     look_meet = request.session.get("look", _settings.DEFAULT_LOOK) == "meet"
 
+    from .sample_round import sample_rounds
+
     ctx = {
         "look_meet": look_meet,
+        "wm_rounds": sample_rounds(),
         "active": "home",
         "board": board(),
         "price_cards": public_cards(4),

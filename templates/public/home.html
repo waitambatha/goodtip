@@ -301,27 +301,21 @@
       </div>
       <p class="src">Sydney Roosters NRLW &middot; Allianz Stadium</p>
     </div>
-    <div class="wm-card" data-wm-card role="group" aria-label="A sample round being tipped">
+    <div class="wm-card wm-real" data-wm-card role="group" aria-label="A sample round being tipped">
       <div class="wm-head">
         <div class="wm-tabs" role="tablist"><button type="button" class="wm-tab aflw on" data-go="0">AFLW</button><button type="button" class="wm-tab nrlw" data-go="1">NRLW</button></div>
         <span class="wm-round">Sample round</span>
       </div>
       <div class="wm-body">
-        <div class="wm-panel aflw on" data-tab="AFLW">
-          <div class="wm-fix locked"><span class="wm-when"><svg class="wm-lk" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-lock"/></svg>Locked &middot; underway</span><div class="wm-pair"><span class="wm-pick"><img src="{% static 'img/teams/carlton.png' %}" alt="" width="28" height="28"><b>Carlton</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><i>v</i><span class="wm-pick"><img src="{% static 'img/teams/collingwood.png' %}" alt="" width="28" height="28"><b>Collingwood</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div></div>
-          <div class="wm-fix"><span class="wm-when">Sat 1:05pm</span><div class="wm-pair"><span class="wm-pick"><img src="{% static 'img/teams/adelaide-crows.png' %}" alt="" width="28" height="28"><b>Adelaide</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><i>v</i><span class="wm-pick"><img src="{% static 'img/teams/brisbane-lions.png' %}" alt="" width="28" height="28"><b>Brisbane</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div></div>
-          <div class="wm-fix"><span class="wm-when">Sat 3:30pm</span><div class="wm-pair"><span class="wm-pick"><img src="{% static 'img/teams/geelong-cats.png' %}" alt="" width="28" height="28"><b>Geelong</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><i>v</i><span class="wm-pick"><img src="{% static 'img/teams/melbourne.png' %}" alt="" width="28" height="28"><b>Melbourne</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div></div>
-          <div class="wm-fix"><span class="wm-when">Sun 1:10pm</span><div class="wm-pair"><span class="wm-pick"><img src="{% static 'img/teams/richmond.png' %}" alt="" width="28" height="28"><b>Richmond</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><i>v</i><span class="wm-pick"><img src="{% static 'img/teams/fremantle.png' %}" alt="" width="28" height="28"><b>Fremantle</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div></div>
+        {% comment %}The app's own fixture card, fed invented games (accounts/sample_round.py), so this is exactly what a member tips on.{% endcomment %}
+        {% for r in wm_rounds %}
+        <div class="wm-panel {{ r.slug }}{% if forloop.first %} on{% endif %}" data-tab="{{ r.name }}">
+          {% for c in r.cards %}{% include "partials/fixture_card.html" with match=c.match reader=c.reader editable=c.editable mode="preview" lock_note=c.lock_note %}{% endfor %}
         </div>
-        <div class="wm-panel nrlw" data-tab="NRLW">
-          <div class="wm-fix locked"><span class="wm-when"><svg class="wm-lk" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-lock"/></svg>Locked &middot; underway</span><div class="wm-pair"><span class="wm-pick"><img src="{% static 'img/teams/roosters.png' %}" alt="" width="28" height="28"><b>Roosters</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><i>v</i><span class="wm-pick"><img src="{% static 'img/teams/brisbane-broncos.png' %}" alt="" width="28" height="28"><b>Broncos</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div></div>
-          <div class="wm-fix"><span class="wm-when">Sat 3:00pm</span><div class="wm-pair"><span class="wm-pick"><img src="{% static 'img/teams/knights.png' %}" alt="" width="28" height="28"><b>Knights</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><i>v</i><span class="wm-pick"><img src="{% static 'img/teams/sharks.png' %}" alt="" width="28" height="28"><b>Sharks</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div></div>
-          <div class="wm-fix"><span class="wm-when">Sat 5:30pm</span><div class="wm-pair"><span class="wm-pick"><img src="{% static 'img/teams/dragons.png' %}" alt="" width="28" height="28"><b>Dragons</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><i>v</i><span class="wm-pick"><img src="{% static 'img/teams/warriors.png' %}" alt="" width="28" height="28"><b>Warriors</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div></div>
-          <div class="wm-fix"><span class="wm-when">Sun 2:00pm</span><div class="wm-pair"><span class="wm-pick"><img src="{% static 'img/teams/titans.png' %}" alt="" width="28" height="28"><b>Titans</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><i>v</i><span class="wm-pick"><img src="{% static 'img/teams/canberra-raiders.png' %}" alt="" width="28" height="28"><b>Raiders</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div></div>
-        </div>
+        {% endfor %}
       </div>
-      <div class="wm-slip"><span class="wm-count"><b>0</b> of 3 open games tipped</span><span class="wm-bar"><i></i></span><span class="wm-saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Tips in</span></div>
-      <div class="wm-toast" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ic-lock"/></svg>Locked. That game has started.</div>
+      <div class="wm-slip"><span class="wm-count"><b>0</b> of 2 open games tipped</span><span class="wm-bar"><i></i></span><span class="wm-saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Tips in</span></div>
+      <span class="wm-toast fxc-locktip" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ic-lock"/></svg><span>Locked. That game has started.</span></span>
       <svg class="wm-cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-3 6z"/></svg>
     </div>
   </div>
