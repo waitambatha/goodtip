@@ -4,7 +4,7 @@
 {% block title %}GoodTip. Footy Tipping, For Good.{% endblock %}
 {% block loader_task %}Loading GoodTip{% endblock %}
 {% block body_class %}page-home{% if look_meet %} look-meet{% endif %}{% endblock %}
-{% block extra_head %}<script src="{% static 'js/gt-board.js' %}" defer></script><script src="{% static 'js/gt-vs.js' %}" defer></script><script src="{% static 'js/gt-how.js' %}" defer></script><script src="{% static 'js/gt-who.js' %}" defer></script><script src="{% static 'js/gt-women.js' %}" defer></script><script src="{% static 'js/gt-pick.js' %}" defer></script><script src="{% static 'js/gt-wall.js' %}" defer></script><script src="{% static 'js/gt-cause.js' %}" defer></script><script src="{% static 'js/gt-price.js' %}" defer></script><script src="{% static 'js/gt-founding.js' %}" defer></script><script src="{% static 'js/gt-hero.js' %}" defer></script>{% if look_meet %}<link rel="stylesheet" href="{% static 'css/gt-meet.css' %}">{% endif %}{% endblock %}
+{% block extra_head %}<script src="{% static 'js/gt-board.js' %}" defer></script><script src="{% static 'js/gt-vs.js' %}" defer></script><script src="{% static 'js/gt-how.js' %}" defer></script><script src="{% static 'js/gt-who.js' %}" defer></script><script src="{% static 'js/gt-women.js' %}" defer></script><script src="{% static 'js/gt-pick.js' %}" defer></script><script src="{% static 'js/gt-wall.js' %}" defer></script><script src="{% static 'js/gt-cause.js' %}" defer></script><script src="{% static 'js/gt-price.js' %}" defer></script><script src="{% static 'js/gt-founding.js' %}" defer></script><script src="{% static 'js/gt-hero.js' %}" defer></script>{% if look_meet %}<link rel="stylesheet" href="{% static 'css/gt-meet.css' %}"><script src="{% static 'js/gt-meet.js' %}" defer></script>{% endif %}{% endblock %}
 
 {% block content %}
 
@@ -68,6 +68,10 @@
   With JavaScript off, or reduced motion, every line already stands, same as
   everywhere else this pattern is used.
   {% endcomment %}
+  {% comment %}.mt-copy holds everything the hero says, so the gradient look can
+  slide it to one side while the photos and clips open beside it (gt-meet.js).
+  In the current look it is a plain block and changes nothing.{% endcomment %}
+  <div class="mt-copy">
   {% if look_meet %}<p class="mt-script">Good Tip, Mate.</p>{% endif %}
   <span class="pill" data-ty><span class="dot"></span>Finals start August 28 &middot; Are you in?</span>
   <h1 data-ty>Footy tipping <em>that does good.</em></h1>
@@ -79,7 +83,7 @@
   <p class="cta-subtext" data-ty>Set up your organisation. Pay when you launch.</p>
   <p class="hero-note" data-ty>Every competition counts the same way &mdash; AFL and AFLW, NRL and NRLW &mdash; so the women's competitions get their own ladder, not an afterthought.</p>
 
-  {% if look_meet %}<ul class="mt-who" aria-label="Who it's for"><li>Workplaces</li><li>Clubs</li><li>Community groups</li><li>Schools</li></ul>{% endif %}
+  {% if look_meet %}<ul class="mt-who" aria-label="Who it's for"><li class="w1">Workplaces</li><li class="w2">Clubs</li><li class="w3">Community groups</li><li class="w4">Schools</li></ul>{% endif %}
   <div class="scoreboard" id="scoreboard" role="group" aria-label="GoodTip at a glance">
     <div class="sb-cell">
       <div class="sb-ring" data-ring>
@@ -103,6 +107,7 @@
       <div class="sb-chips" data-chips><span class="sb-chip">AFL</span><span class="sb-chip">AFLW</span><span class="sb-chip">NRL</span><span class="sb-chip">NRLW</span></div>
       <div class="sb-label" data-ty>competitions, every season</div>
     </div>
+  </div>
   </div>
 </section>
 
@@ -628,6 +633,20 @@ product no longer uses: participants are never asked for money and there is
 nothing to match. Explaining a mechanism that does not exist is worse than
 saying nothing, because every question it raises has no answer on the site.
 {% endcomment %}
+{% if look_meet %}
+<section class="section on-white don-white mt-give">
+  <div class="wrap">
+    <p class="eyebrow reveal">How the donation works</p>
+    <h2 class="section-heading reveal">How the <em>good</em> gets done.</h2>
+    <ol class="mt-steps">
+      <li class="reveal"><b>1</b><span>Your organisation pays one annual fee. Everyone plays for free.</span></li>
+      <li class="reveal"><b>2</b><span>Your organisation votes on the charity. Everyone gets a say.</span></li>
+      <li class="reveal"><b>3</b><span>GoodTip makes the donation from its own funds.</span></li>
+    </ol>
+    <p class="mt-give-line reveal">The bigger your organisation, the bigger the give.</p>
+  </div>
+</section>
+{% else %}
 <section class="section on-white don-white">
   <div class="wrap">
     <p class="eyebrow reveal">How the donation works</p>
@@ -635,6 +654,7 @@ saying nothing, because every question it raises has no answer on the site.
     <p class="section-sub reveal">Your organisation pays one flat fee. GoodTip funds a donation from its own revenue and sends it to the charity your organisation picked.</p>
   </div>
 </section>
+{% endif %}
 
 <!-- FOUNDING (premium band) -->
 {% comment %}

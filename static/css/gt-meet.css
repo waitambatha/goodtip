@@ -18,9 +18,16 @@
   --mt-ink:    #0F2E22;
   --mt-cream:  #F1EEE6;
   --mt-card:   #FAF9F5;
+  /* "Cream, but not mostly cream": white leads, cream sits in the middle, and
+     faint washes of the deck's pink, lilac and sky drift in from the corners. */
+  --mt-light:
+    radial-gradient(900px 520px at 0% 0%, rgba(255,141,179,.13), transparent 60%),
+    radial-gradient(800px 520px at 100% 100%, rgba(92,197,232,.13), transparent 60%),
+    radial-gradient(700px 420px at 100% 0%, rgba(205,166,226,.12), transparent 60%),
+    linear-gradient(165deg, #FFFFFF 0%, #FFFFFF 30%, #F6F2EA 62%, #FFFFFF 100%);
   --mt-dusk:   linear-gradient(155deg, #FF8DB3 0%, #DFA0D6 32%, #C3A9E6 58%, #9DB8EA 80%, #5CC5E8 100%);
   --mt-pitch:  linear-gradient(155deg, #5CC5E8 0%, #7FD3B6 35%, #A8E57A 70%, #CDF53A 100%);
-  background: var(--mt-cream);
+  background: #fff;
 }
 
 /* ---- Shared type ------------------------------------------------------- */
@@ -37,8 +44,8 @@
 .look-meet main .section-sub,
 .look-meet main .vs-sub { color: rgba(15,46,34,.82) !important; }
 .mt-script {
-  font-family: var(--script); font-size: clamp(28px, 3.4vw, 44px); font-weight: 600;
-  color: var(--mt-purple); transform: rotate(-4deg); margin: 0 0 14px; line-height: 1; position: relative; z-index: 2;
+  font-family: var(--script); font-size: clamp(38px, 4.6vw, 60px); font-weight: 700;
+  color: var(--mt-purple); transform: rotate(-4deg); margin: -28px 0 18px; line-height: 1; position: relative; z-index: 2;
 }
 
 /* Buttons: deep green on light grounds, lime text. */
@@ -47,7 +54,6 @@
 
 /* ---- Hero: the dusk gradient instead of the photo collage --------------- */
 .look-meet .hero.has-shots { background: var(--mt-dusk); }
-.look-meet .hero .hero-bg,
 .look-meet .hero .hero-veil { display: none; }
 .look-meet .hero h1 { color: var(--mt-ink); }
 .look-meet .hero h1 em { color: var(--mt-purple); }
@@ -90,7 +96,7 @@
 /* ---- Comparison: cream, the two columns as coloured cards --------------- */
 .look-meet .section.on-white,
 .look-meet .section.on-paper,
-.look-meet .section.on-cream { background: var(--mt-cream); }
+.look-meet .section.on-cream { background: var(--mt-light); }
 .look-meet .vs-h-no, .look-meet .vs-no { background: #fff; }
 .look-meet .vs-h-yes, .look-meet .vs-yes { background: var(--mt-lime); color: var(--mt-ink); }
 .look-meet .vs-h-yes *, .look-meet .vs-yes * { color: var(--mt-ink); }
@@ -131,7 +137,7 @@
 .look-meet .wm .wm-card { background: var(--mt-card); border: 0; border-radius: 18px; }
 
 /* ---- The Wall: cream, the copy in ink ---------------------------------- */
-.look-meet .wall-stage { background: var(--mt-cream); }
+.look-meet .wall-stage { background: var(--mt-light); }
 .look-meet .wall-stage .ww-lines li, .look-meet .wall-stage .ww-lines span { color: var(--mt-ink); }
 
 /* ---- Charities: the pitch gradient, cards on white ---------------------- */
@@ -144,10 +150,10 @@
 .look-meet .section.on-lime.prz { background: var(--mt-dusk); }
 
 /* ---- How the donation works: cream ------------------------------------- */
-.look-meet .don-white { background: var(--mt-cream); }
+.look-meet .don-white { background: var(--mt-light); }
 
 /* ---- Founding: one purple card on cream -------------------------------- */
-.look-meet .founding-pro { background: var(--mt-cream); }
+.look-meet .founding-pro { background: var(--mt-light); }
 .look-meet .founding-pro .fp-inner { background: var(--mt-purple); border-radius: 24px; }
 .look-meet .founding-pro .fp-card { background: var(--mt-card); }
 .look-meet .founding-pro .fp-card .dl-label, .look-meet .founding-pro .fp-card .dl-sub { color: var(--mt-ink); }
@@ -159,7 +165,7 @@
 .look-meet .tmw-band .tmw-points .bk { color: var(--mt-purple); }
 
 /* ---- FAQ and contact --------------------------------------------------- */
-.look-meet .faqx { background: var(--mt-cream); }
+.look-meet .faqx { background: var(--mt-light); }
 .look-meet .section.on-dark { background: var(--mt-dusk); }
 .look-meet .section.on-dark .section-heading, .look-meet .section.on-dark p { color: var(--mt-ink); }
 
@@ -178,7 +184,7 @@
 .look-meet #how.hw .s3 { --hw-bg: #FF8DB3; --hw-ink: #0F2E22; --hw-line: #FFE6EF; }
 
 /* "Your organisation picks the charity": cream, cards in the four colours (--o*). */
-.look-meet .qb { background: var(--mt-cream) !important; }
+.look-meet .qb { background: var(--mt-light) !important; }
 .look-meet .qb .o1 { --oc: #5CC5E8; --oi: #0F2E22; --or: rgba(7,47,30,.10); }
 .look-meet .qb .o2 { --oc: #CDF53A; --oi: #0F2E22; --or: rgba(7,47,30,.10); }
 .look-meet .qb .o3 { --oc: #6A33B8; --oi: #FFFFFF; --or: rgba(255,255,255,.16); }
@@ -187,3 +193,189 @@
 /* Founding: room inside the purple card, no leftover green glow. */
 .look-meet .founding-pro::before { display: none; }
 .look-meet .founding-pro .fp-inner { padding: clamp(28px, 4vw, 56px); }
+
+/* =====================================================================
+   Third pass (review notes, 16 Dec 2026)
+   ===================================================================== */
+
+/* ---- The menu bar takes the colour of the ground under it (gt-meet.js) -- */
+.look-meet .nav { transition: background .6s ease, box-shadow .6s ease; }
+.look-meet .nav[data-mt-ground="dusk"] {
+  background: linear-gradient(90deg, rgba(196,74,138,.94), rgba(124,70,184,.94) 50%, rgba(40,128,186,.94)) !important;
+  box-shadow: 0 10px 30px -18px rgba(80,30,120,.7);
+}
+.look-meet .nav[data-mt-ground="pitch"] {
+  background: linear-gradient(90deg, rgba(25,118,160,.94), rgba(24,124,96,.94) 50%, rgba(70,120,20,.94)) !important;
+  box-shadow: 0 10px 30px -18px rgba(10,70,50,.7);
+}
+.look-meet .nav[data-mt-ground="contact"] {
+  background: linear-gradient(90deg, rgba(196,74,138,.94), rgba(106,51,184,.94)) !important;
+}
+.look-meet .nav[data-mt-ground="light"] { background: rgba(15,46,34,.94) !important; }
+
+/* ---- Hero copy ----------------------------------------------------------- */
+.look-meet .hero .cta-subtext { font-size: 16px; font-weight: 800; opacity: 1; letter-spacing: .01em; }
+.look-meet .hero .hero-note { font-size: 17px; font-weight: 700; opacity: 1; max-width: 660px; margin-left: auto; margin-right: auto; line-height: 1.55; }
+
+/* The four audience pills, each in its own colour. */
+.mt-who li { font-size: 15px; padding: 10px 18px; box-shadow: 0 8px 18px -12px rgba(40,20,80,.5); }
+.mt-who li.w1 { background: var(--mt-purple); color: #fff; }
+.mt-who li.w2 { background: var(--mt-pink); color: var(--mt-ink); }
+.mt-who li.w3 { background: var(--mt-lime); color: var(--mt-ink); }
+.mt-who li.w4 { background: var(--mt-sky); color: var(--mt-ink); }
+
+/* ---- Hero loop: full gradient, then photos left, then photos right ------- */
+.look-meet .hero .hero-bg {
+  z-index: 0; border-radius: 24px;
+  clip-path: inset(28px 28px 28px 100% round 24px);
+  transition: clip-path 1.1s cubic-bezier(.6,0,.2,1);
+}
+.look-meet .hero.mt-media-left .hero-bg  { clip-path: inset(28px 52% 28px 28px round 24px); }
+.look-meet .hero.mt-media-right .hero-bg { clip-path: inset(28px 28px 28px 52% round 24px); }
+.look-meet .hero .mt-copy {
+  position: relative; z-index: 1;
+  transition: opacity .42s ease, transform .7s cubic-bezier(.2,.7,.2,1);
+}
+.look-meet .hero .mt-copy.mt-out { opacity: 0; transform: translateY(12px); }
+@media (min-width: 1000px) {
+  .look-meet .hero.mt-media-left .mt-copy,
+  .look-meet .hero.mt-media-right .mt-copy { width: 46%; }
+  .look-meet .hero.mt-media-left .mt-copy  { margin-left: 52%; }
+  .look-meet .hero.mt-media-right .mt-copy { margin-left: 0; }
+  .look-meet .hero.mt-media-left h1,
+  .look-meet .hero.mt-media-right h1 { font-size: clamp(40px, 4.6vw, 64px); }
+  .look-meet .hero.mt-media-left .scoreboard,
+  .look-meet .hero.mt-media-right .scoreboard { transform: scale(.86); transform-origin: top center; }
+  /* measuring only: no animation while gt-meet.js reads the split height */
+  .look-meet .hero.mt-measure .hero-bg, .look-meet .hero.mt-measure .mt-copy { transition: none; }
+}
+@media (max-width: 999px) {
+  .look-meet .hero .hero-bg { display: none; }
+}
+
+/* ---- How the donation works: the deck's "The give" ----------------------- */
+.look-meet .mt-give { padding-top: clamp(64px, 8vw, 100px); padding-bottom: clamp(64px, 8vw, 100px); }
+.look-meet .mt-give .wrap { max-width: 860px; text-align: left; }
+.mt-steps { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+.mt-steps li {
+  display: flex; align-items: center; gap: 22px;
+  background: #fff; border-radius: 16px; padding: 18px 24px;
+  box-shadow: 0 14px 30px -22px rgba(60,30,110,.45);
+  font-size: 17px; color: var(--mt-ink);
+}
+.mt-steps b { font-family: var(--display); font-size: 28px; color: var(--mt-purple); min-width: 26px; }
+.mt-give-line { margin: 30px 0 0; font-family: var(--display); font-size: clamp(20px, 2.2vw, 26px); color: var(--mt-ink); }
+
+/* ---- Founding Partner Program: its own section on its own ground --------- */
+.look-meet .founding-pro {
+  background: var(--mt-dusk) !important;
+  padding: clamp(64px, 8vw, 110px) var(--gutter);
+}
+.look-meet .founding-pro .fp-inner {
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.4);
+  backdrop-filter: blur(6px); max-width: var(--maxw); margin: 0 auto;
+}
+.look-meet .founding-pro h2,
+.look-meet .founding-pro .lead,
+.look-meet .founding-pro .fp-benefits li { color: var(--mt-ink); }
+.look-meet .founding-pro h2 em { color: var(--mt-purple); }
+.look-meet .founding-pro .fp-badge { background: var(--mt-ink); color: var(--mt-lime); border-color: transparent; }
+.look-meet .founding-pro .fp-benefits .bk { background: var(--mt-purple); color: #fff; }
+.look-meet .founding-pro .fp-card { background: #fff; box-shadow: 0 30px 60px -30px rgba(60,30,110,.6); }
+
+/* ---- Waiting list: a strong white card ----------------------------------- */
+.look-meet .tmw-card {
+  background: #fff !important; opacity: 1;
+  border: 1px solid rgba(15,46,34,.08);
+  box-shadow: 0 40px 80px -36px rgba(15,46,34,.55), 0 2px 10px rgba(15,46,34,.1);
+}
+.look-meet .tmw-card::before { background: linear-gradient(90deg, var(--mt-pink), var(--mt-purple) 50%, var(--mt-sky)); }
+.look-meet .tmw-band .section-sub { color: var(--mt-ink) !important; }
+
+/* ---- Get in touch: readable on the gradient ------------------------------ */
+.look-meet .section.on-dark .section-heading { color: var(--mt-ink); }
+.look-meet .section.on-dark .eyebrow { color: var(--mt-purple) !important; }
+.look-meet .section.on-dark .section-sub,
+.look-meet .section.on-dark .contact-meta { color: var(--mt-ink) !important; opacity: 1; font-weight: 600; }
+.look-meet .section.on-dark .cat-label { color: var(--mt-ink) !important; opacity: 1 !important; font-weight: 800; }
+.look-meet .email-cta { background: #fff; border-color: transparent; box-shadow: 0 14px 30px -20px rgba(60,30,110,.5); }
+.look-meet .email-cta .ec-ic { background: var(--mt-purple); color: #fff; }
+.look-meet .email-cta .ec-txt small { color: var(--mt-ink); opacity: 1; font-weight: 800; }
+.look-meet .email-cta .ec-txt b { color: var(--mt-ink); font-weight: 800; }
+.look-meet .section.on-dark .social-btn { background: #fff; color: var(--mt-ink); border-color: transparent; font-weight: 700; }
+.look-meet .section.on-dark .social-btn svg { color: var(--mt-ink); fill: currentColor; }
+/* The form's fields: white, dark bold text. */
+.look-meet .section.on-dark .field input,
+.look-meet .section.on-dark .field select,
+.look-meet .section.on-dark .field textarea,
+.look-meet #contact-form .field input,
+.look-meet #contact-form .field select,
+.look-meet #contact-form .field textarea {
+  background-color: #fff; border-color: rgba(15,46,34,.16); color: var(--mt-ink); font-weight: 700;
+}
+.look-meet .section.on-dark .field label,
+.look-meet #contact-form .field label { color: rgba(15,46,34,.7); font-weight: 600; }
+.look-meet .section.on-dark .field input:focus + label,
+.look-meet .section.on-dark .field input:not(:placeholder-shown) + label,
+.look-meet .section.on-dark .field textarea:focus + label,
+.look-meet .section.on-dark .field textarea:not(:placeholder-shown) + label,
+.look-meet .section.on-dark .field select:focus + label,
+.look-meet .section.on-dark .field select[data-filled="true"] + label,
+.look-meet #contact-form .field input:focus + label,
+.look-meet #contact-form .field input:not(:placeholder-shown) + label,
+.look-meet #contact-form .field textarea:focus + label,
+.look-meet #contact-form .field textarea:not(:placeholder-shown) + label,
+.look-meet #contact-form .field select:focus + label,
+.look-meet #contact-form .field select[data-filled="true"] + label { color: var(--mt-purple); font-weight: 800; }
+.look-meet #contact-form .field input:focus,
+.look-meet #contact-form .field select:focus,
+.look-meet #contact-form .field textarea:focus { border-color: var(--mt-purple); background-color: #fff; }
+.look-meet #contact-form .field select option { background: #fff; color: var(--mt-ink); }
+.look-meet #contact-form .form-submit { background: var(--mt-ink); color: var(--mt-lime); }
+/* Lifted into the middle of the screen: the section's own gradient, not green. */
+.look-meet #contact-form.ff-active {
+  background: var(--mt-dusk); border: 1px solid rgba(255,255,255,.5);
+  box-shadow: 0 60px 120px -30px rgba(60,30,110,.7);
+}
+.look-meet #contact-form .ff-close { background: rgba(255,255,255,.7); color: var(--mt-ink); }
+.look-meet .ff-backdrop { background: rgba(40,20,70,.45); }
+.look-meet .section.on-dark .gtf-veil { background: rgba(255,255,255,.9); }
+.look-meet .section.on-dark .gtf-veil-label { color: var(--mt-purple); }
+
+/* ---- Spacing ------------------------------------------------------------- */
+.look-meet main .section { padding-top: clamp(72px, 9vw, 120px); padding-bottom: clamp(72px, 9vw, 120px); }
+
+/* ---- Fourth pass ---------------------------------------------------------- */
+/* Small labels never wrap into a two-line stack. */
+.look-meet main .eyebrow { max-width: none; }
+
+/* The give: centred, the steps a touch larger. */
+.look-meet .mt-give .wrap { text-align: center; }
+.look-meet .mt-give .mt-steps { max-width: 720px; margin-left: auto; margin-right: auto; text-align: left; }
+.look-meet .mt-steps li { font-size: 18px; font-weight: 600; }
+
+/* Founding: every line readable on the gradient, typed or not. */
+.look-meet .founding-pro > .fp-inner p.lead,
+.look-meet .founding-pro > .fp-inner p.lead *,
+.look-meet .founding-pro .fp-benefits li,
+.look-meet .founding-pro .fp-benefits li * { color: var(--mt-ink) !important; opacity: 1; }
+.look-meet .founding-pro > .fp-inner p.lead { font-weight: 500; }
+.look-meet .founding-pro .fp-benefits li { font-weight: 700; font-size: 16px; }
+.look-meet .founding-pro .fp-benefits .bk { color: #fff !important; }
+.look-meet .founding-pro::after { color: rgba(255,255,255,.18); }
+
+/* Contact: the "I'm interested in" dropdown, white like the other fields. */
+.look-meet .contact-shell .ddx-btn,
+.look-meet #contact-form .ddx-btn { background: #fff; border-color: rgba(15,46,34,.16); color: var(--mt-ink); font-weight: 700; }
+.look-meet .contact-shell .ddx.open .ddx-btn { border-color: var(--mt-purple); background: #fff; }
+.look-meet .contact-shell .ddx-val.is-placeholder { color: rgba(15,46,34,.6); }
+.look-meet .contact-shell .ddx-chev { color: #fff; background: var(--mt-purple); }
+.look-meet .contact-shell .ddx-menu,
+.look-meet .ddx-menu.is-fixed { background: #fff; border-color: rgba(15,46,34,.1); box-shadow: 0 30px 60px -28px rgba(60,30,110,.6); }
+.look-meet .contact-shell .ddx-opt,
+.look-meet .ddx-menu.is-fixed .ddx-opt { color: var(--mt-ink); }
+.look-meet .contact-shell .ddx-opt:hover,
+.look-meet .ddx-menu.is-fixed .ddx-opt:hover { background: rgba(106,51,184,.1); color: var(--mt-purple); }
+.look-meet .contact-shell .ddx-opt.on,
+.look-meet .ddx-menu.is-fixed .ddx-opt.on { background: rgba(106,51,184,.14); color: var(--mt-ink); }
+.look-meet #contact-form .field label { left: 16px; }

@@ -10,11 +10,19 @@
 # invented by seed_trailer_db.py.
 set -euo pipefail
 C=goodtip_db; U=mbatha
-psql_() { docker exec -i "$C" psql -U "$U" -v ON_ERROR_STOP=1 "$@"; }
+if command -v docker >/dev/null 2>&1; then
+  psql_() { docker exec -i "$C" psql -U "$U" -v ON_ERROR_STOP=1 "$@"; }
+  dump_() { docker exec "$C" pg_dump -U "$U" "$@"; }
+else
+  # No Docker: the plain local cluster from scripts/local_pg.sh, same port.
+  "$(dirname "$0")/../local_pg.sh" >/dev/null
+  psql_() { psql -h 127.0.0.1 -p 5434 -U "$U" -v ON_ERROR_STOP=1 "$@"; }
+  dump_() { pg_dump -h 127.0.0.1 -p 5434 -U "$U" "$@"; }
+fi
 
 psql_ -d postgres -c "DROP DATABASE IF EXISTS goodtip_trailer WITH (FORCE)"
 psql_ -d postgres -c "CREATE DATABASE goodtip_trailer"
-docker exec "$C" pg_dump -U "$U" -s goodtip | psql_ -q -d goodtip_trailer >/dev/null
+dump_ -s goodtip | psql_ -q -d goodtip_trailer >/dev/null
 
 TABLES=(django_migrations django_content_type auth_permission
   catalog_charity catalog_competition catalog_competition_series catalog_country
@@ -23,5 +31,5 @@ TABLES=(django_migrations django_content_type auth_permission
   tipping_team matchreader_historicalmatch matchreader_modelversion
   billing_foundingrate)
 ARGS=(); for t in "${TABLES[@]}"; do ARGS+=(-t "$t"); done
-docker exec "$C" pg_dump -U "$U" -a --disable-triggers "${ARGS[@]}" goodtip | psql_ -q -d goodtip_trailer >/dev/null
+dump_ -a --disable-triggers "${ARGS[@]}" goodtip | psql_ -q -d goodtip_trailer >/dev/null
 echo "goodtip_trailer ready"

@@ -112,6 +112,10 @@
       await typeLine(lines[i]);
       await wait(160);
     }
+    // Anything that should wait for the hero to finish arriving listens for
+    // this (gt-meet.js starts its loop from here).
+    hero.dataset.typed = '1';
+    hero.dispatchEvent(new CustomEvent('gt:typed'));
   }
 
   /* The sport loader covers the page for its first moments; typing underneath
