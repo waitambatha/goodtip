@@ -96,6 +96,18 @@ SKIP_MODELS = {
     "admin_panel.newsposttombstone",
 }
 
+#: Review decisions made ON STAGING, which the backup must not undo. While
+#: staging is where the team works and live shows only the coming-soon pages,
+#: a recap flagged on live can never be cleared there, so copying the column
+#: put the flag straight back on every run (14 Dec 2026: the recap review page
+#: emptied, then refilled within a minute). A column listed here keeps
+#: staging's value once it holds the given one; anything else still follows
+#: live, and a row's first copy takes live's value as it is.
+STAGING_STICKY = {
+    "orgs.roundrecap": {"needs_review": False},   # reviewed here stays reviewed
+    "orgs.wallpost": {"is_hidden": True},         # taken down here stays down
+}
+
 
 def label_of(model) -> str:
     return model._meta.label_lower
@@ -586,7 +598,10 @@ def _copy_table(model, source, mapper, pending, now, say) -> int:
             # A file field keeps staging's own value: live's uploads are not on
             # this server, so its path would replace a working picture with a
             # dead one.
-            diff = {k: v for k, v in data.items() if k not in file_atts and str(current.get(k)) != str(v)}
+            sticky = STAGING_STICKY.get(label, {})
+            diff = {k: v for k, v in data.items()
+                    if k not in file_atts and str(current.get(k)) != str(v)
+                    and not (k in sticky and current.get(k) == sticky[k])}
             if diff:
                 model._base_manager.filter(pk=staging_pk).update(**diff)
                 changed += 1

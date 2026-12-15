@@ -85,6 +85,36 @@ class CopyEverythingTests(_TwoDatabases):
         backup.copy_everything(SRC)
         self.assertTrue(WallPost.objects.filter(body="Real post").exists())
 
+    def test_a_post_taken_down_on_staging_stays_down(self):
+        backup.copy_everything(SRC)
+        WallPost.objects.filter(body="Real post").update(is_hidden=True)
+        WallPost.objects.using(SRC).filter(pk=self.live_post.pk).update(body="Edited on live")
+        backup.copy_everything(SRC)
+        post = WallPost.objects.get()
+        self.assertTrue(post.is_hidden)               # the review decision holds
+        self.assertEqual(post.body, "Edited on live")  # everything else follows live
+
+    def test_a_recap_reviewed_on_staging_stays_reviewed(self):
+        from catalog.models import Series, Sport
+        from orgs.models import RoundRecap
+        from tipping.models import Round
+
+        rounds = {}
+        for db, org in (("default", self.org), (SRC, self.live_org)):
+            sport, _ = Sport.objects.using(db).get_or_create(slug="sticky-sport", defaults={"name": "Sticky"})
+            series, _ = Series.objects.using(db).get_or_create(
+                slug="sticky-series", defaults={"name": "Sticky Series", "sport": sport})
+            rounds[db] = Round.objects.using(db).create(
+                org=org, series=series, round_number=1, lockout_at=timezone.now())
+        RoundRecap.objects.using(SRC).create(org=self.live_org, round=rounds[SRC], needs_review=True)
+        # The round itself is copied too; map it to the one made here.
+        backup.copy_everything(SRC)
+        recap = RoundRecap.objects.get()
+        self.assertTrue(recap.needs_review)           # first copy takes live's value
+        RoundRecap.objects.update(needs_review=False)  # reviewed on staging
+        backup.copy_everything(SRC)
+        self.assertFalse(RoundRecap.objects.get().needs_review)
+
     def test_secrets_and_admin_internals_are_never_copied(self):
         for label in ("accounts.logincode", "sysadmin.adminaccess", "sysadmin.backuprecord"):
             from django.apps import apps
