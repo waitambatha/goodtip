@@ -73,7 +73,7 @@
   In the current look it is a plain block and changes nothing.{% endcomment %}
   <div class="mt-copy">
   {% if look_meet %}<p class="mt-script">Good Tip, Mate.</p>{% endif %}
-  <span class="pill" data-ty><span class="dot"></span>Finals start August 28 &middot; Are you in?</span>
+  {% if not look_meet %}<span class="pill" data-ty><span class="dot"></span>Finals start August 28 &middot; Are you in?</span>{% endif %}
   <h1 data-ty>Footy tipping <em>that does good.</em></h1>
   <p class="hero-sub" data-ty>You tip. GoodTip gives. Your organisation picks the charity, and tipping is free for everyone playing.</p>
   <div class="hero-ctas">
