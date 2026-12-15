@@ -1,0 +1,32 @@
+[Unit]
+# Gunicorn for gradient.goodtip.com.au: the "Meet Good Tip" gradient concept,
+# served from the `gradient` branch so it can be compared with staging side by
+# side. It runs on staging's database and staging's uploads (see its .env).
+Description=GoodTip Gradient concept (gunicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=mbatha-goodtip
+Group=mbatha-goodtip
+# Load-bearing: deploy.sh finds the gunicorn to reload by its working directory.
+WorkingDirectory=/home/mbatha-goodtip/projects/goodtip-gradient
+Environment=PYTHONUNBUFFERED=1
+# 8002: production owns 8000, staging 8001.
+ExecStart=/home/mbatha-goodtip/projects/goodtip-gradient/venv/bin/gunicorn \
+    goodtip.wsgi:application \
+    --bind 127.0.0.1:8002 \
+    --workers 2 \
+    --timeout 60 \
+    --access-logfile - \
+    --error-logfile -
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

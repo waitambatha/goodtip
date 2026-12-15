@@ -213,7 +213,15 @@ STORAGES = {
 # User uploads (profile photos). Served by Django via the /media/ route in
 # goodtip/urls.py — fine at this scale, swap for nginx/S3 if uploads grow.
 MEDIA_URL = "media/"
-MEDIA_ROOT = BASE_DIR / "media"
+# Overridable so gradient.goodtip.com.au can share staging's uploads: it runs on
+# staging's database, whose rows point at files in staging's media folder.
+MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT") or BASE_DIR / "media")
+
+# The look the public home page opens in. "meet" is the gradient concept from
+# Ian's "Meet Good Tip" deck (Dec 2026); gradient.goodtip.com.au sets it so the
+# concept is what everyone sees there. Anyone can still switch with ?look=meet
+# or ?look=off.
+DEFAULT_LOOK = os.environ.get("GOODTIP_LOOK", "").strip().lower()
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

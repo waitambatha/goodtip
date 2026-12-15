@@ -3,8 +3,8 @@
 
 {% block title %}GoodTip. Footy Tipping, For Good.{% endblock %}
 {% block loader_task %}Loading GoodTip{% endblock %}
-{% block body_class %}page-home{% endblock %}
-{% block extra_head %}<script src="{% static 'js/gt-board.js' %}" defer></script><script src="{% static 'js/gt-vs.js' %}" defer></script><script src="{% static 'js/gt-how.js' %}" defer></script><script src="{% static 'js/gt-who.js' %}" defer></script><script src="{% static 'js/gt-women.js' %}" defer></script><script src="{% static 'js/gt-pick.js' %}" defer></script><script src="{% static 'js/gt-wall.js' %}" defer></script><script src="{% static 'js/gt-cause.js' %}" defer></script><script src="{% static 'js/gt-price.js' %}" defer></script><script src="{% static 'js/gt-founding.js' %}" defer></script><script src="{% static 'js/gt-hero.js' %}" defer></script>{% endblock %}
+{% block body_class %}page-home{% if look_meet %} look-meet{% endif %}{% endblock %}
+{% block extra_head %}<script src="{% static 'js/gt-board.js' %}" defer></script><script src="{% static 'js/gt-vs.js' %}" defer></script><script src="{% static 'js/gt-how.js' %}" defer></script><script src="{% static 'js/gt-who.js' %}" defer></script><script src="{% static 'js/gt-women.js' %}" defer></script><script src="{% static 'js/gt-pick.js' %}" defer></script><script src="{% static 'js/gt-wall.js' %}" defer></script><script src="{% static 'js/gt-cause.js' %}" defer></script><script src="{% static 'js/gt-price.js' %}" defer></script><script src="{% static 'js/gt-founding.js' %}" defer></script><script src="{% static 'js/gt-hero.js' %}" defer></script>{% if look_meet %}<link rel="stylesheet" href="{% static 'css/gt-meet.css' %}">{% endif %}{% endblock %}
 
 {% block content %}
 
@@ -68,6 +68,7 @@
   With JavaScript off, or reduced motion, every line already stands, same as
   everywhere else this pattern is used.
   {% endcomment %}
+  {% if look_meet %}<p class="mt-script">Good Tip, Mate.</p>{% endif %}
   <span class="pill" data-ty><span class="dot"></span>Finals start August 28 &middot; Are you in?</span>
   <h1 data-ty>Footy tipping <em>that does good.</em></h1>
   <p class="hero-sub" data-ty>You tip. GoodTip gives. Your organisation picks the charity, and tipping is free for everyone playing.</p>
@@ -78,6 +79,7 @@
   <p class="cta-subtext" data-ty>Set up your organisation. Pay when you launch.</p>
   <p class="hero-note" data-ty>Every competition counts the same way &mdash; AFL and AFLW, NRL and NRLW &mdash; so the women's competitions get their own ladder, not an afterthought.</p>
 
+  {% if look_meet %}<ul class="mt-who" aria-label="Who it's for"><li>Workplaces</li><li>Clubs</li><li>Community groups</li><li>Schools</li></ul>{% endif %}
   <div class="scoreboard" id="scoreboard" role="group" aria-label="GoodTip at a glance">
     <div class="sb-cell">
       <div class="sb-ring" data-ring>

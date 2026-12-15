@@ -1,0 +1,26 @@
+[Unit]
+# Continuous deploy for gradient.goodtip.com.au: whatever is on origin/gradient
+# is what it serves, about two minutes after a push. Same deploy.sh as the
+# other two sites.
+Description=GoodTip Gradient Auto-Sync from GitHub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=mbatha-goodtip
+WorkingDirectory=/home/mbatha-goodtip/projects/goodtip-gradient
+ExecStart=/bin/bash /home/mbatha-goodtip/projects/goodtip-gradient/deploy.sh --auto
+Environment=GOODTIP_DIR=/home/mbatha-goodtip/projects/goodtip-gradient
+Environment=GOODTIP_BRANCH=gradient
+Environment=GOODTIP_VENV=/home/mbatha-goodtip/projects/goodtip-gradient/venv
+# This site borrows staging's database. Staging's own deploys migrate it; this
+# one never does, so a page-styling branch can never change the schema.
+Environment=GOODTIP_SKIP_MIGRATE=1
+# fast (check + migration drift), not the full suite: the suite needs a test
+# database of its own and this branch's job is how pages look. Run the suite
+# locally before pushing, as for staging.
+Environment=DEPLOY_TEST_GATE=fast
+TimeoutStartSec=900
+StandardOutput=journal
+StandardError=journal

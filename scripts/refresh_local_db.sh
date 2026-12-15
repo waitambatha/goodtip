@@ -76,7 +76,10 @@ case "$LOCAL" in
     ;;
 esac
 
-if ! docker ps --format '{{.Names}}' | grep -qx goodtip_db; then
+if ! command -v docker >/dev/null 2>&1; then
+  # No Docker on this machine: the same database runs as a plain cluster.
+  ./scripts/local_pg.sh
+elif ! docker ps --format '{{.Names}}' | grep -qx goodtip_db; then
   echo "==> starting goodtip_db container"
   docker start goodtip_db >/dev/null
   until docker exec goodtip_db pg_isready -U mbatha -d goodtip >/dev/null 2>&1; do sleep 1; done

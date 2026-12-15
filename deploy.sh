@@ -12,6 +12,8 @@
 #
 #   goodtip.com.au          GOODTIP_BRANCH=main     (the default)
 #   staging.goodtip.com.au  GOODTIP_BRANCH=staging  GOODTIP_DIR=.../goodtip-staging
+#   gradient.goodtip.com.au GOODTIP_BRANCH=gradient GOODTIP_DIR=.../goodtip-gradient
+#                           GOODTIP_SKIP_MIGRATE=1 (it runs on staging's database)
 #
 # Everything below that could plausibly reach across from one to the other --
 # which branch is pulled, which gunicorn is signalled, whether the shared
@@ -192,7 +194,20 @@ fi
 # there is nothing to do (~1s for collectstatic), and guessing wrong about
 # whether they were needed is exactly the failure that puts the site out of
 # step with its database or serves last week's CSS.
-python manage.py migrate
+# GOODTIP_SKIP_MIGRATE=1 is for a site that borrows another site's database
+# (gradient.goodtip.com.au runs on staging's). That database is migrated by
+# its owner's deploys; a branch that only restyles pages must never alter it.
+if [ "${GOODTIP_SKIP_MIGRATE:-0}" = 1 ]; then
+  if python manage.py migrate --check >/dev/null 2>&1; then
+    echo "migrate skipped (GOODTIP_SKIP_MIGRATE=1); database already matches"
+  else
+    echo "WARNING: this branch has migrations the shared database does not." >&2
+    echo "         Not applying them (GOODTIP_SKIP_MIGRATE=1). Merge staging into this branch," >&2
+    echo "         or ship the migration through staging first." >&2
+  fi
+else
+  python manage.py migrate
+fi
 python manage.py collectstatic --noinput
 
 # Install/refresh the scheduled-job units only when the unit files changed.

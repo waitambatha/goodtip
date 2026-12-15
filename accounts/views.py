@@ -1743,7 +1743,17 @@ def home_view(request):
 
     from data_sync.public_board import board
 
+    # Ian's "Meet Good Tip" deck (Dec 2026): a gradient look being tried on the
+    # home page first. ?look=meet turns it on for this browser, ?look=off back.
+    look = request.GET.get("look")
+    if look in ("meet", "off"):
+        request.session["look"] = look
+    from django.conf import settings as _settings
+
+    look_meet = request.session.get("look", _settings.DEFAULT_LOOK) == "meet"
+
     ctx = {
+        "look_meet": look_meet,
         "active": "home",
         "board": board(),
         "price_cards": public_cards(4),

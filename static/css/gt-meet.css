@@ -1,0 +1,189 @@
+/* =============================================================================
+   THE "MEET GOOD TIP" LOOK — a trial skin for the home page.
+
+   From Ian's deck "Meet Good Tip" (Dec 2026): two gradient grounds, warm cream
+   sections between them, solid pink / purple / sky / lime cards, deep green
+   headlines with a purple second line, and a Caveat "Good Tip, Mate." aside.
+   Only loaded when body has .look-meet (?look=meet on the home page), so the
+   current site is untouched while Ian decides.
+   ============================================================================= */
+
+.look-meet {
+  --mt-pink:   #FF8DB3;
+  --mt-lilac:  #CDA6E2;
+  --mt-sky:    #5CC5E8;
+  --mt-purple: #6A33B8;
+  --mt-lime:   #CDF53A;
+  --mt-mint:   #8EDB9C;
+  --mt-ink:    #0F2E22;
+  --mt-cream:  #F1EEE6;
+  --mt-card:   #FAF9F5;
+  --mt-dusk:   linear-gradient(155deg, #FF8DB3 0%, #DFA0D6 32%, #C3A9E6 58%, #9DB8EA 80%, #5CC5E8 100%);
+  --mt-pitch:  linear-gradient(155deg, #5CC5E8 0%, #7FD3B6 35%, #A8E57A 70%, #CDF53A 100%);
+  background: var(--mt-cream);
+}
+
+/* ---- Shared type ------------------------------------------------------- */
+.look-meet main .section-heading,
+.look-meet main h2,
+.look-meet main .vs-title,
+.look-meet main .wm-title { color: var(--mt-ink); }
+.look-meet main h2 em,
+.look-meet main .section-heading em,
+.look-meet main .vs-title em,
+.look-meet main .wm-title em,
+.look-meet main .prz-accent { color: var(--mt-purple); font-style: normal; }
+.look-meet main .eyebrow { color: var(--mt-purple) !important; }
+.look-meet main .section-sub,
+.look-meet main .vs-sub { color: rgba(15,46,34,.82) !important; }
+.mt-script {
+  font-family: var(--script); font-size: clamp(28px, 3.4vw, 44px); font-weight: 600;
+  color: var(--mt-purple); transform: rotate(-4deg); margin: 0 0 14px; line-height: 1; position: relative; z-index: 2;
+}
+
+/* Buttons: deep green on light grounds, lime text. */
+.look-meet main .btn-primary { background: var(--mt-ink); color: var(--mt-lime); border-color: var(--mt-ink); }
+.look-meet main .btn-ghost { background: rgba(255,255,255,.75); color: var(--mt-ink); border-color: transparent; }
+
+/* ---- Hero: the dusk gradient instead of the photo collage --------------- */
+.look-meet .hero.has-shots { background: var(--mt-dusk); }
+.look-meet .hero .hero-bg,
+.look-meet .hero .hero-veil { display: none; }
+.look-meet .hero h1 { color: var(--mt-ink); }
+.look-meet .hero h1 em { color: var(--mt-purple); }
+.look-meet .hero .hero-sub,
+.look-meet .hero .cta-subtext,
+.look-meet .hero .hero-note { color: var(--mt-ink); text-shadow: none; }
+.look-meet .hero .pill { background: rgba(255,255,255,.8); color: var(--mt-ink); border-color: transparent; }
+.look-meet .hero .pill .dot { background: var(--mt-purple); }
+.mt-who { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 22px auto 8px; justify-content: center; position: relative; z-index: 2; }
+.mt-who li {
+  background: #fff; color: var(--mt-ink); font-family: var(--display); font-size: 14px;
+  padding: 9px 16px; border-radius: 999px;
+}
+.look-meet .scoreboard { background: rgba(250,249,245,.9); border-color: transparent; box-shadow: 0 18px 40px -24px rgba(60,30,110,.45); }
+.look-meet .scoreboard .sb-num,
+.look-meet .scoreboard .pct { color: var(--mt-ink); }
+.look-meet .scoreboard .sb-cell { background: transparent; backdrop-filter: none; border-color: rgba(15,46,34,.1); }
+.look-meet .scoreboard .sb-label { color: var(--mt-ink); opacity: .8; }
+.look-meet .hero .hero-note { opacity: .85; }
+.look-meet .scoreboard .sb-chip { background: var(--mt-lime); color: var(--mt-ink); }
+.look-meet .scoreboard .sb-chip:nth-child(2n) { background: var(--mt-pink); }
+.look-meet .scoreboard .track { stroke: rgba(15,46,34,.12); }
+.look-meet .scoreboard .bar { stroke: var(--mt-purple); }
+.look-meet .scoreboard .sb-pips i { background: rgba(15,46,34,.15); }
+.look-meet .scoreboard .sb-pips i.on { background: var(--mt-purple); }
+
+/* ---- Live board: the pitch gradient, the ladder as a white card -------- */
+.look-meet .board-band { background: var(--mt-pitch); }
+.look-meet .board-band .bd-now span { color: rgba(15,46,34,.55); }
+.look-meet .board-band .bd-now span.on { color: var(--mt-ink); }
+.look-meet .board-band .bd-ladder { background: var(--mt-card); border-radius: 18px; overflow: hidden; border: 0; }
+.look-meet .board-band .bd-head { background: var(--mt-lime); color: var(--mt-ink); }
+.look-meet .board-band .bd-head * { color: var(--mt-ink); }
+.look-meet .board-band .bd-row,
+.look-meet .board-band .bd-row *,
+.look-meet .board-band .bd-cols span,
+.look-meet .board-band .bd-foot { color: var(--mt-ink); }
+.look-meet .board-band .bd-row { border-color: rgba(15,46,34,.08); }
+
+/* ---- Comparison: cream, the two columns as coloured cards --------------- */
+.look-meet .section.on-white,
+.look-meet .section.on-paper,
+.look-meet .section.on-cream { background: var(--mt-cream); }
+.look-meet .vs-h-no, .look-meet .vs-no { background: #fff; }
+.look-meet .vs-h-yes, .look-meet .vs-yes { background: var(--mt-lime); color: var(--mt-ink); }
+.look-meet .vs-h-yes *, .look-meet .vs-yes * { color: var(--mt-ink); }
+.look-meet .compare-callout { background: var(--mt-purple); color: #fff; border: 0; }
+.look-meet .compare-callout p, .look-meet .compare-callout strong, .look-meet .compare-callout .mark { color: #fff; }
+
+/* ---- How it works: dusk gradient, white step cards ---------------------- */
+.look-meet .section.hw { background: var(--mt-dusk); }
+.look-meet .hw .step { background: var(--mt-card); border: 0; border-radius: 18px; }
+.look-meet .hw .step h3, .look-meet .hw .step p { color: var(--mt-ink); }
+.look-meet .hw .step-num { color: var(--mt-purple); }
+.look-meet .hw .step-icon { background: var(--mt-lime); }
+.look-meet .hw .s2 .step-icon { background: var(--mt-pink); }
+.look-meet .hw .s3 .step-icon { background: var(--mt-sky); }
+
+/* ---- Who it's for: cream, three solid cards (purple, sky, pink) --------- */
+.look-meet .whofor .who-card { border: 0; border-radius: 18px; box-shadow: none; }
+.look-meet .whofor .who-glow { display: none; }
+.look-meet .whofor .who1 { background: var(--mt-purple); }
+.look-meet .whofor .who2 { background: var(--mt-sky); }
+.look-meet .whofor .who3 { background: var(--mt-pink); }
+.look-meet .whofor .who1, .look-meet .whofor .who1 * { color: #fff; }
+.look-meet .whofor .who2 *, .look-meet .whofor .who3 * { color: var(--mt-ink); }
+.look-meet .whofor .who-chips li { background: rgba(255,255,255,.28); border-color: transparent; }
+.look-meet .whofor .who-btn { background: var(--mt-ink); }
+.look-meet .whofor .who-btn, .look-meet .whofor .who-btn * { color: var(--mt-lime) !important; stroke: var(--mt-lime); }
+.look-meet .whofor .who-ic { background: rgba(255,255,255,.3); }
+
+/* ---- Women's sport: dusk gradient instead of the photos ---------------- */
+.look-meet .image-band.wm { background: var(--mt-dusk); }
+.look-meet .image-band.wm > .shot,
+.look-meet .image-band.wm > .veil { display: none; }
+.look-meet .wm .wm-list li, .look-meet .wm .wm-list span, .look-meet .wm .src { color: var(--mt-ink); }
+.look-meet .wm .wm-list svg { stroke: var(--mt-purple); }
+.look-meet .wm .wm-code { background: var(--mt-lime); color: var(--mt-ink); border: 0; }
+.look-meet .wm .wm-code.aflw, .look-meet .wm .wm-code.nrlw { background: var(--mt-pink); }
+.look-meet .wm .wm-pairing i { color: var(--mt-ink); }
+.look-meet .wm .wm-card { background: var(--mt-card); border: 0; border-radius: 18px; }
+
+/* ---- The Wall: cream, the copy in ink ---------------------------------- */
+.look-meet .wall-stage { background: var(--mt-cream); }
+.look-meet .wall-stage .ww-lines li, .look-meet .wall-stage .ww-lines span { color: var(--mt-ink); }
+
+/* ---- Charities: the pitch gradient, cards on white ---------------------- */
+.look-meet .cpx { background: var(--mt-pitch) !important; }
+.look-meet .cpx .cpx-tabs button { color: var(--mt-ink); }
+.look-meet .cpx .cpx-tabs button.on { background: var(--mt-ink); color: var(--mt-lime); }
+.look-meet .cpx .cpx-title h3, .look-meet .cpx .cpx-count { color: var(--mt-ink); }
+
+/* ---- Pricing: dusk, so it no longer repeats the lime of the board ------ */
+.look-meet .section.on-lime.prz { background: var(--mt-dusk); }
+
+/* ---- How the donation works: cream ------------------------------------- */
+.look-meet .don-white { background: var(--mt-cream); }
+
+/* ---- Founding: one purple card on cream -------------------------------- */
+.look-meet .founding-pro { background: var(--mt-cream); }
+.look-meet .founding-pro .fp-inner { background: var(--mt-purple); border-radius: 24px; }
+.look-meet .founding-pro .fp-card { background: var(--mt-card); }
+.look-meet .founding-pro .fp-card .dl-label, .look-meet .founding-pro .fp-card .dl-sub { color: var(--mt-ink); }
+
+/* ---- Waiting list: the pitch gradient, ink copy ------------------------ */
+.look-meet .tmw-band { background: var(--mt-pitch); }
+.look-meet .tmw-band .section-heading { color: var(--mt-ink) !important; }
+.look-meet .tmw-band .tmw-points li { color: var(--mt-ink); }
+.look-meet .tmw-band .tmw-points .bk { color: var(--mt-purple); }
+
+/* ---- FAQ and contact --------------------------------------------------- */
+.look-meet .faqx { background: var(--mt-cream); }
+.look-meet .section.on-dark { background: var(--mt-dusk); }
+.look-meet .section.on-dark .section-heading, .look-meet .section.on-dark p { color: var(--mt-ink); }
+
+/* ---- Second pass (after looking at it in the browser) ------------------ */
+
+/* The deck's hierarchy: a small spaced label, then the big headline. */
+.look-meet main .eyebrow {
+  font-family: var(--mark); font-weight: 700; font-size: 15px !important;
+  letter-spacing: .16em; text-transform: uppercase; margin-bottom: 10px;
+}
+.look-meet main .section-heading { font-family: var(--display); font-size: clamp(30px, 4vw, 52px) !important; line-height: 1.08; }
+
+/* How it works: the step cards in the deck's own colours (they read --hw-*). */
+.look-meet #how.hw .s1 { --hw-bg: #6A33B8; --hw-ink: #FFFFFF; --hw-line: #E6DAF7; }
+.look-meet #how.hw .s2 { --hw-bg: #5CC5E8; --hw-ink: #0F2E22; --hw-line: #E3F6FC; }
+.look-meet #how.hw .s3 { --hw-bg: #FF8DB3; --hw-ink: #0F2E22; --hw-line: #FFE6EF; }
+
+/* "Your organisation picks the charity": cream, cards in the four colours (--o*). */
+.look-meet .qb { background: var(--mt-cream) !important; }
+.look-meet .qb .o1 { --oc: #5CC5E8; --oi: #0F2E22; --or: rgba(7,47,30,.10); }
+.look-meet .qb .o2 { --oc: #CDF53A; --oi: #0F2E22; --or: rgba(7,47,30,.10); }
+.look-meet .qb .o3 { --oc: #6A33B8; --oi: #FFFFFF; --or: rgba(255,255,255,.16); }
+.look-meet .qb .o4 { --oc: #FF8DB3; --oi: #0F2E22; --or: rgba(7,47,30,.10); }
+
+/* Founding: room inside the purple card, no leftover green glow. */
+.look-meet .founding-pro::before { display: none; }
+.look-meet .founding-pro .fp-inner { padding: clamp(28px, 4vw, 56px); }
