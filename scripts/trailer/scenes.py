@@ -171,7 +171,9 @@ def _clear_sam_tips():
     from film import django_shell
     django_shell(
         "from tipping.models import Tip; from django.utils import timezone; "
-        f"Tip.objects.filter(user__email={SAM!r}, match__kickoff_at__gte=timezone.now()).delete()")
+        f"Tip.objects.filter(user__email={SAM!r}, match__kickoff_at__gte=timezone.now()).delete(); "
+        "from tipping.models import TipDraft; "
+        f"TipDraft.objects.filter(user__email={SAM!r}).delete()")
 
 
 def fixtures(browser, Reel, cookie):
@@ -224,15 +226,23 @@ def matchreader(browser, Reel, cookie):
 
 
 def picks(browser, Reel, cookie):
+    """Dec 2026 dashboard: press a side on each open card (it reads Selected),
+    the dock at the bottom counts them, Confirm opens the review sheet."""
     _clear_sam_tips()
     r = _member(browser, Reel, cookie, "picks", f"/dashboard/?org={ORG}&series=afl")
-    r.scroll_to("#slipPanel .slip-bar", offset=80, ms=1300)
-    r.wait(0.6)
-    for i in range(0, 4):
-        r.click(f"#slipPanel .fxc-team >> nth={i * 2 + (i % 2)}", ms=550, pause=0.15)
-        r.wait(0.55)
-    r.click("#slipReview", ms=700)
-    r.wait(2.6)
+    r.page.add_style_tag(content=".fxc.is-locked { display: none !important; }")
+    r.scroll_to("#slipPanel .fxc", offset=110, ms=1300)
+    r.wait(0.5)
+    cards = r.page.locator("#slipPanel .fxc:not(.is-locked)")
+    for i in range(4):
+        side = cards.nth(i).locator(".fxc-team").nth(i % 2)
+        r.click(side, ms=520, pause=0.12)
+        r.wait(0.5)
+        if i == 1:
+            r.scroll(r.page.evaluate("window.scrollY") + 330, 700)
+            r.wait(0.4)
+    r.click("#slipDockBtn", ms=650)
+    r.wait(2.4)
     r.save(hold=0.5)
 
 
