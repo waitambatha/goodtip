@@ -32910,3 +32910,98 @@ body.mc-page .page-scenes .scene { width: var(--gt-strip) !important; }
 .wm-real .fxc .fxc-teams { --fxt-h: 62px; }
 .wm-real .fxc .fxc-teams > .fxc-side > .fxc-team { height: var(--fxt-h) !important; }
 .wm-real .fxc-draw-face .fxc-board { font-size: 20px; }
+
+/* Comparison, 15 Dec 2026 (client): only the GoodTip side shows. The
+   "Right now" column stays in the markup, unseen, in case it comes back. */
+.vs.vs-solo { max-width: 760px; margin-left: auto; margin-right: auto; }
+.vs.vs-solo :is(.vs-h-no, .vs-gap, .vs-no, .vs-to) { display: none !important; }
+.vs.vs-solo :is(.vs-head, .vs-row) { grid-template-columns: minmax(0, 1fr) !important; }
+.vs.vs-solo .vs-h-yes { text-align: center; }
+
+/* Live this season: each competition is a button of its own (client, 15 Dec
+   2026: "let the button look independent ... a button in itself which I can
+   click"). No shared track; four separate pills with their own edge and
+   shadow. The one showing fills with its competition's colour and keeps the
+   4-second fill line that says the board will turn over by itself. */
+.bd-now.bd-pick { background: none; padding: 0; gap: 10px; flex-wrap: wrap; }
+.bd-pick button {
+  position: relative; overflow: hidden; cursor: pointer;
+  padding: 10px 22px; border-radius: 999px;
+  font-family: var(--mark); font-weight: 800; font-size: 14px; letter-spacing: .12em;
+  background: #fff; color: #0F2E22; border: 2px solid rgba(15,46,34,.14);
+  box-shadow: 0 10px 20px -14px rgba(7,30,20,.6);
+  transition: background .25s var(--ease), color .25s var(--ease), transform .15s var(--ease), border-color .25s var(--ease);
+}
+.bd-pick button:hover { transform: translateY(-2px); border-color: rgba(15,46,34,.4); }
+.bd-pick button:active { transform: translateY(0); }
+.bd-pick button:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+.bd-pick button.on { background: var(--code, #0F2E22); border-color: var(--code, #0F2E22); color: #fff; }
+.bd-now.bd-pick.tick button.on::after {
+  content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%;
+  background: #fff; opacity: .6; transform-origin: left; animation: bd-fill 4s linear forwards;
+}
+.bd-pick button[data-code="AFL"]  { --bc: #0B57D0; }
+.bd-pick button[data-code="AFLW"] { --bc: #DB2777; }
+.bd-pick button[data-code="NRL"]  { --bc: #15803D; }
+.bd-pick button[data-code="NRLW"] { --bc: #7C3AED; }
+.bd-pick button { color: var(--bc, #0F2E22); border-color: color-mix(in srgb, var(--bc, #0F2E22) 35%, transparent); }
+.bd-pick button.on { background: var(--bc, #0F2E22); border-color: var(--bc, #0F2E22); color: #fff; }
+
+/* ==========================================================================
+   Home, How it works as screens (client, 15 Dec 2026): a third for the
+   steps, two thirds for one screen at a time, moved by hand.
+   -------------------------------------------------------------------------- */
+.hx-head { margin-bottom: 28px; }
+.hx-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 28px; align-items: start; }
+.hx-steps { display: grid; gap: 12px; }
+.hx-step {
+  display: grid; gap: 6px; text-align: left; cursor: pointer; font: inherit;
+  padding: 16px 18px; border-radius: 18px; border: 2px solid transparent;
+  background: var(--hxc, #F3F1EA); color: #0F2E22;
+  transition: transform .15s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease), opacity .2s var(--ease);
+  opacity: .72;
+}
+.hx-step.s1 { --hxc: #FFE1EC; --hxk: #B01F55; }
+.hx-step.s2 { --hxc: #DDF2FB; --hxk: #12558F; }
+.hx-step.s3 { --hxc: #EDFBC6; --hxk: #3F5A0B; }
+.hx-step:hover { opacity: 1; transform: translateY(-1px); }
+.hx-step.on { opacity: 1; border-color: var(--hxk); box-shadow: 0 14px 28px -20px rgba(7,30,20,.55); }
+.hx-step .step-num { font-family: var(--mark); font-weight: 800; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--hxk); }
+.hx-step b { font-size: 17px; line-height: 1.25; }
+.hx-step .hx-p { font-size: 13.5px; line-height: 1.5; color: #3D4A40; display: none; }
+.hx-step.on .hx-p { display: block; }
+.hx-more { justify-self: start; margin-top: 4px; }
+.hx-view { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.hx-frame {
+  position: relative; aspect-ratio: 1200 / 834; border-radius: 18px; overflow: hidden;
+  background: #0C2417; box-shadow: 0 30px 60px -36px rgba(7,30,20,.7), 0 0 0 1px rgba(15,46,34,.1);
+}
+.hx-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .35s var(--ease); pointer-events: none; }
+.hx-slide.on { opacity: 1; pointer-events: auto; }
+.hx-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hx-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; }
+.hx-arrow {
+  width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer;
+  background: #0F2E22; color: #fff; display: grid; place-items: center;
+  box-shadow: 0 10px 20px -12px rgba(7,30,20,.7); transition: transform .15s var(--ease), background .2s var(--ease);
+}
+.hx-arrow:hover { transform: scale(1.06); background: #1B4A36; }
+.hx-arrow:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+.hx-arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.hx-cap { display: flex; align-items: baseline; gap: 12px; min-height: 48px; padding: 10px 16px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(15,46,34,.08); }
+.hx-cap p { margin: 0; font-size: 15px; line-height: 1.45; color: #0F2E22; }
+.hx-cap p b { color: #B01F55; }
+.hx-count { flex: none; font-family: var(--mark); font-weight: 800; font-size: 12px; letter-spacing: .08em; color: #5B695E; }
+@media (max-width: 900px) {
+  .hx-grid { grid-template-columns: 1fr; }
+  .hx-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .hx-step { padding: 10px 12px; }
+  .hx-step b { font-size: 13.5px; }
+  .hx-step.on .hx-p, .hx-more { display: none; }
+}
+/* Short section: heading on one line, less air above and below. */
+.section.hx { padding-top: 64px !important; padding-bottom: 64px !important; }
+.hx .hx-head { max-width: none; }
+.hx .hx-head .section-heading { max-width: none; white-space: nowrap; font-size: clamp(28px, 3.4vw, 52px); }
+.hx .hx-head .section-sub { max-width: 640px; margin-left: auto; margin-right: auto; }
+@media (max-width: 700px) { .hx .hx-head .section-heading { white-space: normal; } }

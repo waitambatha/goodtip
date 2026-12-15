@@ -36,7 +36,7 @@
   var updatedEl = shell.querySelector('[data-bd-updated]');
   var chartsEl = shell.querySelector('[data-bd-charts]');
   var nowEl = document.querySelector('.bd-now');
-  var nowChips = nowEl ? nowEl.querySelectorAll('span') : [];
+  var nowChips = nowEl ? nowEl.querySelectorAll('span, button') : [];
   var colsEl = shell.querySelector('.bd-cols');
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
@@ -93,7 +93,9 @@
     colsEl.children[6].textContent = c.by_percentage ? '%' : 'Diff';
     if (nowEl) nowEl.setAttribute('data-code', c.code.toLowerCase());
     nowChips.forEach(function (chip) {
-      chip.classList.toggle('on', chip.getAttribute('data-code') === c.code);
+      var on = chip.getAttribute('data-code') === c.code;
+      chip.classList.toggle('on', on);
+      if (chip.tagName === 'BUTTON') chip.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     drawUpdated();
   }
@@ -246,6 +248,18 @@
       schedule();
     }, STEP_MS);
   }
+
+  /* 15 Dec 2026 (client): each competition is its own button. Pressing one
+     shows it now; the board carries on turning over from there. */
+  [].forEach.call(nowChips, function (b) {
+    if (b.tagName !== 'BUTTON') return;
+    b.addEventListener('click', function () {
+      var at = data.codes.findIndex(function (c) { return c.code === b.getAttribute('data-code'); });
+      if (at < 0) return;
+      show(at, at !== ix);
+      schedule();
+    });
+  });
 
   document.addEventListener('visibilitychange', schedule);
   if ('IntersectionObserver' in window) {

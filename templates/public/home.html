@@ -4,7 +4,7 @@
 {% block title %}GoodTip. Footy Tipping, For Good.{% endblock %}
 {% block loader_task %}Loading GoodTip{% endblock %}
 {% block body_class %}page-home{% if look_meet %} look-meet{% endif %}{% endblock %}
-{% block extra_head %}<script src="{% static 'js/gt-board.js' %}" defer></script><script src="{% static 'js/gt-vs.js' %}" defer></script><script src="{% static 'js/gt-how.js' %}" defer></script><script src="{% static 'js/gt-who.js' %}" defer></script><script src="{% static 'js/gt-women.js' %}" defer></script><script src="{% static 'js/gt-pick.js' %}" defer></script><script src="{% static 'js/gt-wall.js' %}" defer></script><script src="{% static 'js/gt-cause.js' %}" defer></script><script src="{% static 'js/gt-price.js' %}" defer></script><script src="{% static 'js/gt-founding.js' %}" defer></script><script src="{% static 'js/gt-hero.js' %}" defer></script>{% if look_meet %}<link rel="stylesheet" href="{% static 'css/gt-meet.css' %}"><script src="{% static 'js/gt-meet.js' %}" defer></script>{% endif %}{% endblock %}
+{% block extra_head %}<script src="{% static 'js/gt-board.js' %}" defer></script><script src="{% static 'js/gt-vs.js' %}" defer></script><script src="{% static 'js/gt-howshots.js' %}" defer></script><script src="{% static 'js/gt-who.js' %}" defer></script><script src="{% static 'js/gt-women.js' %}" defer></script><script src="{% static 'js/gt-pick.js' %}" defer></script><script src="{% static 'js/gt-wall.js' %}" defer></script><script src="{% static 'js/gt-cause.js' %}" defer></script><script src="{% static 'js/gt-price.js' %}" defer></script><script src="{% static 'js/gt-founding.js' %}" defer></script><script src="{% static 'js/gt-hero.js' %}" defer></script>{% if look_meet %}<link rel="stylesheet" href="{% static 'css/gt-meet.css' %}"><script src="{% static 'js/gt-meet.js' %}" defer></script>{% endif %}{% endblock %}
 
 {% block content %}
 
@@ -120,7 +120,7 @@
     <p class="eyebrow">Live this season</p>
     <h2 class="section-heading">The real ladder, moving as the results come in.</h2>
     <p class="section-sub">AFL, AFLW, NRL and NRLW, worked out from every completed game. This is what your organisation is tipping against, round after round.</p>
-    <div class="bd-now" aria-hidden="true">{% for c in board.codes %}<span data-code="{{ c.code }}" class="{% if forloop.first %}on{% endif %}">{{ c.code }}</span>{% endfor %}</div>
+    <div class="bd-now bd-pick" role="group" aria-label="Show a competition">{% for c in board.codes %}<button type="button" data-code="{{ c.code }}" class="{% if forloop.first %}on{% endif %}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ c.code }}</button>{% endfor %}</div>
   </div>
   {% with first=board.codes.0 %}
   <div class="board-shell reveal" data-board data-code="{{ first.code|lower }}" data-comp="{{ first.code|lower }}">
@@ -150,7 +150,7 @@
       <h2 class="vs-title reveal">Every other tipping comp ends <em>the same way.</em></h2>
       <p class="vs-sub reveal">Someone wins the money. Everyone else waits until next year. With GoodTip, <strong>nobody in your organisation chips in.</strong> Your organisation pays one platform fee, and GoodTip gives a share of it to the charity your organisation picks.</p>
     </div>
-    <div class="vs" data-vs>
+    <div class="vs vs-solo" data-vs>
       <div class="vs-head">
         <div class="vs-h vs-h-no"><div class="lab">Right now</div><h3>Your current footy tipping</h3></div>
         <span class="vs-gap" aria-hidden="true"></span>
@@ -186,48 +186,48 @@
   </div>
 </section>
 
-<!-- HOW IT WORKS (3 steps). On a wide screen each card in turn travels to the middle, grows,
-     spins open into a panel with a short clip, and goes back (static/js/gt-how.js);
-     everywhere else it is the plain cards. -->
-<section class="section on-paper hw" id="how" data-hw data-base="{% static 'video/trailer/' %}">
-  <div class="hw-track">
-   <div class="hw-stage">
-    <div class="wrap">
-      <div class="hw-head">
-        <p class="eyebrow reveal">How it works</p>
-        <h2 class="section-heading reveal">Same game. Different stakes.</h2>
-        <p class="section-sub reveal">Three steps. One season. A donation your organisation made together, without anyone having to organise a fundraiser.</p>
-      </div>
-      <div class="step-flow" data-flow data-hw-row>
-      <div class="step hw-card s1"><span class="step-num">Step 01</span><div class="step-icon"><svg class="cic" style="stroke:#0F2E22"><use href="#ic-users"/></svg></div><h3>Set up your organisation. Run the Charity Vote.</h3><p>Name it. Invite your team. No payment until you're ready to go. While your organisation fills, run the Charity Vote.</p><img class="step-shot" src="{% static 'video/trailer/create-org.jpg' %}" alt="" loading="lazy" width="640" height="400"></div>
-      <div class="flow-conn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
-      <div class="step hw-card s2"><span class="step-num">Step 02</span><div class="step-icon"><svg class="cic" style="stroke:#0F2E22"><use href="#ic-clock"/></svg></div><h3>Tip and track.</h3><p>AFL. AFLW. NRL. NRLW. Weekly tips. Live leaderboard. Running charity total. State of Origin tips worth four points. Finals worth two.</p><img class="step-shot" src="{% static 'video/trailer/picks.jpg' %}" alt="" loading="lazy" width="640" height="400"></div>
-      <div class="flow-conn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
-      <div class="step hw-card s3"><span class="step-num">Step 03</span><div class="step-icon"><svg class="cic" style="stroke:#0F2E22"><use href="#ic-trophy"/></svg></div><h3>Season done well.</h3><p>Last grand final done. Impact Report goes out. Total raised. Charity named. Tipping results. Season done well.</p><img class="step-shot" src="{% static 'video/trailer/leaderboard.jpg' %}" alt="" loading="lazy" width="640" height="400"></div>
-      </div>
-      <p class="hw-note"><a class="hw-btn" href="/how-it-works/"><span>See the full breakdown</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></p>
+<!-- HOW IT WORKS (client, 15 Dec 2026): a third for the three steps, two
+     thirds for real screens from the app, one at a time, moved by hand.
+     The screens are taken in the trailer database (invented members) by
+     ~/trailer-work/take_shots.py, with a ring round what to press.
+     static/js/gt-howshots.js. -->
+<section class="section on-paper hx" id="how" data-hx>
+  <div class="wrap">
+    <div class="hw-head hx-head">
+      <p class="eyebrow reveal">How it works</p>
+      <h2 class="section-heading reveal">Same game. Different stakes.</h2>
+      <p class="section-sub reveal">Three steps. One season. A donation your organisation made together, without anyone having to organise a fundraiser.</p>
     </div>
-    <div class="hw-panels" aria-hidden="true">
-      <div class="hw-panel s1" data-segs='[["create-org",0,13.6,"Set up your organisation"],["create-org",13.6,24.4,"Run the Charity Vote"]]'>
-        <div class="hw-in">
-          <div class="hw-copy"><span class="step-num">Step 01</span><h3>Set up your organisation. Run the Charity Vote.</h3><p>Name it. Invite your team. No payment until you're ready to go. While your organisation fills, run the Charity Vote.</p><div class="hw-dots"></div></div>
-          <div class="hw-media"><video muted playsinline preload="none" poster="{% static 'video/trailer/create-org.jpg' %}"></video><span class="hw-cap"></span></div>
-        </div>
+    <div class="hx-grid">
+      <div class="hx-steps" role="tablist" aria-label="Steps">
+        <button type="button" class="hx-step s1 on" data-go="0" data-step="1" role="tab" aria-selected="true"><span class="step-num">Step 01</span><b>Set up your organisation. Run the Charity Vote.</b><span class="hx-p">Name it. Invite your team. No payment until you're ready to go. While your organisation fills, run the Charity Vote.</span></button>
+        <button type="button" class="hx-step s2" data-go="7" data-step="2" role="tab" aria-selected="false"><span class="step-num">Step 02</span><b>Tip and track.</b><span class="hx-p">AFL. AFLW. NRL. NRLW. Weekly tips. Live leaderboard. Running charity total. State of Origin tips worth four points. Finals worth two.</span></button>
+        <button type="button" class="hx-step s3" data-go="11" data-step="3" role="tab" aria-selected="false"><span class="step-num">Step 03</span><b>Season done well.</b><span class="hx-p">Last grand final done. Impact Report goes out. Total raised. Charity named. Tipping results. Season done well.</span></button>
+        <a class="hw-btn hx-more" href="/how-it-works/"><span>See the full breakdown</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
       </div>
-      <div class="hw-panel s2" data-segs='[["picks",7,16,"Pick your winners"],["leaderboard",0.5,6,"Watch the live leaderboard"]]'>
-        <div class="hw-in">
-          <div class="hw-copy"><span class="step-num">Step 02</span><h3>Tip and track.</h3><p>AFL. AFLW. NRL. NRLW. Weekly tips. Live leaderboard. Running charity total. State of Origin tips worth four points. Finals worth two.</p><div class="hw-dots"></div></div>
-          <div class="hw-media"><video muted playsinline preload="none" poster="{% static 'video/trailer/picks.jpg' %}"></video><span class="hw-cap"></span></div>
+      <figure class="hx-view" aria-roledescription="carousel" aria-label="Screens from GoodTip">
+        <div class="hx-frame">
+          <div class="hx-slide on" data-step="1" data-cap="Choose <b>Formal</b> for a workplace, school or club. Informal is for mates and family."><img src="{% static 'img/how/w1-kind.jpg' %}" alt="" width="1200" height="834"></div>
+          <div class="hx-slide" data-step="1" data-cap="Name your organisation, pick its type and say where it&rsquo;s based."><img src="{% static 'img/how/w2-org.jpg' %}" alt="" width="1200" height="834" loading="lazy"></div>
+          <div class="hx-slide" data-step="1" data-cap="A workplace confirms a work email: type the six-digit code and press <b>Verify</b>."><img src="{% static 'img/how/w3-verify.jpg' %}" alt="" width="1200" height="834" loading="lazy"></div>
+          <div class="hx-slide" data-step="1" data-cap="Tick the competitions you&rsquo;ll tip. AFL brings AFLW; NRL brings NRLW and Origin."><img src="{% static 'img/how/w4-tipping.jpg' %}" alt="" width="1200" height="834" loading="lazy"></div>
+          <div class="hx-slide" data-step="1" data-cap="Pick the charity yourself, or press <b>Let the organisation vote</b>."><img src="{% static 'img/how/w5-charity.jpg' %}" alt="" width="1200" height="834" loading="lazy"></div>
+          <div class="hx-slide" data-step="1" data-cap="Check it over, tick the terms, then <b>Create organisation</b>. Nothing is charged."><img src="{% static 'img/how/w6-review.jpg' %}" alt="" width="1200" height="834" loading="lazy"></div>
+          <div class="hx-slide" data-step="1" data-cap="Members choose a charity on the ballot and press <b>Save my vote</b>."><img src="{% static 'img/how/m1-vote.jpg' %}" alt="" width="1200" height="834" loading="lazy"></div>
+          <div class="hx-slide" data-step="2" data-cap="Press a team to tip it. It turns blue and reads <b>Selected</b>."><img src="{% static 'img/how/m2-pick.jpg' %}" alt="" width="1200" height="834" loading="lazy"></div>
+          <div class="hx-slide" data-step="2" data-cap="Your picks are counted along the bottom. Press <b>Confirm my tips</b>."><img src="{% static 'img/how/m3-confirm.jpg' %}" alt="" width="1200" height="834" loading="lazy"></div>
+          <div class="hx-slide" data-step="2" data-cap="Check your picks, then press <b>Next</b> to lock them in."><img src="{% static 'img/how/m4-check.jpg' %}" alt="" width="1200" height="834" loading="lazy"></div>
+          <div class="hx-slide" data-step="2" data-cap="The leaderboard moves as results come in: the top three, then everyone."><img src="{% static 'img/how/m5-leaderboard.jpg' %}" alt="" width="1200" height="834" loading="lazy"></div>
+          <div class="hx-slide" data-step="3" data-cap="<b>My stats</b>: your position, points, accuracy and best run."><img src="{% static 'img/how/m6-stats.jpg' %}" alt="" width="1200" height="834" loading="lazy"></div>
+          <div class="hx-slide" data-step="3" data-cap="<b>My Tips</b>: every result, and the points each one earned."><img src="{% static 'img/how/m7-mytips.jpg' %}" alt="" width="1200" height="834" loading="lazy"></div>
         </div>
-      </div>
-      <div class="hw-panel s3" data-segs='[["leaderboard",11,17,"Your season, round by round"]]'>
-        <div class="hw-in">
-          <div class="hw-copy"><span class="step-num">Step 03</span><h3>Season done well.</h3><p>Last grand final done. Impact Report goes out. Total raised. Charity named. Tipping results. Season done well.</p><div class="hw-dots"></div></div>
-          <div class="hw-media"><video muted playsinline preload="none" poster="{% static 'video/trailer/leaderboard.jpg' %}"></video><span class="hw-cap"></span></div>
-        </div>
-      </div>
+        <figcaption class="hx-bar">
+          <button type="button" class="hx-arrow" data-prev aria-label="Previous screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <div class="hx-cap" aria-live="polite"><span class="hx-count"><b data-hx-n>1</b> / 13</span><p data-hx-cap>Choose <b>Formal</b> for a workplace, school or club. Informal is for mates and family.</p></div>
+          <button type="button" class="hx-arrow" data-next aria-label="Next screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        </figcaption>
+      </figure>
     </div>
-   </div>
   </div>
 </section>
 
@@ -404,14 +404,14 @@
 <section class="section wall-stage ww" data-ww>
   <div class="wrap ww-split" data-ww-split>
     <div class="ww-left">
-      <p class="eyebrow ww-eye" data-ty>New for 2026 &middot; The Wall</p>
-      <h2 class="section-heading ww-title" data-ty>The banter is half the reason people tip. <em>Now it has a home.</em></h2>
+      <p class="eyebrow ww-eye">New for 2026 &middot; The Wall</p>
+      <h2 class="section-heading ww-title">The banter is half the reason people tip. <em>Now it has a home.</em></h2>
       <ul class="ww-lines">
-        <li><span data-ty>Every round, the Wall is where the organisation lives: tips, sledges, and the leaderboard shuffle, in real time.</span></li>
-        <li><span data-ty>Big Dave just backed the Pies by 30+ and told the whole room to screenshot it. That's the Wall.</span></li>
-        <li><span data-ty>Monday's ladder screenshot posts itself now, and the room does the rest.</span></li>
-        <li><span data-ty>The quiet one in Legal tipped 12 from 12 and said nothing. The Wall said it for them.</span></li>
-        <li><span data-ty>It's the bit ESPN FootyTips never built, and the reason your organisation keeps showing up every round.</span></li>
+        <li><span>Every round, the Wall is where the organisation lives: tips, sledges, and the leaderboard shuffle, in real time.</span></li>
+        <li><span>Big Dave just backed the Pies by 30+ and told the whole room to screenshot it. That's the Wall.</span></li>
+        <li><span>Monday's ladder screenshot posts itself now, and the room does the rest.</span></li>
+        <li><span>The quiet one in Legal tipped 12 from 12 and said nothing. The Wall said it for them.</span></li>
+        <li><span>It's the bit ESPN FootyTips never built, and the reason your organisation keeps showing up every round.</span></li>
       </ul>
       <p class="ww-cta"><a href="/wall/" class="btn-ghost">See the Wall &rarr;</a></p>
     </div>

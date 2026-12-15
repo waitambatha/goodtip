@@ -94,7 +94,9 @@
       return { node: n, full: n.nodeValue, rest: rest };
     }) };
   });
-  var late = [].slice.call(sec.querySelectorAll('.ww-cta'));
+  /* 15 Dec 2026 (client): the words and the button just stand; nothing on
+     the left types any more (the template no longer marks lines data-ty). */
+  var late = [];
 
   function prepareLeft() {
     lines.forEach(function (l) { l.nodes.forEach(function (p) { p.node.nodeValue = ''; p.rest.textContent = p.full; }); l.holder.classList.add('ww-pending'); });
