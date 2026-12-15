@@ -42,6 +42,7 @@ def _edit_post(page, **extra):
 
 class LandingAdminTests(TestCase):
     def setUp(self):
+        LandingPage.objects.all().delete()  # the page-map drafts seeded by migration 0018
         self.admin = User.objects.create_superuser(
             email="lp@goodtip.test", password="Str0ng!pass", display_name="LP")
         sign_in_to_hq(self.client, self.admin)
@@ -174,6 +175,7 @@ class LandingBriefTests(TestCase):
     """Ian's template brief, 8 Dec 2026."""
 
     def setUp(self):
+        LandingPage.objects.all().delete()  # the page-map drafts seeded by migration 0018
         self.admin = User.objects.create_superuser(
             email="lpb@goodtip.test", password="Str0ng!pass", display_name="LPB")
         self.work = Audience.objects.get_or_create(slug="workplaces", defaults={"name": "Workplaces"})[0]
@@ -268,6 +270,7 @@ class LandingBriefFollowUpTests(TestCase):
     """The rest of the brief (10 Dec 2026)."""
 
     def setUp(self):
+        LandingPage.objects.all().delete()  # the page-map drafts seeded by migration 0018
         self.admin = User.objects.create_superuser(
             email="lpc@goodtip.test", password="Str0ng!pass", display_name="LPC")
         self.work = Audience.objects.get_or_create(slug="workplaces", defaults={"name": "Workplaces"})[0]
@@ -387,3 +390,27 @@ class StickyBarTests(TestCase):
         bar = html.split("data-lp-sticky", 1)[1].split("</div>", 1)[0]
         self.assertNotIn(" hidden>", bar[:40])
         self.assertIn("Join the waiting list", bar)
+
+
+class PageMapDraftsTests(TestCase):
+    """Migration 0018: every page in Ian's page map exists as an editable draft."""
+
+    def test_drafts_are_unpublished_pass_the_checks_and_are_not_doubled(self):
+        import importlib
+
+        from django.apps import apps
+
+        mod = importlib.import_module("admin_panel.migrations.0018_page_map_drafts")
+        mod.make(apps, None)  # already ran with the migrations; a second run adds nothing
+        pages = LandingPage.objects.filter(slug__in=[p["slug"] for p in mod.PAGES])
+        self.assertEqual(pages.count(), len(mod.PAGES))
+        for page in pages:
+            self.assertFalse(page.is_published, page.slug)
+            self.assertNotIn("phase", page.name.lower(), page.slug)
+            self.assertLessEqual(len(page.meta_title), 60, page.slug)
+            self.assertTrue(70 <= len(page.meta_description) <= 155, page.slug)
+            self.assertEqual(page.content[0]["type"], "hero", page.slug)
+
+    def test_a_draft_is_not_reachable_by_the_public(self):
+        r = self.client.get("/afl-tipping/")
+        self.assertEqual(r.status_code, 404)
