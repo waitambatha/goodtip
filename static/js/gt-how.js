@@ -198,6 +198,10 @@
       face.style.width = f.w + 'px';
       face.style.height = f.h + 'px';
       face.style.transform = 'translate(' + ((W - f.w * s) / 2) + 'px,' + ((H - f.h * s) / 2) + 'px) scale(' + s + ')';
+      /* Gone once the panel is open: its words were showing through behind the
+         panel's own (client, 16 Dec 2026). */
+      face.style.opacity = out.toFixed(3);
+      face.style.visibility = out < 0.02 ? 'hidden' : '';
       var a = Math.max(q1, q2);
       sec.style.setProperty('--a', a.toFixed(3));
       cards.forEach(function (c, m) {
