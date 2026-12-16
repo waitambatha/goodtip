@@ -32936,3 +32936,18 @@ body.mc-page .page-scenes .scene { width: var(--gt-strip) !important; }
 .section.on-paper.hw .eyebrow { color: var(--deep) !important; }
 .section.on-paper.hw .section-heading { color: var(--deep); }
 .section.on-paper.hw .section-sub { color: rgba(7,47,30,.82) !important; }
+
+/* Section labels, centred and a size up (16 Dec 2026, client): the pricing
+   mark and label, "Not quite open yet", and the FAQ's "Good Tip, Mate." which
+   now sits on top, above the FAQ badge, instead of off to the right.
+   --lbl-up is the label size; the gradient look sets its own, smaller scale. */
+main .prz-copy .prz-mark { display: block; text-align: center; font-size: 30px !important; margin: 0 auto 8px; }
+main .prz-copy p.prz-eyebrow,
+main .tmw-aside > .eyebrow:first-child {
+  text-align: center; max-width: none; margin-left: auto; margin-right: auto;
+  font-size: var(--lbl-up, clamp(30px, 4.2vw, 52px)) !important;
+}
+main .faqx-head .faqx-tag {
+  position: static !important; display: block; text-align: center !important;
+  font-size: clamp(34px, 4vw, 46px) !important; margin: 0 0 12px !important;
+}
