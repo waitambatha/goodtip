@@ -21,12 +21,12 @@
   /* "Cream, but not mostly cream": white leads, cream sits in the middle, and
      faint washes of the deck's pink, lilac and sky drift in from the corners. */
   --mt-light:
-    radial-gradient(900px 520px at 0% 0%, rgba(255,141,179,.13), transparent 60%),
-    radial-gradient(800px 520px at 100% 100%, rgba(92,197,232,.13), transparent 60%),
-    radial-gradient(700px 420px at 100% 0%, rgba(205,166,226,.12), transparent 60%),
-    linear-gradient(165deg, #FFFFFF 0%, #FFFFFF 30%, #F6F2EA 62%, #FFFFFF 100%);
-  --mt-dusk:   linear-gradient(155deg, #FF8DB3 0%, #DFA0D6 32%, #C3A9E6 58%, #9DB8EA 80%, #5CC5E8 100%);
-  --mt-pitch:  linear-gradient(155deg, #5CC5E8 0%, #7FD3B6 35%, #A8E57A 70%, #CDF53A 100%);
+    radial-gradient(900px 520px at 0% 0%, rgba(255,141,179,.22), transparent 60%),
+    radial-gradient(800px 520px at 100% 100%, rgba(92,197,232,.22), transparent 60%),
+    radial-gradient(700px 420px at 100% 0%, rgba(205,166,226,.20), transparent 60%),
+    linear-gradient(165deg, #FFFFFF 0%, #FDFBF7 30%, #F3ECDF 62%, #FFFFFF 100%);
+  --mt-dusk:   linear-gradient(155deg, #FF7BA8 0%, #DC8ED0 32%, #B795E6 58%, #8EA9EC 80%, #4DBCE5 100%);
+  --mt-pitch:  linear-gradient(155deg, #46BCE6 0%, #66CBA3 35%, #97DF62 70%, #C6F22A 100%);
   background: #fff;
 }
 
@@ -502,8 +502,8 @@
    grounds run the ladder (pastel) and the waiting list (strong). Ink type
    still reads on every stop; the accent purple deepens on the strong ones. */
 .look-meet {
-  --mt-dusk-strong: linear-gradient(155deg, #FF6F9F 0%, #D877C6 30%, #A67FDF 56%, #7C93E6 80%, #42B0E0 100%);
-  --mt-pitch-strong: linear-gradient(155deg, #2FB0E0 0%, #45C39A 36%, #86D64A 70%, #B9E81E 100%);
+  --mt-dusk-strong: linear-gradient(155deg, #FF6498 0%, #D46DC2 30%, #9F76DD 56%, #7489E4 80%, #3AAADE 100%);
+  --mt-pitch-strong: linear-gradient(155deg, #22A6D9 0%, #36B98C 36%, #78CE3A 70%, #AEE010 100%);
 }
 .look-meet .section.hw,
 .look-meet .section.on-lime.prz { background: var(--mt-dusk-strong); }
