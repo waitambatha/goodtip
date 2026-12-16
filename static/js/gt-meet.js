@@ -19,7 +19,7 @@
   var GROUNDS = [
     ['dusk', '.hero, .hw, .image-band.wm, .prz, .founding-pro'],
     ['pitch', '.board-band, .cpx, .tmw-band'],
-    ['contact', '.section.on-dark'],
+    ['contact', '.section.on-dark, .footer'],
   ];
   function groundAt(y) {
     var el = document.elementFromPoint(window.innerWidth / 2, y);
@@ -36,9 +36,15 @@
     ticking = false;
     if (!nav) return;
     var y = nav.getBoundingClientRect().bottom + 2;
-    nav.style.pointerEvents = 'none';      // look through the bar itself
+    // Look through the bar itself, and through the sport loader while it
+    // still covers the page: otherwise the first reading sees the loader,
+    // calls it "light", and the bar flashes the wrong colour before the hero.
+    var ld = document.getElementById('loader');
+    nav.style.pointerEvents = 'none';
+    if (ld) ld.style.pointerEvents = 'none';
     var g = groundAt(y);
     nav.style.pointerEvents = '';
+    if (ld) ld.style.pointerEvents = '';
     if (nav.dataset.mtGround !== g) nav.dataset.mtGround = g;
   }
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }

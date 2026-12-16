@@ -211,7 +211,11 @@
 .look-meet .nav[data-mt-ground="contact"] {
   background: linear-gradient(90deg, rgba(196,74,138,.94), rgba(106,51,184,.94)) !important;
 }
-.look-meet .nav[data-mt-ground="light"] { background: rgba(15,46,34,.94) !important; }
+/* Before gt-meet.js has read the ground the page is at its top, on the hero:
+   start in the hero's colour so the bar never flashes green first. */
+.look-meet .nav:not([data-mt-ground]) {
+  background: linear-gradient(90deg, rgba(196,74,138,.94), rgba(124,70,184,.94) 50%, rgba(40,128,186,.94)) !important;
+}
 
 /* ---- Hero copy ----------------------------------------------------------- */
 .look-meet .hero .cta-subtext { font-size: 16px; font-weight: 800; opacity: 1; letter-spacing: .01em; }
@@ -461,3 +465,74 @@
 .look-meet .ww .ww-cta .btn-ghost { background: var(--mt-ink) !important; color: #fff !important; border-color: var(--mt-ink) !important; font-weight: 800; padding: 13px 24px; border-radius: 999px; }
 .look-meet .ww .ww-cta .btn-ghost:hover { background: var(--mt-purple) !important; border-color: var(--mt-purple) !important; }
 .look-meet .ww .ww-cta { margin-top: 18px; }
+
+/* =====================================================================
+   Fourth pass (16 Dec 2026): light menu bar, alternating strength, footer
+   ===================================================================== */
+
+/* ---- Menu bar over the white/cream fusion: frosted cream, ink type ------- */
+.look-meet .nav[data-mt-ground="light"] {
+  background:
+    linear-gradient(90deg, rgba(255,141,179,.16), rgba(255,255,255,0) 35%, rgba(255,255,255,0) 65%, rgba(92,197,232,.16)),
+    rgba(253,251,246,.92) !important;
+  backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid rgba(106,51,184,.14) !important;
+  box-shadow: 0 10px 30px -22px rgba(60,30,110,.45);
+}
+.look-meet .nav[data-mt-ground="light"] .wordmark { color: var(--mt-ink); }
+.look-meet .nav[data-mt-ground="light"] .wordmark span,
+.look-meet .nav[data-mt-ground="light"] .wordmark .dot { color: var(--mt-purple); }
+.look-meet .nav[data-mt-ground="light"] .nav-links a:not(.btn-nav) { color: var(--mt-ink); opacity: 1; }
+.look-meet .nav[data-mt-ground="light"] .nav-links a:not(.btn-nav):hover { color: var(--mt-purple); }
+.look-meet .nav[data-mt-ground="light"] .nav-links a[aria-current="page"]::after,
+.look-meet .nav[data-mt-ground="light"] .nav-links a:not(.btn-nav):not(.nav-login)::before { background: var(--mt-purple); }
+.look-meet .nav[data-mt-ground="light"] .nav-links .nav-login { border-color: rgba(15,46,34,.28); }
+.look-meet .nav[data-mt-ground="light"] .nav-links .nav-login:hover { border-color: var(--mt-purple); color: var(--mt-purple); }
+.look-meet .nav[data-mt-ground="light"] .btn-nav { background: var(--mt-purple); color: #fff !important; }
+.look-meet .nav[data-mt-ground="light"] .nav-sep { background: rgba(15,46,34,.18); }
+.look-meet .nav[data-mt-ground="light"] .nav-toggle span { background: var(--mt-ink); }
+@media (max-width: 1120px) {
+  .look-meet .nav[data-mt-ground="light"] .nav-links { background: #FDFBF6; border-bottom-color: rgba(106,51,184,.14); }
+  .look-meet .nav[data-mt-ground="light"] .nav-links a { border-bottom-color: rgba(15,46,34,.10); }
+}
+
+/* ---- Alternating strength: pastel, then concentrated, then pastel ------ */
+/* Down the page the dusk grounds run hero (pastel), How it works (strong),
+   women's sport (pastel), prizes (strong), contact (pastel); the pitch
+   grounds run the ladder (pastel) and the waiting list (strong). Ink type
+   still reads on every stop; the accent purple deepens on the strong ones. */
+.look-meet {
+  --mt-dusk-strong: linear-gradient(155deg, #FF6F9F 0%, #D877C6 30%, #A67FDF 56%, #7C93E6 80%, #42B0E0 100%);
+  --mt-pitch-strong: linear-gradient(155deg, #2FB0E0 0%, #45C39A 36%, #86D64A 70%, #B9E81E 100%);
+}
+.look-meet .section.hw,
+.look-meet .section.on-lime.prz { background: var(--mt-dusk-strong); }
+.look-meet .tmw-band { background: var(--mt-pitch-strong); }
+.look-meet .section.hw .eyebrow,
+.look-meet .section.prz .eyebrow,
+.look-meet .tmw-band .eyebrow { color: #3B1670 !important; }
+.look-meet .section.hw h2 em, .look-meet .section.hw .section-heading em,
+.look-meet .section.prz h2 em, .look-meet .section.prz .section-heading em,
+.look-meet .section.prz .prz-accent,
+.look-meet .tmw-band h2 em, .look-meet .tmw-band .section-heading em { color: #3B1670; }
+.look-meet .section.hw .section-sub,
+.look-meet .section.prz .section-sub,
+.look-meet .tmw-band .section-sub { color: var(--mt-ink) !important; }
+.look-meet .tmw-band .tmw-points .bk { color: #3B1670; }
+
+/* ---- Footer: the strong fusion, white type ------------------------------ */
+.look-meet .footer {
+  background:
+    radial-gradient(700px 380px at 100% 0%, rgba(255,111,159,.35), transparent 60%),
+    linear-gradient(135deg, #4A1E8C 0%, #8A2C86 34%, #2A5FA8 68%, #127A5F 100%);
+  color: #fff;
+}
+.look-meet .footer .wordmark { color: #fff; }
+.look-meet .footer .wordmark span, .look-meet .footer .wordmark .dot { color: var(--mt-lime); }
+.look-meet .footer-brand p { color: #fff; opacity: .88; }
+.look-meet .footer-col h4 { color: var(--mt-lime); }
+.look-meet .footer-col a { color: #fff; opacity: .9; }
+.look-meet .footer-col a:hover { color: var(--mt-lime); opacity: 1; }
+.look-meet .footer-bottom { border-top-color: rgba(255,255,255,.22); }
+.look-meet .footer-legal { color: #fff; opacity: .82; }
+.look-meet .footer-disclaimer { color: var(--mt-lime); opacity: .95; }
