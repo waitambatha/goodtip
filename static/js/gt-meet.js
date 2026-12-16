@@ -17,9 +17,9 @@
   /* ---- 1. menu bar -------------------------------------------------- */
   var nav = document.querySelector('.nav');
   var GROUNDS = [
-    ['dusk', '.hero, .hw, .image-band.wm, .prz, .founding-pro'],
-    ['pitch', '.board-band, .cpx, .tmw-band'],
-    ['contact', '.section.on-dark, .footer'],
+    ['dusk', '.hero, .hw, .image-band.wm, .prz, .founding-pro, .wall-stage'],
+    ['pitch', '.board-band, .cpx, .tmw-band, .footer'],
+    ['contact', '.section.on-dark'],
   ];
   function groundAt(y) {
     var el = document.elementFromPoint(window.innerWidth / 2, y);

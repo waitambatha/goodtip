@@ -520,11 +520,20 @@
 .look-meet .tmw-band .section-sub { color: var(--mt-ink) !important; }
 .look-meet .tmw-band .tmw-points .bk { color: #3B1670; }
 
-/* ---- Footer: the strong fusion, white type ------------------------------ */
+/* ---- The Wall: strong dusk, so the charity picks' cream is not followed by
+   more cream, and the green charity partners after it still contrast. ---- */
+.look-meet .wall-stage { background: var(--mt-dusk-strong); }
+.look-meet .wall-stage .ww-lines li::before { background: #3B1670; }
+.look-meet .wall-stage .eyebrow { color: #3B1670 !important; }
+.look-meet .wall-stage h2 em, .look-meet .wall-stage .section-heading em { color: #3B1670; }
+.look-meet .wall-stage .section-sub, .look-meet .wall-stage p { color: var(--mt-ink); }
+
+/* ---- Footer: the strong green fusion, white type ----------------------- */
 .look-meet .footer {
   background:
-    radial-gradient(700px 380px at 100% 0%, rgba(255,111,159,.35), transparent 60%),
-    linear-gradient(135deg, #4A1E8C 0%, #8A2C86 34%, #2A5FA8 68%, #127A5F 100%);
+    radial-gradient(760px 400px at 100% 0%, rgba(92,197,232,.28), transparent 60%),
+    radial-gradient(640px 360px at 0% 100%, rgba(205,245,58,.20), transparent 60%),
+    linear-gradient(135deg, #082E22 0%, #0E4D37 30%, #137254 58%, #1B7A45 80%, #3F7F12 100%);
   color: #fff;
 }
 .look-meet .footer .wordmark { color: #fff; }
