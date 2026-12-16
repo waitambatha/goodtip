@@ -545,3 +545,6 @@
 .look-meet .footer-bottom { border-top-color: rgba(255,255,255,.22); }
 .look-meet .footer-legal { color: #fff; opacity: .82; }
 .look-meet .footer-disclaimer { color: var(--mt-lime); opacity: .95; }
+
+/* Labels made a size up and centred in goodtip.css: this look's scale. */
+.look-meet { --lbl-up: 20px; }
