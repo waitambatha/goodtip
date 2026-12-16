@@ -32928,3 +32928,11 @@ body.mc-page .page-scenes .scene { width: var(--gt-strip) !important; }
    design, nothing arriving. Only the "With GoodTip" answers (and the arrow
    into each) still come in one by one. Covers the phone layout too. */
 .js .vs .vs-row > .vs-no { opacity: 1 !important; animation: none !important; transform: none !important; }
+
+/* Home: How it works on lime (16 Dec 2026, client). It sat on cream between the
+   white comparison and the white "who it's for", three light grounds in a row;
+   lime breaks it, and is the site's own second ground. */
+.section.on-paper.hw { background: var(--lime); }
+.section.on-paper.hw .eyebrow { color: var(--deep) !important; }
+.section.on-paper.hw .section-heading { color: var(--deep); }
+.section.on-paper.hw .section-sub { color: rgba(7,47,30,.82) !important; }
