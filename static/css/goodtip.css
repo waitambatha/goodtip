@@ -32923,3 +32923,8 @@ body.mc-page .page-scenes .scene { width: var(--gt-strip) !important; }
 /* The card's own face fades out as the panel opens; a .reveal/.in rule on the
    cloned card was pinning it at full strength behind the open panel's words. */
 .hw-panel > .hw-face { opacity: var(--out, 1) !important; }
+
+/* Comparison (client, 16 Dec 2026): the "Right now" side just stands, same
+   design, nothing arriving. Only the "With GoodTip" answers (and the arrow
+   into each) still come in one by one. Covers the phone layout too. */
+.js .vs .vs-row > .vs-no { opacity: 1 !important; animation: none !important; transform: none !important; }
