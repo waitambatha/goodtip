@@ -32910,3 +32910,16 @@ body.mc-page .page-scenes .scene { width: var(--gt-strip) !important; }
 .wm-real .fxc .fxc-teams { --fxt-h: 62px; }
 .wm-real .fxc .fxc-teams > .fxc-side > .fxc-team { height: var(--fxt-h) !important; }
 .wm-real .fxc-draw-face .fxc-board { font-size: 20px; }
+
+/* How it works, screens in the open panel (client, 16 Dec 2026). */
+.hw-media-shots { background: #0C2417; }
+.hw-shots { position: absolute; inset: 0; }
+.hw-shot { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity .45s var(--ease); }
+.hw-shot.on { opacity: 1; }
+.hw-shot img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.hw-copy .hw-ex-t { font-weight: 800; font-size: clamp(15px, 1.25vw, 19px); margin: 14px 0 4px; opacity: 1 !important; }
+.hw-copy .hw-ex { margin: 0; }
+.hw-copy .hw-ex b { font-weight: 800; }
+/* The card's own face fades out as the panel opens; a .reveal/.in rule on the
+   cloned card was pinning it at full strength behind the open panel's words. */
+.hw-panel > .hw-face { opacity: var(--out, 1) !important; }
