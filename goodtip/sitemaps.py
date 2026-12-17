@@ -26,6 +26,8 @@ from django.urls import NoReverseMatch, reverse
 
 from admin_panel import pages as page_registry
 from admin_panel.models import LandingPage, NewsPost, PageSeo
+from admin_panel.news_deck import news_index_path, news_page_count
+from goodtip.staging_gate import holding_is_on, is_public_while_holding
 
 
 class _PageSeoLookup:
@@ -40,6 +42,7 @@ class StaticPageSitemap(_PageSeoLookup, Sitemap):
 
     def items(self):
         seo = self._seo_by_page()
+        holding = holding_is_on()
         out = []
         for page in page_registry.public_pages():
             # A page needing an org id has no single public address, so there
@@ -52,9 +55,15 @@ class StaticPageSitemap(_PageSeoLookup, Sitemap):
             row = seo.get(page.key)
             if row is not None and not row.is_indexable:
                 continue
+            # The coming-soon page's canonical is "/" (goodtip.canonical), and
+            # the news list is NewsIndexSitemap's, filters and pages included.
+            if page.key in ("coming_soon", "news_index"):
+                continue
             try:
                 location = row.path_override if (row and row.path_override) else reverse(page.view_name)
             except NoReverseMatch:
+                continue
+            if holding and not is_public_while_holding(location.split("?")[0]):
                 continue
             out.append((page, location))
         return out
@@ -66,6 +75,27 @@ class StaticPageSitemap(_PageSeoLookup, Sitemap):
         # Sitemap calls this per item when it is a callable. The landing page
         # is the one to crawl first; everything else is level.
         return 1.0 if item[0].key == "home" else 0.7
+
+
+class NewsIndexSitemap(Sitemap):
+    """The news list, each competition's filter of it, and every page of
+    each (Ian, 17 Dec 2026). Addresses from news_index_path, the function the
+    pages' own canonicals and Older/Newer links use, so they match exactly.
+    A filter with no stories is left out: it is an empty page."""
+    changefreq = "daily"
+    priority = 0.6
+
+    def items(self):
+        live = list(NewsPost.live.only("tags", "tag"))
+        out = [news_index_path("", n) for n in range(1, news_page_count(len(live)) + 1)]
+        for tag, _label in NewsPost.TAG_CHOICES:
+            count = sum(1 for p in live if tag in p.tag_list)
+            if count:
+                out += [news_index_path(tag, n) for n in range(1, news_page_count(count) + 1)]
+        return out
+
+    def location(self, item):
+        return item
 
 
 class NewsSitemap(Sitemap):
@@ -97,4 +127,7 @@ class LandingSitemap(Sitemap):
         return item.updated_at
 
 
-SITEMAPS = {"pages": StaticPageSitemap, "news": NewsSitemap, "landing": LandingSitemap}
+SITEMAPS = {
+    "pages": StaticPageSitemap, "news-list": NewsIndexSitemap,
+    "news": NewsSitemap, "landing": LandingSitemap,
+}

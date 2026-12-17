@@ -13,7 +13,7 @@ makes those fields optional rather than a checklist to get through before
 publishing.
 {% endcomment %}
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="GoodTip">
+<meta property="og:site_name" content="Good Tip">
 <meta property="og:title" content="{{ post.og_title|default:post.meta_title|default:post.title }}">
 <meta property="og:description" content="{{ post.og_description|default:post.meta_description|default:post.excerpt|default:post.title|truncatechars:200 }}">
 <meta property="og:url" content="{{ share_url }}">
@@ -35,3 +35,4 @@ post itself rather than off a row keyed on the view.
 {% endcomment %}
 <meta name="robots" content="{{ post.robots_directive }}">
 <link rel="canonical" href="{{ post.canonical_url|default:share_url }}">
+<script type="application/ld+json">{{ article_schema }}</script>

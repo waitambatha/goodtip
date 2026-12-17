@@ -78,7 +78,11 @@ HOLDING_SHOWCASES = (
 # public/base.html to wear the stripped lockdown nav rather than the site's
 # full menu — the one way out of a real page is back to the trailer, not
 # sideways into News while actually looking at Pricing.
-HOLDING_REAL_PAGES = ("/about/", "/terms/", "/privacy/", "/pricing/", "/news/", "/go/", "/footy-tipping/")
+HOLDING_REAL_PAGES = ("/about/", "/terms/", "/privacy/", "/pricing/", "/news/", "/go/", "/footy-tipping/", "/sitemap.xml")
+# "/sitemap.xml" (Ian, 17 Dec 2026): the map of what IS public while the
+# trailer stands in front of the site, so it lists only those pages (see
+# goodtip.sitemaps and is_public_while_holding below). The RSS feed is under
+# /news/ and is open with it.
 # "/go/" (8 Dec 2026): landing pages built in HQ for ads and search. An ad that
 # lands on a password box or the trailer is money spent on nothing, so a
 # PUBLISHED landing page is public whenever the coming-soon pages are. Drafts
@@ -120,6 +124,46 @@ def is_holding_visitor(request):
         and getattr(settings, "HOLDING_PAGE", False)
         and not has_gate_access(request)
     )
+
+
+def holding_is_on():
+    """Whether the trailer stands in front of the site for the public."""
+    return _locked_down() or (
+        getattr(settings, "STAGING_GATE", False) and getattr(settings, "HOLDING_PAGE", False)
+    )
+
+
+def is_public_while_holding(path: str) -> bool:
+    """Whether someone without the gate password gets `path` itself, rather
+    than being sent to the trailer. The sitemap lists only these while
+    holding_is_on(): a <loc> that redirects to the coming-soon page is an
+    error in Search Console, and a crawl spent on it is a crawl wasted."""
+    return (
+        path == "/"
+        or path.startswith(HOLDING_REAL_PAGES)
+        or is_live_landing(path)
+    )
+
+
+def _is_missing(path: str) -> bool:
+    """No page of the site answers at `path`: no URL pattern matches it, or
+    only the landing-page catch-all does and no published page has that slug.
+
+    Ian (17 Dec 2026): missing URLs return a real 404. Under the trailer they
+    used to be sent to the coming-soon page with a 302, which tells a crawler
+    the address exists and lives somewhere else. Letting them through to
+    Django instead gives the branded 404 (templates/404.html) with a 404
+    status, or, if the redirect table knows the address, its 301
+    (admin_panel.middleware.RedirectFallbackMiddleware). Nothing private is
+    opened: a path that resolves to a real view still goes to the trailer.
+    """
+    from django.urls import Resolver404, resolve
+
+    try:
+        match = resolve(path)
+    except Resolver404:
+        return True
+    return match.url_name == "landing_page" and not is_live_landing(path)
 
 
 def _showcase_for(path):
@@ -218,6 +262,8 @@ class StagingGateMiddleware:
         if is_live_landing(request.path) and request.method in ("GET", "HEAD"):
             return self.get_response(request)
         if request.path.startswith("/landing-pdf/") and request.method == "POST":
+            return self.get_response(request)
+        if request.method in ("GET", "HEAD") and _is_missing(request.path_info):
             return self.get_response(request)
         slug = _showcase_for(request.path)
         if slug and request.method in ("GET", "HEAD"):

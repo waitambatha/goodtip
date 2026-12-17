@@ -115,6 +115,7 @@ TEMPLATES = [
                 "orgs.context_processors.contact_form",
                 "goodtip.context_processors.analytics",
                 "goodtip.context_processors.environment",
+                "goodtip.context_processors.seo_head",
             ],
         },
     },

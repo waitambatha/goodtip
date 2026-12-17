@@ -1,0 +1,6 @@
+{% comment %}Older and newer stories (Ian, 17 Dec 2026): plain links, so a crawler can walk the whole archive and a reader can too. Addresses from admin_panel.news_deck.news_index_path, the same as the canonical and the sitemap.{% endcomment %}
+{% if news_paging.pages > 1 %}<nav class="news-paging" aria-label="More stories">
+  {% if news_paging.newer_href %}<a class="np-link" hx-boost="false" href="{{ news_paging.newer_href }}#stories">&larr; Newer stories</a>{% else %}<span class="np-link is-off" aria-hidden="true">&larr; Newer stories</span>{% endif %}
+  <span class="np-count">Page {{ news_paging.page }} of {{ news_paging.pages }}</span>
+  {% if news_paging.older_href %}<a class="np-link" hx-boost="false" href="{{ news_paging.older_href }}#stories">Older stories &rarr;</a>{% else %}<span class="np-link is-off" aria-hidden="true">Older stories &rarr;</span>{% endif %}
+</nav>{% endif %}

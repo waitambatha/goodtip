@@ -1352,9 +1352,33 @@ def news_index(request):
     # time, turning every five seconds, the dots under it paging back through
     # older ones (client, Sep 2026: "lets have a max, or like 3 rows, then have
     # it switching ... the way we have the news and blogs in the dashboard").
-    from .news_deck import NEWS_PAGE_ROWS, NEWS_PAGE_STORIES, deal_news_deck
+    from goodtip.canonical import canonical_url
 
-    deck = deal_news_deck(posts[:NEWS_PAGE_STORIES], rows=NEWS_PAGE_ROWS)
+    from .news_deck import (
+        NEWS_PAGE_ROWS, NEWS_PAGE_STORIES, deal_news_deck, news_index_path, news_page_count,
+    )
+
+    # PAGES (Ian, 17 Dec 2026). Sixty stories to a page, older ones on
+    # ?page=2 and on, each reached by a plain link so a crawler can walk the
+    # whole archive. A page past the end, or a ?page= that is not a number,
+    # is a real 404 rather than a quiet fall-back to page one: a crawler
+    # that keeps finding the same page under a hundred addresses is being
+    # told they are a hundred pages.
+    raw_page = request.GET.get("page")
+    page_no = 1
+    pages = news_page_count(posts.count())
+    if raw_page is not None:
+        if not raw_page.isdigit() or not 1 <= int(raw_page) <= pages:
+            raise Http404("No such page of stories.")
+        page_no = int(raw_page)
+    start = (page_no - 1) * NEWS_PAGE_STORIES
+    page_posts = posts[start:start + NEWS_PAGE_STORIES]
+    deck = deal_news_deck(page_posts, rows=NEWS_PAGE_ROWS)
+    news_paging = {
+        "page": page_no, "pages": pages,
+        "newer_href": news_index_path(active_tag, page_no - 1) if page_no > 1 else "",
+        "older_href": news_index_path(active_tag, page_no + 1) if page_no < pages else "",
+    }
     # Every tag with a story under it, for the side column.
     from catalog.models import Series
 
@@ -1371,10 +1395,12 @@ def news_index(request):
     return render(request, tpl, {
         "tag_filters": tag_filters,
         "news_total": len(every),
-        "posts": posts,
+        "posts": page_posts,
         "active": "news",
         "news_tags": NewsPost.TAG_CHOICES,
         "active_tag": active_tag,
+        "news_paging": news_paging,
+        "canonical_href": canonical_url(request, news_index_path(active_tag, page_no)),
         **deck,
     })
 
@@ -1546,6 +1572,24 @@ def news_detail(request, slug: str):
     # The share card's picture: the SEO team's own og:image if they set one,
     # otherwise the story's featured image, which is right nearly every time.
     share_image = post.og_image or post.image
+    # The story's own address, built the same way as the sitemap's <loc> for
+    # it (goodtip.canonical) rather than off the request, which would carry
+    # its query string and whatever host it arrived on.
+    from goodtip.canonical import canonical_url
+    from goodtip.structured_data import news_article
+
+    share_url = post.canonical_url or canonical_url(request, post.get_absolute_url())
+
+    def _abs(f):
+        try:
+            return canonical_url(request, f.url) if f else ""
+        except ValueError:
+            return ""
+
+    share_image_url = _abs(share_image)
+    # Google wants the article's picture; the featured image is that, and the
+    # share card's own picture stands in when there is none.
+    article_image = _abs(post.image) or share_image_url
 
     body = post.body or ""
     if "<" not in body:
@@ -1565,7 +1609,10 @@ def news_detail(request, slug: str):
     else:
         shown, teased, gated = _story_preview(body)
 
-    shown = _weave_pictures(shown, post)
+    from .landing_links import unlink_unpublished_landings
+
+    shown = _weave_pictures(unlink_unpublished_landings(shown), post)
+    teased = unlink_unpublished_landings(teased)
 
     return render(request, "news_reader.html", {
         "post": post, "more": more, "active": "news",
@@ -1575,8 +1622,10 @@ def news_detail(request, slug: str):
         # which is what the client asked for.
         "tease_html": teased,
         "gated": gated,
-        "share_url": post.canonical_url or request.build_absolute_uri(),
-        "share_image_url": request.build_absolute_uri(share_image.url) if share_image else "",
+        "share_url": share_url,
+        "share_image_url": share_image_url,
+        # Ian, 17 Dec 2026. goodtip.structured_data.news_article.
+        "article_schema": news_article(request, post, url=share_url, image_url=article_image),
     })
 
 

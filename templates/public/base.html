@@ -8,6 +8,12 @@
   <title>{% block title %}GoodTip. Footy Tipping, For Good.{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}You tip. GoodTip gives. Your organisation pays one platform fee and GoodTip gives a share of it to the charity your organisation picks. Tipping is free.{% endblock %}">
   <script>document.documentElement.className = document.documentElement.className.replace('no-js','js');</script>
+  {% comment %}Address and site name (Ian, 17 Dec 2026). canonical_href comes from goodtip.context_processors.seo_head, or from a view that knows its own (the news list). A page that writes these itself (landing pages, see landing/_og.html) empties the block. An admin's canonical override replaces the link in place (admin_panel.seo).{% endcomment %}
+  {% block seo_identity %}{% if canonical_href %}<link rel="canonical" href="{{ canonical_href }}">
+  <meta property="og:url" content="{{ canonical_href }}">{% endif %}
+  <meta property="og:site_name" content="Good Tip">{% endblock %}
+  <link rel="alternate" type="application/rss+xml" title="Good Tip news" href="{% url 'news_feed' %}">
+  {% if website_schema %}<script type="application/ld+json">{{ website_schema }}</script>{% endif %}
 
   {% include "partials/_favicon.html" %}
   {% include "partials/_no_focus_zoom.html" %}

@@ -45,3 +45,19 @@ def environment(request):
         "is_holding": is_holding_visitor(request),
         "holding_menu": SimpleLazyObject(lambda: holding_menu(request)),
     }
+
+
+def seo_head(request):
+    """The page's canonical address, and the home page's WebSite schema.
+
+    A view that knows better (the news list, whose query string IS the page)
+    passes its own `canonical_href`; a view's context wins over a context
+    processor's. See goodtip.canonical.
+    """
+    from goodtip.canonical import canonical_path, canonical_url
+    from goodtip.structured_data import website
+
+    out = {"canonical_href": canonical_url(request)}
+    if canonical_path(request) == "/":
+        out["website_schema"] = website(request)
+    return out

@@ -22,6 +22,30 @@ NEWS_PAGE_ROWS = 4
 NEWS_PAGE_STORIES = 60
 
 
+def news_index_path(code: str = "", page: int = 1) -> str:
+    """The news list's address for one filter and one page, written one way.
+
+    The canonical in the page's head, the Older/Newer links under the deck and
+    the sitemap's <loc> all come from here, so they match character for
+    character (Ian, 17 Dec 2026: canonicals "matching the sitemap URLs
+    exactly"). Code before page, page 1 written as no page at all.
+    """
+    from urllib.parse import urlencode
+
+    from django.urls import reverse
+
+    query = []
+    if code:
+        query.append(("code", code))
+    if page and page > 1:
+        query.append(("page", str(page)))
+    return reverse("news_index") + (("?" + urlencode(query)) if query else "")
+
+
+def news_page_count(total: int) -> int:
+    return max(1, -(-total // NEWS_PAGE_STORIES))
+
+
 def deal_news_deck(posts, rows=DECK_ROWS):
     """The context partials/_news_deck.html reads.
 

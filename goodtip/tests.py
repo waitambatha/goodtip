@@ -282,9 +282,12 @@ class HoldingLockdownTests(TestCase):
         self.assertContains(resp, "tr-hero")
 
     def test_every_other_page_goes_to_the_trailer_not_to_a_password_box(self):
+        # Not /sitemap.xml or a missing address, since 17 Dec 2026 (Ian): the
+        # sitemap is open, and an address no page answers is a real 404. See
+        # goodtip.test_indexing.BehindTheTrailerTests.
         for path in ("/login/", "/signup/", "/dashboard/", "/admin/",
-                     "/manage/", "/gate/", "/gate/?next=/dashboard/", "/sitemap.xml",
-                     "/media/messages/x.pdf", "/no-such-page/"):
+                     "/manage/", "/gate/", "/gate/?next=/dashboard/",
+                     "/media/messages/x.pdf"):
             with self.subTest(path=path):
                 resp = self.client.get(path)
                 self.assertEqual(resp.status_code, 302)

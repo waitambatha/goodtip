@@ -640,12 +640,11 @@ def _related(page) -> list:
 
 def _share_url(request, path: str) -> str:
     """The page's own address on the non-www host (brief: "Self-referencing
-    canonical on non-www https://goodtip.com.au")."""
-    host = request.get_host().split(":")[0]
-    if host.startswith("www."):
-        host = host[4:]
-    scheme = "https" if request.is_secure() or host.endswith("goodtip.com.au") else request.scheme
-    return f"{scheme}://{host}{path}"
+    canonical on non-www https://goodtip.com.au"). Built by goodtip.canonical,
+    the same code that writes every other page's canonical and the sitemap."""
+    from goodtip.canonical import canonical_url
+
+    return canonical_url(request, path)
 
 
 def _share_image(request, page, hero) -> str:

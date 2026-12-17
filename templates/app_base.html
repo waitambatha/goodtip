@@ -27,6 +27,9 @@
   <script src="{% static 'js/gt-confirm.js' %}" defer></script>
   <script src="{% static 'js/gt-video.js' %}" defer></script>
   <script src="{% static 'js/gt-fixture.js' %}" defer></script>
+  {% comment %}Canonical and site name: the news list is served in this frame to signed-in members and coming-soon visitors (see goodtip.canonical).{% endcomment %}
+  {% block seo_identity %}{% if canonical_href %}<link rel="canonical" href="{{ canonical_href }}">{% endif %}
+  <meta property="og:site_name" content="Good Tip">{% endblock %}
   {% block extra_head %}{% endblock %}
   {% include "partials/_analytics.html" %}
 {% include "partials/_avatar_fallback.html" %}

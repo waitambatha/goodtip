@@ -60,6 +60,7 @@ story's own colour. A filter swaps #newsPage in place.
         {% empty %}
         <div class="tk-empty"><b>Nothing here yet</b><span>Stories land here as they're published.</span></div>
         {% endfor %}
+        {% include "partials/_news_paging.html" %}
       </div>
     </div>
   </div>

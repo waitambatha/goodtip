@@ -12,6 +12,7 @@ from accounts.views import (
     boss_progress_view, coming_soon_view, contact_submit_view, dashboard_view,
     home_view, how_it_works_view, tell_the_boss_view,
 )
+from admin_panel.feeds import news_feed
 from admin_panel.views import news_detail, news_index
 from admin_panel.landing_views import audience_hub, landing_go, landing_page, landing_pdf
 from goodtip.sitemaps import SITEMAPS
@@ -121,6 +122,8 @@ urlpatterns = [
     path("dashboard/", dashboard_view, name="dashboard"),
     # News & blog (members) — full-story pages behind the dashboard cards
     path("news/", news_index, name="news_index"),
+    # Before <slug>, or "feed" would be read as a story's slug.
+    path("news/feed/", news_feed, name="news_feed"),
     path("news/<slug:slug>/", news_detail, name="news_detail"),
     # Landing pages built in HQ from a template (admin_panel/landing.py).
     # The first addresses (8 Dec 2026); pages now live at the site root (see

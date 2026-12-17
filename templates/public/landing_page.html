@@ -28,6 +28,7 @@ faq_open, and a sign-up waitlist_signup (gt-landing.js, gt-waitlist.js).
 {% block body_class %}page-landing lp-kind-{{ kind }} glow-{{ page.glow }} no-page-loader{% endblock %}
 {% comment %}No splash: Ian's brief wants the page painted in under 2.5 s on a phone, and the sport loader holds 2.6 s.{% endcomment %}
 {% block page_loader %}{% endblock %}
+{% block seo_identity %}{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/gt-landing.css' %}">
   <link rel="stylesheet" href="{% static 'css/gt-trailer.css' %}">
   <link rel="stylesheet" href="{% static 'css/gt-waitlist.css' %}">
