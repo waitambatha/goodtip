@@ -328,6 +328,10 @@ HQ_SCREENS = [
            "Pages for ads and search, built from a template. Sample words "
            "already in place, every section switchable.",
            "ic-f-pages", TEAL, "admin:hq_landing", "landing.edit"),
+    Screen("search", "Search",
+           "What people type into Google to find the site, clicks and "
+           "positions, and which pages are indexed.",
+           "ic-globe", OCEAN, "admin:hq_search", "seo.insights"),
     Screen("redirects", "Redirects",
            "Point an old address at a new one so no link anybody has shared "
            "ever dies.",

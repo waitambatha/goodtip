@@ -419,6 +419,7 @@ def _get_urls():
     # answer to the super admin, so they live here now.
     from admin_panel import views as manage_views
     from admin_panel import landing_views
+    from admin_panel import search_views
 
     from . import (
         custom_pricing_views, database_views, hub_views, media_views, org_admin_views, plan_admin_views,
@@ -617,6 +618,11 @@ def _get_urls():
              name="hq_landing_toggle"),
         path("landing/<int:page_id>/delete/", admin.site.admin_view(landing_views.landing_delete),
              name="hq_landing_delete"),
+        path("search/", admin.site.admin_view(search_views.search_overview), name="hq_search"),
+        path("search/watch/", admin.site.admin_view(search_views.search_watch_add), name="hq_search_watch"),
+        path("search/watch/<int:kw_id>/remove/", admin.site.admin_view(search_views.search_watch_remove),
+             name="hq_search_unwatch"),
+        path("search/refresh/", admin.site.admin_view(search_views.search_refresh), name="hq_search_refresh"),
         path("redirects/", admin.site.admin_view(manage_views.redirects_list),
              name="hq_redirects"),
         path("redirects/save/", admin.site.admin_view(manage_views.redirect_save),

@@ -113,6 +113,12 @@ SEO = Group("seo", "SEO", "How the site appears in Google and on social.", [
         "Point an address that no longer exists at the page that replaced it.",
         "seo",
     ),
+    Capability(
+        "seo.insights", "See search performance",
+        "See what people search to find the site, clicks and positions, and "
+        "which pages Google has indexed. Read-only, from Google Search Console.",
+        "seo", reviewable=False,
+    ),
 ])
 
 LANDING = Group("landing", "Landing pages", "Pages built from templates for ads and search.", [

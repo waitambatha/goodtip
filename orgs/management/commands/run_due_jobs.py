@@ -39,6 +39,9 @@ JOBS = [
     # later. Adding work to a loop that already runs is the cheaper promise.
     ("retrain_matchreader", "refit MatchReader where the model is missing or stale"),
     ("prune_sync_runs", "trim the sync history"),
+    # Once a day in practice (it throttles itself), and a no-op until Search
+    # Console is set up. See admin_panel.search_console.
+    ("sync_search_console", "search terms and index status from Google"),
 ]
 
 

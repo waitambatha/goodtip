@@ -1,0 +1,1 @@
+{% if change is None %}<span class="gx-chg">&mdash;</span>{% elif change > 0 %}<span class="gx-chg is-up" title="Moved up">&#9650; {{ change|floatformat:1 }}</span>{% elif change < 0 %}<span class="gx-chg is-down" title="Moved down">&#9660; {{ change|floatformat:1|cut:"-" }}</span>{% else %}<span class="gx-chg">0</span>{% endif %}

@@ -1820,3 +1820,18 @@ a.gd-kpi:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(18,26,38,
 @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; } }
 .fc-notes > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #3B4656; }
 .fc-notes > .gx-note { margin: 6px 0 8px; }
+
+/* ---- HQ > Search (admin_panel.search_views, 17 Dec 2026) ---- */
+.gx-search-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.gx-search-periods { display: inline-flex; gap: 6px; }
+.gx-search-periods .gx-mini.is-on { background: var(--gx-ink); color: var(--gx-lime) !important; }
+.gx-search-run { display: inline-flex; align-items: center; gap: 10px; }
+.gx-search-run form { margin: 0; }
+.gx-search-find { display: flex; gap: 8px; margin-bottom: 14px; max-width: 520px; }
+.gx-search-find .gx-in { flex: 1; }
+.gx-table th.is-num, .gx-table td.is-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gx-chg { font-weight: 800; color: var(--gx-muted); }
+.gx-chg.is-up { color: var(--gx-green); }
+.gx-chg.is-down { color: var(--gx-red); }
+.gx-steps { margin: 6px 0 0 20px; display: grid; gap: 10px; color: var(--gx-ink); line-height: 1.5; }
+.gx-score b small { font-size: .45em; opacity: .7; margin-left: 2px; }

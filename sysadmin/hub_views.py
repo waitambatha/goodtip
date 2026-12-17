@@ -250,6 +250,7 @@ def hq_hub(request):
                   "line": "Words and pictures changed from the site's defaults", "sub": ""},
         "seo": {"big": safe(lambda: PageSEO.objects.count(), 0), "unit": "pages tuned",
                 "line": "Titles, descriptions and share images", "sub": ""},
+        "search": _search_card(safe),
         "redirects": {"big": safe(lambda: Redirect.objects.count(), 0), "unit": "redirects",
                       "line": "Old addresses still landing somewhere", "sub": ""},
         "sync": {"big": ("OK" if last_sync and last_sync.ok else "Check" if last_sync else "—"), "unit": "last fixture sync",
@@ -266,6 +267,24 @@ def hq_hub(request):
         cards=cards, open_enquiries=open_enq, last_sync=last_sync,
         page_edits=stats["pages"]["big"], redirects=stats["redirects"]["big"],
     ))
+
+
+def _search_card(safe):
+    """HQ's Search tile: clicks in the last 28 days of data, or how to connect."""
+    from datetime import timedelta
+
+    from django.db.models import Max, Sum
+
+    from admin_panel import search_console
+    from admin_panel.models import SearchDay
+
+    if not search_console.is_configured():
+        return {"big": "—", "unit": "not connected", "line": "Connect Google Search Console to see search terms", "sub": ""}
+    end = safe(lambda: SearchDay.objects.aggregate(m=Max("date"))["m"])
+    if not end:
+        return {"big": "—", "unit": "clicks", "line": "Waiting for the first figures from Google", "sub": ""}
+    clicks = safe(lambda: SearchDay.objects.filter(date__gt=end - timedelta(days=28)).aggregate(c=Sum("clicks"))["c"], 0) or 0
+    return {"big": clicks, "unit": "clicks, 28 days", "line": "From Google search, up to " + end.strftime("%-d %b"), "sub": ""}
 
 
 # ---------------------------------------------------------------------------

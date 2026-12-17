@@ -1,0 +1,170 @@
+{% extends "admin/hub/gx_base.html" %}
+{% load i18n humanize %}
+
+{% comment %}
+HOW THE SITE IS FOUND (Ian, 17 Dec 2026). What Google reports back: search
+terms, clicks, impressions and position, per term and per page; which pages
+are indexed; and a watch list of terms the team is going after. Read from
+what sync_search_console stored; opening this page never calls Google.
+View: admin_panel.search_views.search_overview.
+{% endcomment %}
+
+{% block gx_crumbs %}<li><a href="{% url 'admin:hq_home' %}">HQ</a></li>{% endblock %}
+{% block gx_kicker %}HQ &middot; {% translate "Search" %}{% endblock %}
+{% block gx_title %}{% translate "How people" %} <em>{% translate "find the site" %}</em>{% endblock %}
+{% block gx_lead %}{% if configured %}{% blocktranslate with s=start|date:"j M" e=end|date:"j M Y" %}Google search, {{ s }} to {{ e }}. Google's figures settle two to three days after the day.{% endblocktranslate %}{% else %}{% translate "What people type into Google to find the site, and which pages Google has indexed — once Search Console is connected." %}{% endif %}{% endblock %}
+
+{% block gx_board %}
+<div class="gx-score"><b>{{ clicks|intcomma }}</b><span>{% translate "Clicks" %}</span></div>
+<div class="gx-score"><b>{{ impressions|intcomma }}</b><span>{% translate "Times shown" %}</span></div>
+<div class="gx-score"><b>{% if avg_position %}{{ avg_position|floatformat:1 }}{% else %}&mdash;{% endif %}</b><span>{% translate "Average position" %}</span></div>
+<a class="gx-score" href="#indexing" data-gx-open="indexing"><b>{{ indexed_count }}<small>/{{ wanted_count }}</small></b><span>{% translate "Pages indexed" %}</span></a>
+{% endblock %}
+
+{% block gx_body %}
+<section class="gx-sheet" data-gx-tabs>
+  <div class="gx-search-bar">
+    <div class="gx-search-periods" role="group" aria-label="{% translate 'Period' %}">
+      {% for p in periods %}<a class="gx-mini{% if p == days %} is-on{% endif %}" href="?days={{ p }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}">{% blocktranslate with n=p %}{{ n }} days{% endblocktranslate %}</a>{% endfor %}
+    </div>
+    <div class="gx-search-run">
+      {% if last_run %}<small class="gx-tlabel" style="font-family:inherit">{% translate "Last fetched" %} {{ last_run.started_at|naturaltime }}{% if not last_run.ok %} &middot; <b>{% translate "did not work" %}</b>{% endif %}</small>{% endif %}
+      {% if configured %}<form method="post" action="{% url 'admin:hq_search_refresh' %}">{% csrf_token %}<button type="submit" class="gx-mini">{% translate "Refresh now" %}</button></form>{% endif %}
+    </div>
+  </div>
+
+  <div class="gx-tabs" role="tablist">
+    <button type="button" class="gx-tab" role="tab" data-gx-tab="terms" aria-selected="true">{% translate "Search terms" %} <em>{{ terms_total }}</em></button>
+    <button type="button" class="gx-tab" role="tab" data-gx-tab="pages">{% translate "Pages" %} <em>{{ pages|length }}</em></button>
+    <button type="button" class="gx-tab" role="tab" data-gx-tab="watched">{% translate "Watched terms" %} <em>{{ watched|length }}</em></button>
+    <button type="button" class="gx-tab" role="tab" data-gx-tab="indexing">{% translate "Indexing" %} <em>{{ not_indexed|length }}</em></button>
+    <button type="button" class="gx-tab" role="tab" data-gx-tab="setup">{% translate "Set-up" %}</button>
+  </div>
+
+  {# ---- Search terms ---- #}
+  <div class="gx-pane" data-gx-pane="terms">
+    <form method="get" class="gx-search-find">
+      <input type="hidden" name="days" value="{{ days }}">
+      <input class="gx-in" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Find a term, e.g. footy tipping' %}" aria-label="{% translate 'Find a search term' %}">
+      <button type="submit" class="gx-mini">{% translate "Find" %}</button>
+    </form>
+    {% if terms %}
+    <div class="gx-tablewrap">
+      <table class="gx-table">
+        <thead><tr><th>{% translate "Search term" %}</th><th class="is-num">{% translate "Clicks" %}</th><th class="is-num">{% translate "Shown" %}</th><th class="is-num">{% translate "Click rate" %}</th><th class="is-num">{% translate "Position" %}</th><th class="is-num">{% translate "Change" %}</th></tr></thead>
+        <tbody>
+        {% for r in terms %}
+        <tr>
+          <td class="is-name">{{ r.key }}</td>
+          <td class="is-num">{{ r.clicks|intcomma }}</td>
+          <td class="is-num">{{ r.impressions|intcomma }}</td>
+          <td class="is-num">{{ r.ctr|floatformat:1 }}%</td>
+          <td class="is-num">{% if r.position %}{{ r.position|floatformat:1 }}{% else %}&mdash;{% endif %}</td>
+          <td class="is-num">{% include "admin/hub/hq/_search_change.html" with change=r.change %}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if terms_total > terms|length %}<p class="gx-note">{% blocktranslate with n=terms|length t=terms_total %}The top {{ n }} of {{ t }}. Use Find for the rest.{% endblocktranslate %}</p>{% endif %}
+    {% else %}
+    <p class="gx-note">{% if not configured %}{% translate "Nothing yet: Search Console is not connected. See Set-up." %}{% elif not has_data %}{% translate "Nothing yet: the first figures arrive after the first fetch." %}{% else %}{% translate "No search terms in this period." %}{% endif %}</p>
+    {% endif %}
+    <p class="gx-note" style="margin-top:14px">{% translate "Position is where the site sat in the results, averaged over the times it was shown; 1 is the top. Change compares with the period before: a green number moved up." %}</p>
+  </div>
+
+  {# ---- Pages ---- #}
+  <div class="gx-pane" data-gx-pane="pages">
+    {% if pages %}
+    <div class="gx-tablewrap">
+      <table class="gx-table">
+        <thead><tr><th>{% translate "Page" %}</th><th>{% translate "Top search term" %}</th><th class="is-num">{% translate "Clicks" %}</th><th class="is-num">{% translate "Shown" %}</th><th class="is-num">{% translate "Position" %}</th><th>{% translate "In Google" %}</th></tr></thead>
+        <tbody>
+        {% for r in pages %}
+        <tr>
+          <td class="is-name"><a href="{{ r.key }}" target="_blank" rel="noopener"><code class="gx-code">{{ r.path }}</code></a></td>
+          <td>{{ r.top_term|default:"—" }}</td>
+          <td class="is-num">{{ r.clicks|intcomma }}</td>
+          <td class="is-num">{{ r.impressions|intcomma }}</td>
+          <td class="is-num">{% if r.position %}{{ r.position|floatformat:1 }}{% else %}&mdash;{% endif %}</td>
+          <td>{% include "admin/hub/hq/_search_status.html" with s=r.status %}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="gx-note">{% translate "No page has been shown in Google in this period yet." %}</p>{% endif %}
+  </div>
+
+  {# ---- Watched terms ---- #}
+  <div class="gx-pane" data-gx-pane="watched">
+    <div class="gx-h"><h2>{% translate "Terms we are going after" %}</h2><p>{% translate "Add the searches you want Good Tip to win. Each one shows its position this period and its change, even before Google has started showing the site for it." %}</p></div>
+    {% if watched %}
+    <div class="gx-tablewrap">
+      <table class="gx-table">
+        <thead><tr><th>{% translate "Term" %}</th><th class="is-num">{% translate "Position" %}</th><th class="is-num">{% translate "Change" %}</th><th class="is-num">{% translate "Clicks" %}</th><th class="is-num">{% translate "Shown" %}</th><th>{% translate "Close variations" %}</th><th></th></tr></thead>
+        <tbody>
+        {% for w in watched %}
+        <tr>
+          <td class="is-name">{{ w.kw.phrase }}{% if w.kw.note %}<small class="gx-tlabel" style="font-family:inherit">{{ w.kw.note }}</small>{% endif %}</td>
+          {% if w.now %}
+          <td class="is-num">{{ w.now.position|floatformat:1 }}</td>
+          <td class="is-num">{% include "admin/hub/hq/_search_change.html" with change=w.change %}</td>
+          <td class="is-num">{{ w.now.clicks|intcomma }}</td>
+          <td class="is-num">{{ w.now.impressions|intcomma }}</td>
+          {% else %}
+          <td class="is-num" colspan="4"><span class="gx-pill"><i></i>{% translate "not showing yet" %}</span></td>
+          {% endif %}
+          <td>{% for n in w.near %}<span class="gx-pill">{{ n.key }} &middot; {{ n.position|floatformat:0 }}</span> {% empty %}&mdash;{% endfor %}</td>
+          <td class="gx-acts"><form method="post" action="{% url 'admin:hq_search_unwatch' w.kw.id %}">{% csrf_token %}<button type="submit" class="gx-mini is-danger">{% translate "Stop watching" %}</button></form></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+    <form method="post" action="{% url 'admin:hq_search_watch' %}" class="gx-form" style="margin-top:18px">
+      {% csrf_token %}
+      <label>{% translate "Search term" %}<input type="text" name="phrase" placeholder="{% translate 'footy tipping for charity' %}" required maxlength="200"></label>
+      <label>{% translate "Note" %}<input type="text" name="note" placeholder="{% translate 'Landing page: /workplace-footy-tipping/' %}" maxlength="200"></label>
+      <div class="full"><button type="submit" class="gx-btn is-lime">{% translate "Watch this term" %}</button></div>
+    </form>
+  </div>
+
+  {# ---- Indexing ---- #}
+  <div class="gx-pane" data-gx-pane="indexing">
+    <div class="gx-h"><h2>{% translate "Is each page in Google?" %}</h2><p>{% blocktranslate with n=wanted_count %}Every address in the sitemap ({{ n }}), checked with Google one by one. Each page comes round every few days.{% endblocktranslate %}</p></div>
+    <div class="gx-grid3">
+      <div class="gx-card sh-card gx-health is-{% if not_indexed %}warn{% else %}ok{% endif %}">
+        <div class="gx-health-top"><b class="gx-health-n">{{ not_indexed|length }}</b><div><b>{% translate "Not indexed" %}</b><small>{% translate "In the sitemap, but not in Google, with Google's reason." %}</small></div></div>
+        {% if not_indexed %}<ul class="gx-health-items">{% for s in not_indexed|slice:":12" %}<li><code class="gx-code">{{ s.path }}</code> &middot; {{ s.coverage|default:s.verdict }}</li>{% endfor %}{% if not_indexed|length > 12 %}<li><em>{% blocktranslate with n=not_indexed|length|add:"-12" %}and {{ n }} more{% endblocktranslate %}</em></li>{% endif %}</ul>
+        {% else %}<p class="gx-note">&#10003; {% translate "Nothing to do here." %}</p>{% endif %}
+      </div>
+      <div class="gx-card sh-card gx-health is-{% if mismatched %}warn{% else %}ok{% endif %}">
+        <div class="gx-health-top"><b class="gx-health-n">{{ mismatched|length }}</b><div><b>{% translate "Google chose another address" %}</b><small>{% translate "The page's canonical says one address, Google picked a different one." %}</small></div></div>
+        {% if mismatched %}<ul class="gx-health-items">{% for s in mismatched|slice:":12" %}<li><code class="gx-code">{{ s.path }}</code> &rarr; {{ s.google_canonical }}</li>{% endfor %}</ul>
+        {% else %}<p class="gx-note">&#10003; {% translate "Nothing to do here." %}</p>{% endif %}
+      </div>
+      <div class="gx-card sh-card gx-health is-{% if stale %}info{% else %}ok{% endif %}">
+        <div class="gx-health-top"><b class="gx-health-n">{{ stale|length }}</b><div><b>{% translate "Not crawled for a month" %}</b><small>{% translate "Indexed, but Google has not been back in 30 days. Linking to them from a new story helps." %}</small></div></div>
+        {% if stale %}<ul class="gx-health-items">{% for s in stale|slice:":12" %}<li><code class="gx-code">{{ s.path }}</code> &middot; {{ s.last_crawl|date:"j M" }}</li>{% endfor %}</ul>
+        {% else %}<p class="gx-note">&#10003; {% translate "Nothing to do here." %}</p>{% endif %}
+      </div>
+    </div>
+    {% if unchecked > 0 %}<p class="gx-note" style="margin-top:14px">{% blocktranslate with n=unchecked %}{{ n }} addresses not checked yet; they are next in line.{% endblocktranslate %}</p>{% endif %}
+  </div>
+
+  {# ---- Set-up ---- #}
+  <div class="gx-pane" data-gx-pane="setup">
+    <div class="gx-h"><h2>{% if configured %}{% translate "Connected" %}{% else %}{% translate "Connect Google Search Console" %}{% endif %}</h2>
+      <p>{% if configured %}{% blocktranslate with s=site %}Reading {{ s }}, read-only. Figures are fetched once a day.{% endblocktranslate %}{% else %}{% translate "Four steps, done once. Nothing on this site can change anything in Search Console: it only reads." %}{% endif %}</p></div>
+    <ol class="gx-steps">
+      <li>{% translate "In Search Console, add goodtip.com.au as a Domain property, and verify it with the DNS record Google gives you." %}</li>
+      <li>{% translate "In Google Cloud, turn on the Search Console API and make a service account. Download its key (a JSON file)." %}</li>
+      <li>{% translate "Back in Search Console: Settings, Users and permissions, Add user. Give the service account's email address Restricted access." %}</li>
+      <li>{% translate "Save the key on the server, outside the site's folder, and set GSC_CREDENTIALS_FILE in the site's settings to its path. The key never goes in the code." %}</li>
+    </ol>
+    {% if last_run %}<p class="gx-note" style="margin-top:14px"><b>{% translate "Last run" %}</b> {{ last_run.started_at|date:"j M Y, H:i" }}: {{ last_run.message }}</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

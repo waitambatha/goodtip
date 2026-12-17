@@ -17,3 +17,5 @@ stripe==15.2.0
 typing_extensions==4.15.0
 urllib3==2.7.0
 whitenoise==6.12.0
+# Search Console, read-only (admin_panel.search_console)
+google-auth==2.63.7

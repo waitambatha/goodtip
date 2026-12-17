@@ -1080,3 +1080,90 @@ models.signals.post_save.connect(_forget_live_landing_pages, sender=LandingPage,
                                  dispatch_uid="landing-live-save")
 models.signals.post_delete.connect(_forget_live_landing_pages, sender=LandingPage,
                                    dispatch_uid="landing-live-delete")
+
+
+# ---------------------------------------------------------------------------
+# Search performance, from Google Search Console (Ian, 17 Dec 2026: track the
+# digital footprint, the keywords, the indexing). Filled by the
+# sync_search_console job; read by HQ > Search (admin_panel.search_views).
+# ---------------------------------------------------------------------------
+
+class SearchDay(models.Model):
+    """One search term, on one page, on one day, as Google reports it.
+
+    Google's own numbers, kept as it gives them. Search Console keeps sixteen
+    months; this keeps whatever has been fetched, so the trend survives past
+    that and survives Google changing what it shows."""
+    date = models.DateField(db_index=True)
+    query = models.CharField(max_length=500, db_index=True)
+    page = models.CharField(max_length=500, db_index=True)
+    clicks = models.PositiveIntegerField(default=0)
+    impressions = models.PositiveIntegerField(default=0)
+    # Average position that day, 1 = top. Weighted by impressions when summed.
+    position = models.FloatField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["date", "query", "page"], name="searchday_unique")]
+        ordering = ["-date"]
+
+    def __str__(self):
+        return f"{self.date} {self.query[:40]} {self.page[:40]}"
+
+
+class SearchPageStatus(models.Model):
+    """Google's answer, for one of our addresses, to "is this indexed?" (the
+    URL Inspection API). One row per address, overwritten each check."""
+    url = models.CharField(max_length=500, unique=True)
+    verdict = models.CharField(max_length=40, blank=True, help_text="PASS, NEUTRAL, FAIL…")
+    coverage = models.CharField(max_length=200, blank=True, help_text="Google's own words, e.g. 'Submitted and indexed'.")
+    indexing_state = models.CharField(max_length=60, blank=True)
+    robots_state = models.CharField(max_length=60, blank=True)
+    page_fetch_state = models.CharField(max_length=60, blank=True)
+    google_canonical = models.CharField(max_length=500, blank=True)
+    user_canonical = models.CharField(max_length=500, blank=True)
+    last_crawl = models.DateTimeField(null=True, blank=True)
+    checked_at = models.DateTimeField(default=timezone.now)
+    error = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["url"]
+
+    @property
+    def is_indexed(self) -> bool:
+        return self.verdict == "PASS"
+
+    @property
+    def canonical_mismatch(self) -> bool:
+        return bool(self.google_canonical and self.user_canonical and self.google_canonical != self.user_canonical)
+
+
+class WatchedKeyword(models.Model):
+    """A search term the team wants to see the position of over time, whether
+    or not Google has started showing the site for it yet."""
+    phrase = models.CharField(max_length=200, unique=True)
+    note = models.CharField(max_length=200, blank=True)
+    added_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["phrase"]
+
+    def save(self, *args, **kwargs):
+        self.phrase = " ".join((self.phrase or "").lower().split())
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.phrase
+
+
+class SearchSyncRun(models.Model):
+    """One run of sync_search_console: when, whether it worked, what it got."""
+    started_at = models.DateTimeField(default=timezone.now)
+    finished_at = models.DateTimeField(null=True, blank=True)
+    ok = models.BooleanField(default=False)
+    rows = models.PositiveIntegerField(default=0)
+    pages_checked = models.PositiveIntegerField(default=0)
+    message = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-started_at"]

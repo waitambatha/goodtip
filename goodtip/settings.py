@@ -346,6 +346,12 @@ EMAIL_TIMEOUT = int(os.environ.get("EMAIL_TIMEOUT", "10"))
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "GoodTip <no-reply@goodtip.com.au>")
 # Where "suggest a charity" notifications go for manual review (deck slide 10).
 GOODTIP_TEAM_EMAIL = os.environ.get("GOODTIP_TEAM_EMAIL", "team@goodtip.com.au")
+# Google Search Console, read-only (admin_panel.search_console). The key file
+# lives on the server, outside the checkout; only its path is set here.
+GSC_CREDENTIALS_FILE = os.environ.get("GSC_CREDENTIALS_FILE", "")
+GSC_SITE = os.environ.get("GSC_SITE", "sc-domain:goodtip.com.au")
+GSC_PUBLIC_ORIGIN = os.environ.get("GSC_PUBLIC_ORIGIN", "https://goodtip.com.au")
+
 # Absolute base URL used in outbound email links. Defaults per environment so a
 # staging invite cannot hand someone a link into production, which would look
 # like it worked right up until they acted on live data.
