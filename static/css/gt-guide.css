@@ -4,7 +4,7 @@
    Lime card, dark green ink, white fields; a small cover of the guide beside
    the heading so it reads as "a thing you get", not just another form. */
 
-.gd-card { --gd-deep: #072F1E; --gd-forest: #2A7337; --gd-lime: #CFF93A;
+.gd-card { --gd-deep: #072F1E; --gd-forest: #2A7337; --gd-lime: #CFF93A; color-scheme: light;
   position: relative; margin: 34px 0; padding: clamp(22px, 3.4vw, 36px); border-radius: 20px;
   background: radial-gradient(120% 90% at 100% 0%, #E4FF8A 0%, var(--gd-lime) 55%) ; color: var(--gd-deep);
   box-shadow: 0 24px 48px -30px rgba(7, 47, 30, .55); overflow: hidden; text-align: left;
