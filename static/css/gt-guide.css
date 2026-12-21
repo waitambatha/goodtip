@@ -78,7 +78,7 @@ aside.gd-card h3.gd-h, aside.gd-card .gtf-done h3 { color: var(--gd-deep); }
 .gd-card .gtf-done .gtf-tick { grid-row: span 2; width: 52px; height: 52px; background: var(--gd-deep); color: var(--gd-lime); }
 .gd-card .gtf-done h3, .gd-card .gtf-done p { grid-column: 2; }
 .gd-card .gtf-done h3 { font: 400 22px "Archivo Black", Archivo, Arial, sans-serif; margin: 0; color: var(--gd-deep); }
-.gd-card .gtf-done p { margin: 0; font-size: 16px; color: var(--gd-deep); }
+.gd-card .gtf-done p { margin: 0; max-width: none; font-size: 16px; color: var(--gd-deep); }
 .gd-card .gtf-error { margin: 0; padding: 10px 14px; border-radius: 10px; background: #fff; color: #8A1245; font-weight: 700; font-size: 14px; }
 .rd-prose .gd-card a { color: inherit; }
 

@@ -219,7 +219,12 @@ View: admin_panel.guide_views. Styles: .gq-* in gt-admin-gx.css.
       }
     });
     form.addEventListener('change', function () { if (dirty) dirty.hidden = false; });
+    /* Leaving with unsaved words or an unsent PDF asks first. */
+    window.addEventListener('beforeunload', function (e) {
+      if (dirty && !dirty.hidden && !form.dataset.sending) { e.preventDefault(); e.returnValue = ''; }
+    });
     form.addEventListener('submit', function () {
+      form.dataset.sending = '1';
       var b = form.querySelector('[data-gq-submit]'), f = form.querySelector('[data-gq-file]');
       if (b) { b.disabled = true; b.textContent = f && f.files.length ? 'Uploading the PDF…' : 'Saving…'; }
     });
