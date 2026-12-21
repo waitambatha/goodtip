@@ -14,6 +14,7 @@ from accounts.views import (
 )
 from admin_panel.feeds import news_feed
 from admin_panel.views import news_detail, news_index
+from admin_panel import guides as guide_views
 from admin_panel.landing_views import audience_hub, landing_go, landing_page, landing_pdf
 from goodtip.sitemaps import SITEMAPS
 from data_sync.public_board import ladder_board_view
@@ -133,6 +134,9 @@ urlpatterns = [
     path("footy-tipping/", audience_hub, name="landing_hub_all"),
     path("footy-tipping/<slug:slug>/", audience_hub, name="landing_hub"),
     path("landing-pdf/<slug:slug>/", landing_pdf, name="landing_pdf"),
+    # Ian, 18 Dec 2026: a guide's PDF at an address that never changes, and its form.
+    path("guides/<slug:slug>/", guide_views.guide_file, name="guide_file"),
+    path("guides/<slug:slug>/signup/", guide_views.guide_signup, name="guide_signup"),
     path("", include("accounts.urls", namespace="accounts")),
     path("password-reset/", auth_views.PasswordResetView.as_view(
         template_name="auth/password_reset.html",

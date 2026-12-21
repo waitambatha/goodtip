@@ -225,6 +225,10 @@ which one loads and when, and gt-video.js (which owns data-src) is kept out.
   </div>
 </section>
 
+{% if guide_form %}
+<section class="tr-guide" id="guide">{{ guide_form|safe }}</section>
+{% endif %}
+
 {% comment %}
 THE SHOWCASES (client, 25 Sep 2026: "if I click How it works, let's have images
 and video of the How it works page, scrolled down, so the user sees what the

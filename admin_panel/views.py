@@ -1612,6 +1612,9 @@ def news_detail(request, slug: str):
     from .landing_links import unlink_unpublished_landings
 
     shown = _weave_pictures(unlink_unpublished_landings(shown), post)
+    from .guides import weave_guide_forms
+
+    shown = weave_guide_forms(shown, request, source=f"news:{post.slug}")
     teased = unlink_unpublished_landings(teased)
 
     return render(request, "news_reader.html", {

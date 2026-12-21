@@ -1,0 +1,94 @@
+{% extends "admin/hub/gx_base.html" %}
+{% load i18n humanize %}
+
+{% comment %}
+GUIDES (Ian, 18 Dec 2026). Each guide's PDF at a fixed address, the words on
+its sign-up form, its ActiveCampaign tag, and who has signed up. A new PDF
+replaces the old one behind the same address. View: admin_panel.guide_views.
+{% endcomment %}
+
+{% block gx_crumbs %}<li><a href="{% url 'admin:hq_home' %}">HQ</a></li>{% endblock %}
+{% block gx_kicker %}HQ &middot; {% translate "Guides" %}{% endblock %}
+{% block gx_title %}{% translate "Guides and" %} <em>{% translate "who asked for them" %}</em>{% endblock %}
+{% block gx_lead %}{% translate "A PDF at an address that never changes, and the form that sends it. Swap the file whenever it changes; the link in the email keeps working. Kept out of Google and out of the sitemap." %}{% endblock %}
+
+{% block gx_board %}
+<div class="gx-score"><b>{{ guides|length }}</b><span>{% translate "Guides" %}</span></div>
+<div class="gx-score"><b>{{ total|intcomma }}</b><span>{% translate "Sign-ups" %}</span></div>
+<div class="gx-score"><b>{{ waiting|intcomma }}</b><span>{% if configured %}{% translate "Waiting to send" %}{% else %}{% translate "Kept until ActiveCampaign is connected" %}{% endif %}</span></div>
+{% endblock %}
+
+{% block gx_body %}
+<section class="gx-sheet">
+  <div class="gx-pane">
+    {% if not configured %}
+    <div class="gx-card" style="margin-bottom:22px">
+      <p class="gx-label">{% translate "ActiveCampaign is not connected" %}</p>
+      <p>{% translate "Sign-ups are saved here and sent the moment it is. On the server, add ACTIVECAMPAIGN_URL and ACTIVECAMPAIGN_KEY to .env (ActiveCampaign > Settings > Developer). Optional: ACTIVECAMPAIGN_LIST (default: Good Tip footy fans / waiting list) and ACTIVECAMPAIGN_COMP_FIELD, the custom field for the tipping-comp question; without it the answer goes on as a tag, runs-a-comp-yes or runs-a-comp-no." %}</p>
+    </div>
+    {% elif waiting %}
+    <form method="post" action="{% url 'admin:hq_guides_retry' %}" style="margin-bottom:22px">{% csrf_token %}<button type="submit" class="gx-btn is-lime">{% blocktranslate count n=waiting %}Send {{ n }} waiting sign-up now{% plural %}Send {{ n }} waiting sign-ups now{% endblocktranslate %}</button></form>
+    {% endif %}
+
+    <div class="gx-split">
+      <div class="gx-stack">
+        {% for g in guides %}
+        <form method="post" action="{% url 'admin:hq_guides_save' g.id %}" enctype="multipart/form-data" class="gx-card gx-form">
+          {% csrf_token %}
+          <div class="full gx-h"><h2>{{ g.title }}</h2>
+            <p><a href="{{ site }}{% url 'guide_file' g.slug %}" target="_blank" rel="noopener">{{ site }}/guides/{{ g.slug }}/</a>
+            {% if g.file %}&middot; {% translate "file updated" %} {{ g.file_updated_at|date:"j M Y, g:i a" }}{% else %}&middot; <b>{% translate "no PDF yet — the address shows Not found until one is uploaded" %}</b>{% endif %}</p>
+            <p>{% blocktranslate count n=g.n %}{{ n }} sign-up{% plural %}{{ n }} sign-ups{% endblocktranslate %}{% if g.waiting %} &middot; {{ g.waiting }} {% translate "not sent yet" %}{% endif %}{% if g.failing %} &middot; <b>{{ g.failing }} {% translate "failing" %}</b>{% endif %}
+            {% if g.n %}&middot; <a href="{% url 'admin:hq_guides_export' %}?guide={{ g.slug }}">{% translate "Download CSV" %}</a>{% endif %}</p>
+          </div>
+          <label class="full">{% translate "Replace the PDF" %}<input type="file" name="file" accept="application/pdf,.pdf"><small>{% translate "Same address, new file. Up to 40 MB." %}</small></label>
+          <label>{% translate "Title" %}<input type="text" name="title" value="{{ g.title }}" required maxlength="160"></label>
+          <label>{% translate "ActiveCampaign tag" %}<input type="text" name="ac_tag" value="{{ g.ac_tag }}" required maxlength="120" spellcheck="false"><small>{% translate "The tag starts the email with the download link." %}</small></label>
+          <label class="full">{% translate "Saved as" %}<input type="text" name="file_name" value="{{ g.file_name }}" maxlength="200"><small>{% translate "The file name people see when they save it." %}</small></label>
+          <label class="full">{% translate "Form heading" %}<input type="text" name="heading" value="{{ g.heading }}" maxlength="160"></label>
+          <label class="full">{% translate "Form text" %}<textarea name="blurb" rows="3">{{ g.blurb }}</textarea></label>
+          <label>{% translate "Button" %}<input type="text" name="button_label" value="{{ g.button_label }}" maxlength="60"></label>
+          <label>{% translate "Thank-you message" %}<input type="text" name="thanks" value="{{ g.thanks }}" maxlength="300" placeholder="{{ g.thanks_message }}"></label>
+          <label class="full gx-check"><input type="checkbox" name="form_on" value="1"{% if g.form_on %} checked{% endif %}> {% translate "Form showing" %} <small>&mdash; {% blocktranslate with s=g.slug t=g.ac_tag %}where a story says [[guide:{{ s }}]], or has a callout box linked with utm_campaign={{ t }}{% endblocktranslate %}</small></label>
+          <label class="full gx-check"><input type="checkbox" name="on_coming_soon" value="1"{% if g.on_coming_soon %} checked{% endif %}> {% translate "Also on the coming-soon page (one guide at a time)" %}</label>
+          <div class="full"><button type="submit" class="gx-btn is-lime">{% translate "Save" %}</button></div>
+        </form>
+        {% empty %}
+        <div class="gx-empty"><b>{% translate "No guides yet" %}</b></div>
+        {% endfor %}
+
+        <div class="gx-card">
+          <div class="gx-h"><h2>{% translate "Latest sign-ups" %}</h2>{% if total %}<p><a href="{% url 'admin:hq_guides_export' %}">{% translate "Download all as CSV" %}</a></p>{% endif %}</div>
+          {% for s in recent %}
+          <div class="gx-redir-foot" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 0;border-top:1px solid rgba(0,0,0,.08)">
+            <b>{{ s.email }}</b>{% if s.first_name %}<span>{{ s.first_name }}</span>{% endif %}
+            <small>{{ s.guide.title }} &middot; {{ s.created_at|naturaltime }}{% if s.runs_comp %} &middot; {% translate "runs a comp" %}: {{ s.get_runs_comp_display }}{% endif %}{% if s.source %} &middot; {{ s.source }}{% endif %}</small>
+            {% if s.synced_at %}<span class="gx-pill is-ok"><i></i>{% translate "In ActiveCampaign" %}</span>
+            {% elif s.last_error %}<span class="gx-pill" title="{{ s.last_error }}"><i></i>{% translate "Failed, will retry" %}</span>
+            {% else %}<span class="gx-pill"><i></i>{% translate "Waiting" %}</span>{% endif %}
+          </div>
+          {% empty %}
+          <p>{% translate "Nobody yet." %}</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="gx-card is-dark">
+        <p class="gx-label">{% translate "Add a guide" %}</p>
+        <form method="post" action="{% url 'admin:hq_guides_new' %}" enctype="multipart/form-data" class="gx-form">
+          {% csrf_token %}
+          <label class="full">{% translate "Title" %}<input type="text" name="title" required maxlength="160" placeholder="AFL signings field guide"></label>
+          <label class="full">{% translate "Address" %}<input type="text" name="slug" maxlength="80" spellcheck="false" placeholder="afl-signings"><small>{% translate "goodtip.com.au/guides/<this>/. It never changes once made." %}</small></label>
+          <label class="full">{% translate "ActiveCampaign tag" %}<input type="text" name="ac_tag" required maxlength="120" spellcheck="false" placeholder="afl-signings-guide"></label>
+          <label class="full">{% translate "PDF" %}<input type="file" name="file" accept="application/pdf,.pdf"></label>
+          <label class="full">{% translate "Form heading" %}<input type="text" name="heading" maxlength="160"></label>
+          <label class="full">{% translate "Form text" %}<textarea name="blurb" rows="3"></textarea></label>
+          <input type="hidden" name="button_label" value="Send me the guide">
+          <label class="full gx-check"><input type="checkbox" name="form_on" value="1"> {% translate "Show the form now" %}</label>
+          <div class="full"><button type="submit" class="gx-btn is-lime">{% translate "Add guide" %}</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

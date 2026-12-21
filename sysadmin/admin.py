@@ -420,6 +420,7 @@ def _get_urls():
     from admin_panel import views as manage_views
     from admin_panel import landing_views
     from admin_panel import search_views
+    from admin_panel import guide_views
 
     from . import (
         custom_pricing_views, database_views, hub_views, media_views, org_admin_views, plan_admin_views,
@@ -623,6 +624,11 @@ def _get_urls():
         path("search/watch/<int:kw_id>/remove/", admin.site.admin_view(search_views.search_watch_remove),
              name="hq_search_unwatch"),
         path("search/refresh/", admin.site.admin_view(search_views.search_refresh), name="hq_search_refresh"),
+        path("guides/", admin.site.admin_view(guide_views.guides_list), name="hq_guides"),
+        path("guides/new/", admin.site.admin_view(guide_views.guide_new), name="hq_guides_new"),
+        path("guides/retry/", admin.site.admin_view(guide_views.guide_retry), name="hq_guides_retry"),
+        path("guides/export/", admin.site.admin_view(guide_views.guide_export), name="hq_guides_export"),
+        path("guides/<int:guide_id>/", admin.site.admin_view(guide_views.guide_save), name="hq_guides_save"),
         path("redirects/", admin.site.admin_view(manage_views.redirects_list),
              name="hq_redirects"),
         path("redirects/save/", admin.site.admin_view(manage_views.redirect_save),

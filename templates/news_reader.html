@@ -30,7 +30,7 @@ gradient over the whole article.
   {% include "partials/_motion.html" %}
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   {% include "partials/_avatar_fallback.html" %}
-  <title>{{ post.meta_title|default:post.title }} &middot; GoodTip</title>
+  {% with t=post.meta_title|default:post.title %}<title>{{ t }}{% if "Good Tip" not in t and "GoodTip" not in t %} &middot; GoodTip{% endif %}</title>{% endwith %}
   <meta name="description" content="{{ post.meta_description|default:post.excerpt|default:post.title|truncatechars:150 }}">
   <script>document.documentElement.className = document.documentElement.className.replace('no-js','js');</script>
   {% include "partials/_favicon.html" %}
@@ -41,6 +41,7 @@ gradient over the whole article.
   <script src="{% static 'js/gt-ui.js' %}" defer></script>
   <script src="{% static 'js/gt-scenes.js' %}" defer></script>
   <script src="{% static 'js/gt-share.js' %}" defer></script>
+  <script src="{% static 'js/gt-forms.js' %}" defer></script>
   <script src="{% static 'js/gt-slides.js' %}" defer></script>
   {% include "partials/_news_og.html" %}
   {% include "partials/_analytics.html" %}

@@ -32958,3 +32958,42 @@ main .faqx-head .faqx-tag {
 .news-paging .np-link:hover { filter: brightness(1.15); }
 .news-paging .np-link.is-off { opacity: .32; }
 .news-paging .np-count { font-size: 13px; font-weight: 700; opacity: .75; }
+
+/* ---- Guide sign-up form (Ian, 18 Dec 2026): partials/_guide_form.html ---- */
+.gd-card { position: relative; margin: 32px 0; padding: clamp(22px, 3.4vw, 34px); border-radius: 18px;
+  background: #CFF93A; color: #072F1E; overflow: hidden; }
+.gd-card .gd-mark { display: inline-block; font: 900 22px/1 "Barlow Condensed", Archivo, Arial, sans-serif;
+  text-transform: uppercase; letter-spacing: .01em; margin-bottom: 10px; }
+.gd-card .gd-mark i { font-style: normal; color: #2A7337; }
+.gd-card h3.gd-h { font: 400 clamp(22px, 2.6vw, 28px)/1.15 "Archivo Black", Archivo, Arial, sans-serif; margin: 0 0 8px; color: #072F1E; }
+.gd-card .gd-blurb { margin: 0 0 18px; font-size: 16px; line-height: 1.55; max-width: 60ch; }
+.gd-form { display: grid; gap: 14px; }
+.gd-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.gd-f { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
+.gd-f b, .gd-tick b { color: #8A1245; font-weight: 700; }
+.gd-f input { width: 100%; min-height: 48px; border: 0; border-radius: 10px; padding: 0 14px; font: inherit; font-weight: 400;
+  font-size: 16px; background: #fff; color: #072F1E; box-shadow: inset 0 0 0 1.5px #072F1E33; }
+.gd-f input:focus { outline: 3px solid #072F1E; outline-offset: 1px; }
+.gd-yn { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.gd-yn legend { padding: 0; margin-bottom: 8px; font-weight: 600; font-size: 14px; width: 100%; }
+.gd-yn legend small { font-weight: 400; opacity: .75; font-size: inherit; }
+.gd-yn label { position: relative; }
+.gd-yn input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.gd-yn span { display: grid; place-items: center; min-width: 76px; min-height: 44px; padding: 0 18px; border-radius: 999px;
+  background: #fff; font-weight: 700; font-size: 15px; box-shadow: inset 0 0 0 1.5px #072F1E33; }
+.gd-yn input:checked + span { background: #072F1E; color: #CFF93A; box-shadow: none; }
+.gd-yn input:focus-visible + span { outline: 3px solid #072F1E; outline-offset: 2px; }
+.gd-tick { display: flex; gap: 11px; align-items: flex-start; font-weight: 600; font-size: 15px; cursor: pointer; }
+.gd-tick input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: #072F1E; }
+.gd-go { justify-self: start; min-height: 50px; border: 0; border-radius: 999px; padding: 0 26px; background: #072F1E; color: #CFF93A;
+  font: 800 16px Archivo, Arial, sans-serif; cursor: pointer; }
+.gd-go:hover { filter: brightness(1.2); }
+.gd-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.gd-card .gtf-done { position: static; opacity: 1; transform: none; text-align: left; padding: 6px 0 0; background: none; }
+.gd-card .gtf-done h3 { font: 400 22px "Archivo Black", Archivo, Arial, sans-serif; margin: 10px 0 4px; color: #072F1E; }
+.gd-card .gtf-done p { margin: 0; font-size: 16px; }
+.rd-prose .gd-card a { color: inherit; }
+@media (max-width: 600px) { .gd-row { grid-template-columns: minmax(0, 1fr); } .gd-go { justify-self: stretch; } }
+/* On the coming-soon page: a band of its own after the waiting list. */
+.tr-guide { padding: clamp(40px, 6vw, 80px) max(5vw, 16px); background: #072F1E; }
+.tr-guide .gd-card { max-width: 860px; margin: 0 auto; }

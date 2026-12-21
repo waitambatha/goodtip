@@ -328,6 +328,10 @@ HQ_SCREENS = [
            "Pages for ads and search, built from a template. Sample words "
            "already in place, every section switchable.",
            "ic-f-pages", TEAL, "admin:hq_landing", "landing.edit"),
+    Screen("guides", "Guides",
+           "Downloadable guides at a fixed address, their sign-up form, and "
+           "who has asked for them. Sent on to ActiveCampaign.",
+           "ic-f-pages", TEAL, "admin:hq_guides", "landing.edit"),
     Screen("search", "Search",
            "What people type into Google to find the site, clicks and "
            "positions, and which pages are indexed.",

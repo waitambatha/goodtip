@@ -1,0 +1,136 @@
+"""HQ > Guides (Ian, 18 Dec 2026): each guide's PDF, words and
+ActiveCampaign tag, and who has signed up. Uploading a new PDF swaps it behind
+the same /guides/<slug>/ address. Public side: admin_panel.guides."""
+import csv
+
+from django.contrib import messages
+from django.db.models import Count, Q
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect
+from django.utils import timezone
+from django.utils.text import slugify
+from django.views.decorators.http import require_POST
+
+from sysadmin.guards import requires
+
+from . import activecampaign
+from .models import Guide, GuideSignup
+from .views import _hq_page
+
+MAX_PDF = 40 * 1024 * 1024
+TEXT_FIELDS = ("title", "heading", "blurb", "button_label", "thanks", "file_name")
+
+
+@requires("landing.edit")
+def guides_list(request):
+    guides = Guide.objects.annotate(
+        n=Count("signups"),
+        waiting=Count("signups", filter=Q(signups__synced_at__isnull=True)),
+        failing=Count("signups", filter=Q(signups__synced_at__isnull=True) & ~Q(signups__last_error="")),
+    )
+    recent = GuideSignup.objects.select_related("guide")[:100]
+    return _hq_page(request, "admin/hub/hq/guides.html", {
+        "title": "Guides", "guides": guides, "recent": recent,
+        "total": GuideSignup.objects.count(),
+        "waiting": GuideSignup.objects.filter(synced_at__isnull=True).count(),
+        "configured": activecampaign.is_configured(),
+        "site": request.build_absolute_uri("/").rstrip("/"),
+    })
+
+
+def _apply(request, guide: Guide) -> str:
+    """Copy the form onto `guide`; returns an error, or ""."""
+    for f in TEXT_FIELDS:
+        if f in request.POST:
+            setattr(guide, f, request.POST.get(f, "").strip()[: Guide._meta.get_field(f).max_length or 2000])
+    if "ac_tag" in request.POST:
+        guide.ac_tag = slugify(request.POST.get("ac_tag", ""))[:120]
+    guide.form_on = request.POST.get("form_on") == "1"
+    guide.on_coming_soon = request.POST.get("on_coming_soon") == "1"
+    if not guide.title or not guide.ac_tag:
+        return "A guide needs a title and an ActiveCampaign tag."
+    pdf = request.FILES.get("file")
+    if pdf:
+        head = pdf.read(5)
+        pdf.seek(0)
+        if head != b"%PDF-":
+            return "That file is not a PDF."
+        if pdf.size > MAX_PDF:
+            return "That PDF is over 40 MB."
+        old = guide.file.name if guide.file else ""
+        guide.file.save(f"{guide.slug}.pdf", pdf, save=False)
+        guide.file_updated_at = timezone.now()
+        if not guide.file_name:
+            guide.file_name = pdf.name[:200]
+        if old and old != guide.file.name:
+            guide.file.storage.delete(old)
+    return ""
+
+
+@require_POST
+@requires("landing.edit")
+def guide_save(request, guide_id: int):
+    guide = get_object_or_404(Guide, pk=guide_id)
+    error = _apply(request, guide)
+    if error:
+        messages.error(request, error)
+    else:
+        if guide.on_coming_soon:
+            Guide.objects.exclude(pk=guide.pk).update(on_coming_soon=False)
+        guide.save()
+        messages.success(request, f"Saved {guide.title}.")
+    return redirect("admin:hq_guides")
+
+
+@require_POST
+@requires("landing.edit")
+def guide_new(request):
+    slug = slugify(request.POST.get("slug") or request.POST.get("title") or "")[:80]
+    if not slug or Guide.objects.filter(slug=slug).exists():
+        messages.error(request, "Pick an address that no other guide uses.")
+        return redirect("admin:hq_guides")
+    guide = Guide(slug=slug, form_on=False)
+    error = _apply(request, guide)
+    if error:
+        messages.error(request, error)
+        return redirect("admin:hq_guides")
+    if guide.on_coming_soon:
+        Guide.objects.update(on_coming_soon=False)
+    guide.save()
+    messages.success(request, f"Added {guide.title}. Its PDF lives at /guides/{guide.slug}/.")
+    return redirect("admin:hq_guides")
+
+
+@require_POST
+@requires("landing.edit")
+def guide_retry(request):
+    """Send every waiting sign-up again now, failures included."""
+    if not activecampaign.is_configured():
+        messages.error(request, "ActiveCampaign is not connected yet.")
+        return redirect("admin:hq_guides")
+    GuideSignup.objects.filter(synced_at__isnull=True).update(next_try_at=None, attempts=0)
+    sent, failed = activecampaign.send_due()
+    if failed:
+        messages.error(request, f"{sent} sent, {failed} still failing. The reason is on each row.")
+    else:
+        messages.success(request, f"{sent} sent to ActiveCampaign.")
+    return redirect("admin:hq_guides")
+
+
+@requires("landing.edit")
+def guide_export(request):
+    rows = GuideSignup.objects.select_related("guide")
+    slug = request.GET.get("guide")
+    if slug:
+        rows = rows.filter(guide__slug=slug)
+    resp = HttpResponse(content_type="text/csv")
+    resp["Content-Disposition"] = f'attachment; filename="guide-signups{"-" + slug if slug else ""}.csv"'
+    w = csv.writer(resp)
+    w.writerow(["Signed up", "Guide", "Email", "First name", "Runs a tipping comp", "Where", "Sent to ActiveCampaign"])
+    for s in rows:
+        w.writerow([
+            timezone.localtime(s.created_at).strftime("%Y-%m-%d %H:%M"), s.guide.title, s.email, s.first_name,
+            s.get_runs_comp_display() if s.runs_comp else "", s.source,
+            timezone.localtime(s.synced_at).strftime("%Y-%m-%d %H:%M") if s.synced_at else "",
+        ])
+    return resp

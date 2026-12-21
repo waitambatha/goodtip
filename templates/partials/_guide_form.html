@@ -1,0 +1,37 @@
+{% comment %}
+THE GUIDE SIGN-UP FORM (Ian, 18 Dec 2026). One form for every guide; each
+guide brings its own words and ActiveCampaign tag. Placed by
+admin_panel.guides (a story's [[guide:slug]] or its .gt-callout box, and the
+coming-soon page). Submits in place through gt-forms.js (data-ajax); without
+script it posts and comes back with ?guide_thanks=<slug>.
+{% endcomment %}
+<aside class="gd-card" id="guide-{{ guide.slug }}" data-form-shell aria-labelledby="gd-h-{{ guide.slug }}">
+  <div class="gd-head">
+    <span class="gd-mark" aria-hidden="true">Good<i>Tip.</i></span>
+    <h3 class="gd-h" id="gd-h-{{ guide.slug }}">{{ guide.heading|default:guide.title }}</h3>
+    {% if guide.blurb %}<p class="gd-blurb">{{ guide.blurb }}</p>{% endif %}
+  </div>
+  {% if state == "thanks" %}
+  <div class="gtf-done on" role="status"><span class="gtf-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span><h3>You&rsquo;re in.</h3><p>{{ guide.thanks_message }}</p></div>
+  {% else %}
+  <form class="gd-form" method="post" action="{% url 'guide_signup' guide.slug %}" data-ajax data-busy="Sending" data-return-after="86400000">
+    {% csrf_token %}
+    {% if state == "error" %}<p class="gtf-error" data-form-error role="alert">That didn&rsquo;t go through. Check your email address and the tick box, then try again.</p>{% endif %}
+    <input type="hidden" name="source" value="{{ source }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    {% for k, v in utm.items %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    <div class="gd-hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="gd-row">
+      <label class="gd-f"><span>Email <b aria-hidden="true">*</b></span><input type="email" name="email" required autocomplete="email" maxlength="254" placeholder="you@example.com"></label>
+      <label class="gd-f"><span>First name</span><input type="text" name="first_name" autocomplete="given-name" maxlength="80"></label>
+    </div>
+    <fieldset class="gd-yn">
+      <legend>Do you run a tipping comp at work or a club? <small>(optional)</small></legend>
+      <label><input type="radio" name="runs_comp" value="yes"><span>Yes</span></label>
+      <label><input type="radio" name="runs_comp" value="no"><span>No</span></label>
+    </fieldset>
+    <label class="gd-tick"><input type="checkbox" name="consent" value="yes" required><span>{{ consent }} <b aria-hidden="true">*</b></span></label>
+    <button type="submit" class="gd-go">{{ guide.button_label }}</button>
+  </form>
+  {% endif %}
+</aside>

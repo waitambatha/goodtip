@@ -78,6 +78,7 @@ HOLDING_SHOWCASES = (
 # public/base.html to wear the stripped lockdown nav rather than the site's
 # full menu — the one way out of a real page is back to the trailer, not
 # sideways into News while actually looking at Pricing.
+GUIDES_PREFIX = "/guides/"
 HOLDING_REAL_PAGES = ("/about/", "/terms/", "/privacy/", "/pricing/", "/news/", "/go/", "/footy-tipping/", "/sitemap.xml")
 # "/sitemap.xml" (Ian, 17 Dec 2026): the map of what IS public while the
 # trailer stands in front of the site, so it lists only those pages (see
@@ -262,6 +263,12 @@ class StagingGateMiddleware:
         if is_live_landing(request.path) and request.method in ("GET", "HEAD"):
             return self.get_response(request)
         if request.path.startswith("/landing-pdf/") and request.method == "POST":
+            return self.get_response(request)
+        # A guide's PDF and its sign-up form (Ian, 18 Dec 2026): the emailed
+        # download link and the form on the coming-soon page work for everyone.
+        # Not in HOLDING_REAL_PAGES on purpose: that is also the sitemap's
+        # list, and the PDF stays out of the sitemap.
+        if request.path.startswith(GUIDES_PREFIX):
             return self.get_response(request)
         if request.method in ("GET", "HEAD") and _is_missing(request.path_info):
             return self.get_response(request)

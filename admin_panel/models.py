@@ -1167,3 +1167,78 @@ class SearchSyncRun(models.Model):
 
     class Meta:
         ordering = ["-started_at"]
+
+
+# ---------------------------------------------------------------------------
+# Guides (Ian, 18 Dec 2026): a downloadable PDF at an address that never
+# changes, and the sign-up form that sends it.
+# ---------------------------------------------------------------------------
+
+class Guide(models.Model):
+    """A printable guide, such as the NRL signings field guide.
+
+    The PDF is served at /guides/<slug>/, always the same address, so the file
+    can be swapped in HQ as things change without breaking the link in the
+    ActiveCampaign email. That address is kept out of Google (X-Robots-Tag:
+    noindex) and out of the sitemap.
+
+    The form is reusable: each guide carries its own ActiveCampaign tag, and
+    the tag is what starts the email with the download link. It appears where
+    a story says [[guide:<slug>]], in place of a .gt-callout box whose link is
+    tagged utm_campaign=<tag>, and on the coming-soon page when on_coming_soon.
+    """
+
+    slug = models.SlugField(max_length=80, unique=True,
+                            help_text="The address: goodtip.com.au/guides/<slug>/")
+    title = models.CharField(max_length=160)
+    file = models.FileField(upload_to="guides/", blank=True)
+    file_name = models.CharField(max_length=200, blank=True,
+                                 help_text="The name the download is saved under.")
+    file_updated_at = models.DateTimeField(null=True, blank=True)
+    ac_tag = models.CharField("ActiveCampaign tag", max_length=120)
+    heading = models.CharField(max_length=160, blank=True)
+    blurb = models.TextField(blank=True)
+    button_label = models.CharField(max_length=60, default="Send me the guide")
+    thanks = models.CharField(max_length=300, blank=True)
+    form_on = models.BooleanField("Form showing", default=True)
+    on_coming_soon = models.BooleanField(default=False)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def thanks_message(self):
+        return self.thanks or f"Thanks! Your {self.title} is on its way to your inbox."
+
+
+class GuideSignup(models.Model):
+    """One sign-up from a guide form. Kept here first, then sent to
+    ActiveCampaign; a send that fails is tried again by sync_guide_signups,
+    so nobody is lost to a slow API or a key not yet set."""
+
+    COMP_CHOICES = [("", "No answer"), ("yes", "Yes"), ("no", "No")]
+
+    guide = models.ForeignKey(Guide, on_delete=models.CASCADE, related_name="signups")
+    email = models.EmailField()
+    first_name = models.CharField(max_length=80, blank=True)
+    runs_comp = models.CharField(max_length=3, choices=COMP_CHOICES, blank=True)
+    consent_text = models.CharField(max_length=200)
+    source = models.CharField(max_length=200, blank=True)
+    utm = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    ac_contact_id = models.CharField(max_length=40, blank=True)
+    synced_at = models.DateTimeField(null=True, blank=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_try_at = models.DateTimeField(null=True, blank=True)
+    last_error = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["synced_at", "next_try_at"])]
+
+    def __str__(self):
+        return self.email

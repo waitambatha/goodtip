@@ -42,6 +42,9 @@ JOBS = [
     # Once a day in practice (it throttles itself), and a no-op until Search
     # Console is set up. See admin_panel.search_console.
     ("sync_search_console", "search terms and index status from Google"),
+    # Guide sign-ups the form could not send straight away (Ian, 18 Dec 2026).
+    # A no-op until ActiveCampaign is set up. See admin_panel.activecampaign.
+    ("sync_guide_signups", "guide sign-ups to ActiveCampaign"),
 ]
 
 

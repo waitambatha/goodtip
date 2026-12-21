@@ -352,6 +352,20 @@ GSC_CREDENTIALS_FILE = os.environ.get("GSC_CREDENTIALS_FILE", "")
 GSC_SITE = os.environ.get("GSC_SITE", "sc-domain:goodtip.com.au")
 GSC_PUBLIC_ORIGIN = os.environ.get("GSC_PUBLIC_ORIGIN", "https://goodtip.com.au")
 
+# ActiveCampaign (Ian, 18 Dec 2026): the guide sign-up form adds the contact
+# to a list and tags them; the tag starts the email with the download link.
+# Account URL and API key come from ActiveCampaign > Settings > Developer and
+# live in .env only. Until both are set, sign-ups are kept here and sent the
+# moment they are (sync_guide_signups, inside run_due_jobs).
+ACTIVECAMPAIGN_URL = os.environ.get("ACTIVECAMPAIGN_URL", "").rstrip("/")
+ACTIVECAMPAIGN_KEY = os.environ.get("ACTIVECAMPAIGN_KEY", "")
+# The list, by its exact name or its numeric id.
+ACTIVECAMPAIGN_LIST = os.environ.get("ACTIVECAMPAIGN_LIST", "Good Tip footy fans / waiting list")
+# The custom field for "Do you run a tipping comp at work or a club?", by its
+# title, personalisation tag or id. Blank: the answer goes on as a tag instead
+# (runs-a-comp-yes / runs-a-comp-no).
+ACTIVECAMPAIGN_COMP_FIELD = os.environ.get("ACTIVECAMPAIGN_COMP_FIELD", "")
+
 # Absolute base URL used in outbound email links. Defaults per environment so a
 # staging invite cannot hand someone a link into production, which would look
 # like it worked right up until they acted on live data.

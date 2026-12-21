@@ -251,6 +251,7 @@ def hq_hub(request):
         "seo": {"big": safe(lambda: PageSEO.objects.count(), 0), "unit": "pages tuned",
                 "line": "Titles, descriptions and share images", "sub": ""},
         "search": _search_card(safe),
+        "guides": _guides_card(safe),
         "redirects": {"big": safe(lambda: Redirect.objects.count(), 0), "unit": "redirects",
                       "line": "Old addresses still landing somewhere", "sub": ""},
         "sync": {"big": ("OK" if last_sync and last_sync.ok else "Check" if last_sync else "—"), "unit": "last fixture sync",
@@ -267,6 +268,18 @@ def hq_hub(request):
         cards=cards, open_enquiries=open_enq, last_sync=last_sync,
         page_edits=stats["pages"]["big"], redirects=stats["redirects"]["big"],
     ))
+
+
+def _guides_card(safe):
+    from admin_panel import activecampaign
+    from admin_panel.models import GuideSignup
+
+    n = safe(lambda: GuideSignup.objects.count(), 0)
+    waiting = safe(lambda: GuideSignup.objects.filter(synced_at__isnull=True).count(), 0)
+    line = ("Sent on to ActiveCampaign" if activecampaign.is_configured()
+            else "Kept here until ActiveCampaign is connected")
+    return {"big": n, "unit": "guide sign-ups", "line": line,
+            "sub": f"{waiting} waiting" if waiting else "", "hot": bool(waiting and activecampaign.is_configured())}
 
 
 def _search_card(safe):

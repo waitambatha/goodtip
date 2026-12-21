@@ -1790,6 +1790,8 @@ def coming_soon_view(request):
             return json_ok("launch") if locked_in else json_error(error)
     from goodtip.staging_gate import HOLDING_REAL_PAGES, is_holding_visitor
 
+    from admin_panel.guides import coming_soon_form as guide_form_html
+
     from . import waitlist
     from .trailer import TRAILER_CHAPTERS, TRAILER_HERO_CLIPS, TRAILER_PEEKS
 
@@ -1807,6 +1809,8 @@ def coming_soon_view(request):
         "wl_member": waitlist.current_member(request),
         # The real pages are only offered to people who can open them.
         "can_open_pages": not is_holding_visitor(request),
+        # Ian, 18 Dec 2026: the guide form, when a guide is set to show here.
+        "guide_form": guide_form_html(request),
         "locked_in": locked_in,
         "error": error,
         "chapters": TRAILER_CHAPTERS,
