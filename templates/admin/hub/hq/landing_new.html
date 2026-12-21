@@ -2,59 +2,123 @@
 {% load static %}
 
 {% comment %}
-New landing page: a name, and which template to start from. The template's
+New landing page: which template to start from, and a name. The template's
 sample words are copied into the page, so the editor opens on something that
 already reads as a finished page. View: admin_panel.landing_views.landing_new.
+
+22 Dec 2026 (client: "it's looking horrible ... make it speak to what is being
+done"): one white sheet, two sides. Left, the four templates as cards, each
+with a small drawing of the page's shape. Right, "Your new page": the picked
+template and its sections, the name (with the address it will get, as you
+type), keyword, audience, the optional story to build from, and Create.
 {% endcomment %}
 
-{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/gt-landing-admin.css' %}">{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/gt-blog-editor.css' %}"><link rel="stylesheet" href="{% static 'css/gt-landing-admin.css' %}">{% endblock %}
 {% block gx_crumbs %}<li><a href="{% url 'admin:hq_home' %}">HQ</a></li><li><a href="{% url 'admin:hq_landing' %}">Landing pages</a></li>{% endblock %}
-{% block gx_kicker %}Landing pages &middot; new{% endblock %}
-{% block gx_title %}Pick a <em>template</em>{% endblock %}
-{% block gx_lead %}Each one comes with sample words in place. Everything can be changed afterwards, and sections can be switched off or added.{% endblock %}
+{% block gx_title %}New landing page{% endblock %}
 
 {% block gx_body %}
-<form method="post" class="lpa-new">
-  {% csrf_token %}
-  <section class="gx-sheet">
-    <div class="gx-pane">
-      <div class="lpa-tpls" role="radiogroup" aria-label="Template">
+<section class="gx-sheet gx-bed lpn-sheet">
+  <form method="post" class="lpn lpa-new" data-lpn>
+    {% csrf_token %}
+
+    {# ---- 1. the template ---- #}
+    <div class="lpn-pick">
+      <header class="lpn-head">
+        <span class="lpn-step">1</span>
+        <div><h2>Pick a template</h2><p>Each one arrives with sample words in place. Sections can be switched off, moved or added later.</p></div>
+      </header>
+      <div class="lpn-tpls" role="radiogroup" aria-label="Template">
         {% for t in templates %}
-        <label class="lpa-tplcard">
-          <input type="radio" name="template" value="{{ t.key }}" required{% if picked == t.key or not picked and forloop.first %} checked{% endif %}>
-          <span class="lpa-tplname">{{ t.label }}</span>
-          <span class="lpa-tplblurb">{{ t.blurb }}</span>
-          <span class="lpa-tplbest"><b>Best for</b> {{ t.best_for }}</span>
-          <ol class="lpa-tplsecs">{% for s in t.section_labels %}<li>{{ s }}</li>{% endfor %}</ol>
+        <label class="lpn-tpl">
+          <input type="radio" name="template" value="{{ t.key }}" required data-lpn-tpl
+                 data-label="{{ t.label }}"{% if picked == t.key or not picked and forloop.first %} checked{% endif %}>
+          <span class="lpn-shape" aria-hidden="true">
+            {% for type, label in t.shape|slice:":9" %}<i class="wf t-{{ type }}"></i>{% endfor %}
+          </span>
+          <span class="lpn-tpl-copy">
+            <span class="lpn-tpl-name">{{ t.label }}<i class="lpn-tick" aria-hidden="true"></i></span>
+            <span class="lpn-tpl-blurb">{{ t.blurb }}</span>
+            <span class="lpn-tpl-best"><b>Best for</b>{{ t.best_for }}</span>
+            <span class="lpn-tpl-n">{{ t.section_labels|length }} sections</span>
+          </span>
+          <template data-lpn-secs="{{ t.key }}"><ol>{% for s in t.section_labels %}<li>{{ s }}</li>{% endfor %}</ol></template>
         </label>
         {% endfor %}
       </div>
     </div>
-  </section>
 
-  <section class="gx-sheet" style="margin-top:22px">
-    <div class="gx-pane lpa-namerow">
+    {# ---- 2. the page ---- #}
+    <aside class="lpn-side">
+      <header class="lpn-head">
+        <span class="lpn-step">2</span>
+        <div><h2>Your new page</h2><p>It starts as a draft. Nobody sees it until you publish.</p></div>
+      </header>
+
+      <div class="lpn-chosen">
+        <small>Template</small>
+        <b data-lpn-chosen>&nbsp;</b>
+        <details class="lpn-secs">
+          <summary>What's on the page</summary>
+          <div data-lpn-seclist></div>
+        </details>
+      </div>
+
       <div class="fld">
         <label for="lp-name">Page name</label>
-        <input id="lp-name" type="text" name="name" value="{{ name }}" maxlength="160" placeholder="Workplaces, Google Ads, Feb">
-        <small class="fld-hint">For you and other admins. The address is made from it, and can be changed later.</small>
+        <input id="lp-name" type="text" name="name" value="{{ name }}" maxlength="160" placeholder="Workplaces, Google Ads, Feb" data-lpn-name>
+        <small class="fld-hint lpn-addr">Address: <code>goodtip.com.au/<span data-lpn-slug>…</span>/</code> <span class="lpa-muted">(can be changed later)</span></small>
       </div>
       <div class="fld">
-        <label for="lp-kw">Primary keyword</label>
-        <input id="lp-kw" type="text" name="primary_keyword" maxlength="120" placeholder="workplace footy tipping" value="{{ request.POST.primary_keyword }}">
-        <small class="fld-hint">The search this page is built for. Optional now, checked on the edit screen.</small>
+        <label for="lp-kw">Primary keyword <span class="lpa-muted">(optional)</span></label>
+        <input id="lp-kw" type="text" name="primary_keyword" maxlength="120" placeholder="workplace footy tipping" value="{{ keyword }}">
+        <small class="fld-hint">The search this page is built for. The editor checks it appears in the headline.</small>
       </div>
       <div class="fld">
-        <label for="lp-aud">Audience</label>
-        <select id="lp-aud" name="audience"><option value="">None</option>{% for a in audiences %}<option value="{{ a.pk }}">{{ a.name }}</option>{% endfor %}</select>
+        <label for="lp-aud">Audience <span class="lpa-muted">(optional)</span></label>
+        <select id="lp-aud" name="audience"><option value="">None</option>{% for a in audiences %}<option value="{{ a.pk }}"{% if audience_id == a.pk|stringformat:"s" %} selected{% endif %}>{{ a.name }}</option>{% endfor %}</select>
+        <small class="fld-hint">Lists the page on that audience's hub under /footy-tipping/.</small>
       </div>
-      {% if stories %}<div class="fld">
-        <label for="lp-story">Or build it from a News &amp; blog story</label>
-        <select id="lp-story" name="story"><option value="">No, start from the sample words</option>{% for st in stories %}<option value="{{ st.pk }}">{{ st.title }}{% if not st.is_published %} (draft){% endif %}</option>{% endfor %}</select>
-        <small class="fld-hint">Copies the story's words and picture into the page, and sends the story's old address here once the page is live.</small>
-      </div>{% endif %}
-      <button type="submit" class="gx-btn is-lime">Create page</button>
-    </div>
-  </section>
-</form>
+      {% if stories %}
+      <details class="lpn-story">
+        <summary>Build it from a News &amp; blog story instead</summary>
+        <div class="fld">
+          <select id="lp-story" name="story" aria-label="Story to build from"><option value="">No, start from the sample words</option>{% for st in stories %}<option value="{{ st.pk }}">{{ st.title }}{% if not st.is_published %} (draft){% endif %}</option>{% endfor %}</select>
+          <small class="fld-hint">Copies the story's words and picture into the page, and sends the story's old address here once the page is live. The name can be left blank: the story's title is used.</small>
+        </div>
+      </details>
+      {% endif %}
+
+      <div class="lpn-go">
+        <a class="gx-btn is-ghost" href="{% url 'admin:hq_landing' %}">Cancel</a>
+        <button type="submit" class="gx-btn is-lime">Create page <span aria-hidden="true">&rarr;</span></button>
+      </div>
+    </aside>
+  </form>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var form = document.querySelector('[data-lpn]');
+  if (!form) return;
+  var chosen = form.querySelector('[data-lpn-chosen]'), list = form.querySelector('[data-lpn-seclist]');
+  function pick() {
+    var r = form.querySelector('[data-lpn-tpl]:checked');
+    if (!r) return;
+    chosen.textContent = r.getAttribute('data-label');
+    var t = form.querySelector('template[data-lpn-secs="' + r.value + '"]');
+    list.innerHTML = t ? t.innerHTML : '';
+  }
+  form.querySelectorAll('[data-lpn-tpl]').forEach(function (r) { r.addEventListener('change', pick); });
+  pick();
+  var name = form.querySelector('[data-lpn-name]'), slug = form.querySelector('[data-lpn-slug]');
+  function addr() {
+    var s = (name.value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120);
+    slug.textContent = s || '…';
+  }
+  name.addEventListener('input', addr);
+  addr();
+});
+</script>
 {% endblock %}

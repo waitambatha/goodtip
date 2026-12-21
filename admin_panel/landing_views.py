@@ -127,14 +127,20 @@ def landing_new(request):
     return _hq_page(request, "admin/hub/hq/landing_new.html", {
         "title": "New landing page",
         "templates": [
-            {"key": k, **v, "section_labels": [landing.SECTION_TYPES[s["type"]]["label"]
-                                               for s in v["sections"] if s.get("on", True)]}
+            {"key": k, **v,
+             "section_labels": [landing.SECTION_TYPES[s["type"]]["label"]
+                                for s in v["sections"] if s.get("on", True)],
+             # (type, label) pairs: the picker draws each template's shape from them.
+             "shape": [(s["type"], landing.SECTION_TYPES[s["type"]]["label"])
+                       for s in v["sections"] if s.get("on", True)]}
             for k, v in landing.TEMPLATES.items()
         ],
         "audiences": Audience.objects.filter(is_active=True),
         "stories": stories,
         "picked": request.POST.get("template", ""),
         "name": request.POST.get("name", ""),
+        "keyword": request.POST.get("primary_keyword", ""),
+        "audience_id": request.POST.get("audience", ""),
     })
 
 
