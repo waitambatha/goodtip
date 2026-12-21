@@ -307,3 +307,4 @@ html:not(.gx-fill) .lpv-pane .lpv { height: calc(100vh - var(--gta-bar-h, 66px) 
 .lpv.is-busy .lpv-stage::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--gx-lime, #C8F135), transparent) 0 0 / 50% 100% no-repeat; animation: lpvBar 1s linear infinite; }
 @keyframes lpvBar { from { background-position: -50% 0; } to { background-position: 150% 0; } }
 @media (max-width: 760px) { .lpv-bar { flex-wrap: wrap; } .lpv-name { flex-basis: 100%; } }
+.lpe:has(> .gx-tabs .gx-tab[data-gx-tab="preview"][aria-selected="true"]) > .gx-tabs .gx-tabs-end { display: none; }
