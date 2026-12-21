@@ -35,14 +35,12 @@ admin_panel.landing.read_sections.
     <button type="button" class="gx-tab" role="tab" data-gx-tab="related">Related reading</button>
     <button type="button" class="gx-tab" role="tab" data-gx-tab="seo">Search &amp; social</button>
     <button type="button" class="gx-tab" role="tab" data-gx-tab="checks">Checks{% if warn_count %} <em class="lpe-warn">{{ warn_count }}</em>{% endif %}</button>
+    <button type="button" class="gx-tab lpe-pvtab" role="tab" data-gx-tab="preview"><svg aria-hidden="true"><use href="#ic-eye"/></svg>Preview</button>
     <div class="gx-tabs-end">
-      <button type="button" class="gx-btn is-ghost lpe-pvshow" data-lpe-pvtoggle hidden>Show preview</button>
-      <button type="button" class="gx-btn is-ghost" data-lpv-show data-lpv-from-live data-lpv-src="{% url 'admin:hq_landing_preview' page.pk %}" data-lpv-title="{{ page.name }}" data-lpv-url="{{ page.get_absolute_url }}"><svg aria-hidden="true"><use href="#ic-eye"/></svg>Full-screen preview</button>
-      <a class="gx-btn is-ghost" href="{{ page.get_absolute_url }}" target="_blank" rel="noopener">Open page <span aria-hidden="true">&#8599;</span></a>
+      <a class="gx-btn is-ghost" href="{{ page.get_absolute_url }}" target="_blank" rel="noopener">Open in new tab <span aria-hidden="true">&#8599;</span></a>
     </div>
   </div>
 
-  <div class="lpe-body" data-lpe-body>
 
   <form method="post" enctype="multipart/form-data" class="gq-saveform lpa-ed lpe-form" data-lpe-form>
     {% csrf_token %}
@@ -244,6 +242,12 @@ admin_panel.landing.read_sections.
       <ul class="lpa-checklist">{% for c in checks %}<li class="{% if c.ok %}is-ok{% else %}is-warn{% endif %}"><span aria-hidden="true">{% if c.ok %}&#10003;{% else %}!{% endif %}</span>{{ c.text }}</li>{% endfor %}</ul>
     </div>
 
+    {# ---- Preview: the whole sheet, with the unsaved words ---- #}
+    <div class="gx-pane lpv-pane" data-gx-pane="preview">
+      {% url 'admin:hq_landing_preview' page.pk as pv_src %}
+      {% include "admin/hub/hq/_landing_preview.html" with src=pv_src url=page.get_absolute_url title=page.name form="[data-lpe-form]" %}
+    </div>
+
     <div class="gq-save lpe-save">
       <span class="lpe-saved">{% if page.updated_at %}Saved {{ page.updated_at|date:"j M, g:i a" }}{% if page.updated_by %} by {{ page.updated_by.display_name }}{% endif %}{% endif %}</span>
       <span class="gq-dirty" data-lpe-dirty hidden>Unsaved changes</span>
@@ -254,23 +258,8 @@ admin_panel.landing.read_sections.
     <datalist id="lpa-dest"><option value="#join"><option value="/pricing/"><option value="/about/"><option value="/coming-soon/"></datalist>
   </form>
 
-  <aside class="lpe-pv" data-lpv-live data-lpv-src="{% url 'admin:hq_landing_preview' page.pk %}" data-lpv-form="[data-lpe-form]" aria-label="Live preview">
-    <div class="lpe-pv-bar">
-      <div class="lpe-pv-t"><b>Live preview</b><small data-lpv-state>Drawing…</small></div>
-      <div class="lpe-pv-modes" role="group" aria-label="Screen size">
-        <button type="button" class="is-on" data-lpv-mode="desktop">Desktop</button>
-        <button type="button" data-lpv-mode="phone">Phone</button>
-      </div>
-      <button type="button" class="lpe-pv-ic" data-lpv-show data-lpv-from-live data-lpv-src="{% url 'admin:hq_landing_preview' page.pk %}" data-lpv-title="{{ page.name }}" data-lpv-url="{{ page.get_absolute_url }}" title="Full screen" aria-label="Full-screen preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-      <button type="button" class="lpe-pv-ic" data-lpe-pvtoggle title="Hide preview" aria-label="Hide preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    </div>
-    <div class="lpe-pv-view" data-lpv-viewport><iframe title="Live preview of this page" sandbox="allow-same-origin allow-scripts" tabindex="-1"></iframe></div>
-    <p class="lpe-pv-note">Changes show here as you type. Nothing is saved until you press Save.</p>
-  </aside>
-  </div>
 </section>
 
-{% include "admin/hub/hq/_landing_preview.html" %}
 <script src="{% static 'js/gt-landing-preview.js' %}" defer></script>
 
 <script>
@@ -288,7 +277,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!hit) return false;
     picks.forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-lpe-pick') === String(i)); });
     secIn.value = i;
-    if (window.gtLpv) window.gtLpv.focus(i);
     var pane = form.querySelector('.lpe-secpane');
     if (pane) pane.scrollTop = 0;
     if (!keepHash) history.replaceState(null, '', location.pathname + location.search + '#s' + i);
@@ -308,19 +296,15 @@ document.addEventListener('DOMContentLoaded', function () {
     if (s && !s.classList.contains('is-on')) pick(s.getAttribute('data-lpe-sec'));
   }, true);
 
-  var body = document.querySelector('[data-lpe-body]');
-  function pv(on) {
-    body.classList.toggle('no-pv', !on);
-    document.querySelectorAll('.lpe-pvshow').forEach(function (b) { b.hidden = on; });
-    try { localStorage.setItem('lpe-pv', on ? '1' : '0'); } catch (e) {}
-    window.dispatchEvent(new Event('resize'));
+  // The Preview tab: draw (with the unsaved words) and jump to the section
+  // that was open on Sections.
+  var pvTab = sheet.querySelector('.gx-tab[data-gx-tab="preview"]');
+  function pvOpened() {
+    var v = window.gtLpv && window.gtLpv.get(form.querySelector('[data-lpv]'));
+    if (v) v.opened(secIn.value === '' ? null : secIn.value);
   }
-  var pvOn = true; try { pvOn = localStorage.getItem('lpe-pv') !== '0'; } catch (e) {}
-  pv(pvOn);
-  document.querySelectorAll('[data-lpe-pvtoggle]').forEach(function (b) { b.addEventListener('click', function () { pv(body.classList.contains('no-pv')); }); });
-  // Sections tab opened: show the picked section in the preview.
-  var secTab = sheet.querySelector('.gx-tab[data-gx-tab="sections"]');
-  if (secTab) secTab.addEventListener('click', function () { if (window.gtLpv && secIn.value !== '') window.gtLpv.focus(secIn.value); });
+  if (pvTab) pvTab.addEventListener('click', pvOpened);
+  if (location.hash === '#preview') pvOpened();
 
   var dirty = false, leaving = false;
   var flag = form.querySelector('[data-lpe-dirty]');

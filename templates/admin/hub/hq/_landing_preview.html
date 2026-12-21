@@ -1,24 +1,23 @@
 {% comment %}
-The full-screen landing page preview, inside the admin (21 Dec 2026). Opened
-by any [data-lpv-show] button; driven by static/js/gt-landing-preview.js. The
-frame is sandboxed without forms or pop-ups: a preview can never sign anyone
-up or send anyone anywhere. "Open page" is the one way out to the real page.
+A landing page preview that fills its pane of the white sheet (21 Dec 2026).
+Include inside a .gx-pane with: src (preview address), url (the real
+address), title, and form (a selector, for the editor's unsaved words).
+Driven by static/js/gt-landing-preview.js. The frame is sandboxed without
+forms or pop-ups: a preview can never sign anyone up or send anyone anywhere.
+"Open in new tab" is the one way out, to the page as visitors see it.
 {% endcomment %}
-<div class="lpv-modal" data-lpv-modal hidden role="dialog" aria-modal="true" aria-labelledby="lpv-title">
+<div class="lpv" data-lpv data-lpv-src="{{ src|default:'' }}"{% if form %} data-lpv-form="{{ form }}"{% endif %}>
   <div class="lpv-bar">
-    <div class="lpv-name"><small>Preview</small><b id="lpv-title" data-lpv-title>Preview</b></div>
+    {% if back %}<button type="button" class="gx-mini lpv-back" data-gx-open="{{ back }}">&larr; All pages</button>{% endif %}
+    <div class="lpv-name"><b data-lpv-title>{{ title }}</b><small data-lpv-state>{% if form %}Showing your unsaved changes{% else %}As it is saved{% endif %}</small></div>
     <div class="lpv-sizes" role="group" aria-label="Screen size">
       <button type="button" data-lpv-size="desktop">Desktop</button>
       <button type="button" data-lpv-size="tablet">Tablet</button>
       <button type="button" data-lpv-size="phone">Phone</button>
     </div>
-    <div class="lpv-end">
-      <a class="gx-btn is-ghost" data-lpv-open href="#" target="_blank" rel="noopener">Open page <span aria-hidden="true">&#8599;</span></a>
-      <button type="button" class="gx-btn is-lime" data-lpv-close>Close</button>
-    </div>
+    <a class="gx-btn is-ghost lpv-open" data-lpv-open href="{{ url|default:'#' }}" target="_blank" rel="noopener">Open in new tab <span aria-hidden="true">&#8599;</span></a>
   </div>
   <div class="lpv-stage" data-lpv-stage>
-    <iframe title="Landing page preview" sandbox="allow-same-origin allow-scripts"></iframe>
-    <div class="lpv-wait" aria-hidden="true"><i></i></div>
+    <iframe title="Preview of the landing page" sandbox="allow-same-origin allow-scripts"></iframe>
   </div>
 </div>

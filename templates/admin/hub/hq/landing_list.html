@@ -26,6 +26,7 @@ kept in the address (#p12). View: admin_panel.landing_views.landing_list.
 <section class="gx-sheet lpl" data-gx-tabs>
   <div class="gx-tabs" role="tablist">
     <button type="button" class="gx-tab" role="tab" data-gx-tab="pages" aria-selected="true">Landing pages <em>{{ pages|length }}</em></button>
+    <button type="button" class="gx-tab lpe-pvtab" role="tab" data-gx-tab="preview" data-lpl-pvtab hidden><svg aria-hidden="true"><use href="#ic-eye"/></svg><span data-lpl-pvname>Preview</span></button>
     <div class="gx-tabs-end">
       <a class="gx-btn is-ghost" href="{% url 'admin:hq_landing_audiences' %}">Audiences</a>
       <a class="gx-btn is-lime" href="{% url 'admin:hq_landing_new' %}">+ New landing page</a>
@@ -79,6 +80,10 @@ kept in the address (#p12). View: admin_panel.landing_views.landing_list.
       <a class="gx-btn is-lime" href="{% url 'admin:hq_landing_new' %}" style="margin-top:14px">New landing page</a></div>
     {% endif %}
   </div>
+
+  <div class="gx-pane lpv-pane" data-gx-pane="preview">
+    {% include "admin/hub/hq/_landing_preview.html" with back="pages" %}
+  </div>
 </section>
 
 {# ---- one page's panel, opened by clicking its row ---- #}
@@ -97,10 +102,10 @@ kept in the address (#p12). View: admin_panel.landing_views.landing_list.
 
     <div class="lpl-acts">
       <a class="lpl-act is-main" href="{% url 'admin:hq_landing_edit' p.pk %}"><svg aria-hidden="true"><use href="#ic-doc"/></svg><b>Edit</b><small>Words, sections, search</small></a>
-      <button type="button" class="lpl-act" data-lpv-show data-lpv-src="{% url 'admin:hq_landing_preview' p.pk %}" data-lpv-title="{{ p.name }}" data-lpv-url="{{ p.get_absolute_url }}"><svg aria-hidden="true"><use href="#ic-eye"/></svg><b>Preview</b><small>See it here, at any size</small></button>
+      <button type="button" class="lpl-act" data-lpl-preview data-src="{% url 'admin:hq_landing_preview' p.pk %}" data-title="{{ p.name }}" data-url="{{ p.get_absolute_url }}"><svg aria-hidden="true"><use href="#ic-eye"/></svg><b>Preview</b><small>Here, on desktop or phone</small></button>
       <form method="post" action="{% url 'admin:hq_landing_toggle' p.pk %}">{% csrf_token %}<button type="submit" class="lpl-act"><svg aria-hidden="true"><use href="#ic-globe"/></svg><b>{% if p.is_published %}Unpublish{% else %}Publish{% endif %}</b><small>{% if p.is_published %}Take it off the site{% else %}Put it live now{% endif %}</small></button></form>
       <form method="post" action="{% url 'admin:hq_landing_duplicate' p.pk %}">{% csrf_token %}<button type="submit" class="lpl-act"><svg aria-hidden="true"><use href="#ic-copy"/></svg><b>Duplicate</b><small>A draft copy to change</small></button></form>
-      <a class="lpl-act" href="{{ p.get_absolute_url }}" target="_blank" rel="noopener"><span class="lpl-arrow" aria-hidden="true">&#8599;</span><b>Open page</b><small>The real address, new tab</small></a>
+      <a class="lpl-act" href="{{ p.get_absolute_url }}" target="_blank" rel="noopener"><span class="lpl-arrow" aria-hidden="true">&#8599;</span><b>Open in new tab</b><small>The page as visitors see it</small></a>
     </div>
 
     <dl class="lpl-nums">
@@ -116,7 +121,6 @@ kept in the address (#p12). View: admin_panel.landing_views.landing_list.
   {% endfor %}
 </div>
 
-{% include "admin/hub/hq/_landing_preview.html" %}
 <script src="{% static 'js/gt-landing-preview.js' %}" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -147,6 +151,21 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !pop.hidden && (!document.querySelector('[data-lpv-modal]') || document.querySelector('[data-lpv-modal]').hidden)) closeCard();
   });
+  // Preview: the picked page fills the white sheet, in its own tab.
+  var pvTab = document.querySelector('[data-lpl-pvtab]');
+  if (location.hash === '#preview') document.querySelector('[data-gx-tab="pages"]').click();  // nothing picked yet
+  pop.querySelectorAll('[data-lpl-preview]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = window.gtLpv && window.gtLpv.get(document.querySelector('[data-lpv]'));
+      if (!v) return;
+      pop.hidden = true;
+      document.querySelector('[data-lpl-pvname]').textContent = 'Preview: ' + b.dataset.title;
+      pvTab.hidden = false;
+      v.show({ src: b.dataset.src, title: b.dataset.title, url: b.dataset.url });
+      pvTab.click();
+    });
+  });
+
   var m = /^#p(\d+)$/.exec(location.hash);
   if (m) { lastRow = box.querySelector('[data-lpl-pick="' + m[1] + '"]'); openCard(m[1], true); }
 

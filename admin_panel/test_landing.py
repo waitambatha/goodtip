@@ -118,10 +118,13 @@ class LandingAdminTests(TestCase):
                                           content=landing.starter_content("landing"))
         preview = reverse("admin:hq_landing_preview", args=[page.pk])
         html = self.client.get(reverse("admin:hq_landing")).content.decode()
-        self.assertIn(f'data-lpv-src="{preview}"', html)
-        self.assertIn("Open page", html)
+        self.assertIn(f'data-lpl-preview data-src="{preview}"', html)
+        self.assertIn('data-gx-pane="preview"', html)
+        self.assertIn("Open in new tab", html)
         html = self.client.get(reverse("admin:hq_landing_edit", args=[page.pk])).content.decode()
-        self.assertIn("data-lpv-live", html)
+        self.assertIn(f'data-lpv-src="{preview}" data-lpv-form="[data-lpe-form]"', html)
+        self.assertIn('data-gx-tab="preview"', html)
+        self.assertEqual(html.count("<form"), html.count("</form>"))
 
     def test_move_remove_and_add_sections(self):
         page = LandingPage.objects.create(name="Ad", slug="ad", template="landing",
