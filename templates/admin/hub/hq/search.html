@@ -73,7 +73,7 @@ View: admin_panel.search_views.search_overview.
     <p class="gx-note">{% if not has_data %}{% translate "Nothing yet: the first figures arrive after the first fetch." %}{% else %}{% translate "No search terms in this period." %}{% endif %}</p>
     {% endif %}
     {% endif %}
-    <p class="gx-note" style="margin-top:14px">{% translate "Position is where the site sat in the results, averaged over the times it was shown; 1 is the top. Change compares with the period before: a green number moved up." %}</p>
+    {% if terms %}<p class="gx-note" style="margin-top:14px">{% translate "Position is where the site sat in the results, averaged over the times it was shown; 1 is the top. Change compares with the period before: a green number moved up." %}</p>{% endif %}
   </div>
 
   {# ---- Pages ---- #}
