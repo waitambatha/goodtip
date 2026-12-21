@@ -371,6 +371,36 @@
     });
   });
 
+  /* THE SHEET FILLS THE WINDOW (client, 21 Dec 2026). On a screen with one
+     sheet and nothing under it, the sheet is sized to end at the bottom of
+     the window and its open pane scrolls inside it (html.gx-fill, see the
+     CSS). Small or short windows keep the ordinary long page. */
+  (function () {
+    var gx = document.querySelector('.gx');
+    if (!gx) return;
+    var own = gx.querySelectorAll(':scope > .gx-sheet');
+    if (own.length !== 1) return;
+    var sheet = own[0];
+    var after = sheet.nextElementSibling;
+    while (after) {
+      if (!/^(SCRIPT|TEMPLATE|DIALOG)$/.test(after.tagName) && after.offsetHeight > 0) return;
+      after = after.nextElementSibling;
+    }
+    function size() {
+      var room = window.innerHeight - (sheet.getBoundingClientRect().top + window.scrollY);
+      var wide = window.innerWidth >= 1000 && window.innerHeight >= 600;
+      if (!wide || room < 360) { root.classList.remove('gx-fill'); return; }
+      root.style.setProperty('--gx-fill-h', room + 'px');
+      root.classList.add('gx-fill');
+      var over = document.documentElement.scrollHeight - window.innerHeight;
+      if (over > 0) root.style.setProperty('--gx-fill-h', (room - over) + 'px');
+    }
+    size();
+    window.addEventListener('resize', size);
+    window.addEventListener('load', size);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
+  })();
+
   var sheets = Array.prototype.slice.call(document.querySelectorAll('[data-gx-tabs]'));
   if (!sheets.length && !document.querySelector('[data-gx-answer]')) return;
   document.documentElement.classList.add('gx-js');
@@ -414,36 +444,6 @@
       }
     });
   });
-
-  /* THE SHEET FILLS THE WINDOW (client, 21 Dec 2026). On a screen with one
-     sheet and nothing under it, the sheet is sized to end at the bottom of
-     the window and its open pane scrolls inside it (html.gx-fill, see the
-     CSS). Small or short windows keep the ordinary long page. */
-  (function () {
-    var gx = document.querySelector('.gx');
-    if (!gx) return;
-    var own = gx.querySelectorAll(':scope > .gx-sheet');
-    if (own.length !== 1) return;
-    var sheet = own[0];
-    var after = sheet.nextElementSibling;
-    while (after) {
-      if (!/^(SCRIPT|TEMPLATE|DIALOG)$/.test(after.tagName) && after.offsetHeight > 0) return;
-      after = after.nextElementSibling;
-    }
-    function size() {
-      var room = window.innerHeight - (sheet.getBoundingClientRect().top + window.scrollY);
-      var wide = window.innerWidth >= 1000 && window.innerHeight >= 600;
-      if (!wide || room < 360) { root.classList.remove('gx-fill'); return; }
-      root.style.setProperty('--gx-fill-h', room + 'px');
-      root.classList.add('gx-fill');
-      var over = document.documentElement.scrollHeight - window.innerHeight;
-      if (over > 0) root.style.setProperty('--gx-fill-h', (room - over) + 'px');
-    }
-    size();
-    window.addEventListener('resize', size);
-    window.addEventListener('load', size);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
-  })();
 
   /* The answer card on a custom-price request: two choices, quick prices,
      and the price read back per person as it is typed. */
