@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.db.models import Count, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 from django.views.decorators.http import require_POST
@@ -68,12 +69,18 @@ def guides_list(request):
                 g.size = _size(g.file.size)
             except (FileNotFoundError, OSError):
                 g.missing = True
-    recent = GuideSignup.objects.select_related("guide")[:100]
-    samples = request.GET.get("samples") == "1" and bool(guides)
+    # One guide at a time (?guide=<slug>); the first when none is asked for.
+    want = request.GET.get("guide")
+    current = next((g for g in guides if g.slug == want), guides[0] if guides else None)
+    recent = GuideSignup.objects.select_related("guide")
+    if current:
+        recent = recent.filter(guide=current)
+    recent = recent[:200]
+    samples = request.GET.get("samples") == "1" and current is not None
     if samples:
-        recent = _sample_signups(guides[0])
+        recent = _sample_signups(current)
     return _hq_page(request, "admin/hub/hq/guides.html", {
-        "title": "Guides", "guides": guides, "recent": recent,
+        "title": "Guides", "guides": guides, "g": current, "recent": recent,
         "total": GuideSignup.objects.count(),
         "waiting": GuideSignup.objects.filter(synced_at__isnull=True).count(),
         "configured": activecampaign.is_configured(),
@@ -151,7 +158,9 @@ def guide_save(request, guide_id: int):
         guide.save()
         messages.success(request, "New PDF is live at the same link." if request.FILES.get("file")
                          else f"Saved {guide.title}.")
-    return redirect("admin:hq_guides")
+    tab = request.POST.get("tab")
+    tab = tab if tab in ("pdf", "form", "where", "settings") else "pdf"
+    return redirect(reverse("admin:hq_guides") + f"?guide={guide.slug}#{tab}")
 
 
 @require_POST
@@ -170,7 +179,7 @@ def guide_new(request):
         Guide.objects.update(on_coming_soon=False)
     guide.save()
     messages.success(request, f"Added {guide.title}. Its PDF lives at /guides/{guide.slug}/.")
-    return redirect("admin:hq_guides")
+    return redirect(reverse("admin:hq_guides") + f"?guide={guide.slug}#pdf")
 
 
 @require_POST

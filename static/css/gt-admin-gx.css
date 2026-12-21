@@ -1840,7 +1840,6 @@ a.gd-kpi:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(18,26,38,
    Ian runs this himself: three numbered steps, a live preview that stays in
    view while he types, a real drop zone, and the email link one click from
    the clipboard. */
-.gx-sheet.gq-guide, .gx-sheet.gq-people, .gx-sheet.gq-new { display: block; min-height: 0; overflow: visible; view-transition-name: none; padding: clamp(22px, 2.6vw, 34px); }
 .gq-banner { display: flex; align-items: flex-start; gap: 14px; margin: 0 0 18px; padding: 16px 20px; border-radius: 18px;
   background: #FFF8E6; color: #3D2E05; font-size: 14.5px; line-height: 1.55; box-shadow: inset 0 0 0 1px #F1DFA8; }
 .gq-banner b { color: #2A1F02; }
@@ -1848,28 +1847,14 @@ a.gd-kpi:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(18,26,38,
 .gq-banner form { margin: 0; align-self: center; }
 .gq-banner.is-warn { background: #FFF1EC; box-shadow: inset 0 0 0 1px #F4CDBE; }
 .gq-dot { flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: var(--gx-amber); box-shadow: 0 0 0 4px rgba(201,138,11,.18); }
-.gq-dev { margin-top: 8px; }
-.gq-dev summary { cursor: pointer; font-weight: 700; font-size: 13px; color: #6B5513; }
-.gq-dev p { margin: 8px 0 0; font-size: 13px; color: #5A4A1C; }
 
-.gq-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; margin-bottom: 22px; }
-.gq-kick { margin: 0 0 4px; font: 800 11px/1 var(--gt-body, sans-serif); letter-spacing: .12em; text-transform: uppercase; color: var(--gx-muted); }
-.gq-top h2 { margin: 0; font: 400 clamp(24px, 2.4vw, 32px)/1.1 "Archivo Black", Archivo, sans-serif; color: var(--gx-ink); }
-.gq-pills { display: flex; flex-wrap: wrap; gap: 8px; }
 .gq-pill { --p: #8A958F; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800;
   white-space: nowrap; background: color-mix(in srgb, var(--p) 12%, #fff); color: color-mix(in srgb, var(--p) 75%, #000); }
 .gq-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--p); }
 .gq-pill.is-ok { --p: var(--gx-green); } .gq-pill.is-warn { --p: var(--gx-amber); } .gq-pill.is-bad { --p: var(--gx-red); }
-.gq-pill.is-plain { background: var(--gx-soft); color: var(--gx-ink); } .gq-pill.is-plain::before { content: none; }
 
 .gq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); gap: 26px; align-items: start; }
 .gq-edit { display: grid; gap: 14px; min-width: 0; }
-.gq-step { padding: 20px; border-radius: 20px; background: var(--gx-soft); }
-.gq-step-h { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; }
-.gq-step-h h3 { margin: 2px 0 2px; font: 800 17px/1.2 var(--gt-body, sans-serif); color: var(--gx-ink); }
-.gq-step-h p { margin: 0; font-size: 13.5px; color: var(--gx-muted); }
-.gq-n { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--gx-ink); color: var(--gx-lime);
-  font: 800 14px/1 var(--gt-body, sans-serif); }
 
 .gq-file { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--gx-line); }
 .gq-file-ic { flex: none; display: grid; place-items: center; width: 44px; height: 52px; border-radius: 9px; background: #0A2519; color: var(--gx-lime); }
@@ -1934,9 +1919,6 @@ a.gd-kpi:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(18,26,38,
 .gq-stories a svg { width: 16px; height: 16px; flex: none; }
 .gq-stories p { margin: 0; font-size: 14px; color: var(--gx-muted); }
 
-.gq-adv { padding: 4px 20px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--gx-line); }
-.gq-adv summary { cursor: pointer; padding: 12px 0; font-weight: 800; font-size: 14px; color: var(--gx-muted); }
-.gq-adv[open] { padding-bottom: 20px; }
 
 .gq-save { position: sticky; bottom: 16px; z-index: 3; justify-self: end; display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 6px;
   border-radius: 999px; background: rgba(255, 255, 255, .94); backdrop-filter: blur(8px); box-shadow: 0 12px 30px -10px rgba(15, 46, 34, .45), inset 0 0 0 1px var(--gx-line); }
@@ -1945,15 +1927,8 @@ a.gd-kpi:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(18,26,38,
 .gq-save .gx-btn { min-width: 160px; padding: 13px 22px; font-size: 15px; }
 .gq-save .gx-btn:disabled { opacity: .7; cursor: progress; }
 
-.gq-side { min-width: 0; align-self: stretch; }
-.gq-sticky { position: sticky; top: 84px; display: grid; gap: 12px; }
 .gq-preview { padding: 18px; border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 1px var(--gx-line);
   background-image: radial-gradient(circle at 1px 1px, rgba(15, 46, 34, .07) 1px, transparent 0); background-size: 16px 16px; }
-.gq-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.gq-stats > div { display: grid; gap: 2px; padding: 12px 16px; border-radius: 14px; background: var(--gx-soft); min-width: 110px; }
-.gq-stats b { font: 400 24px/1 "Archivo Black", Archivo, sans-serif; color: var(--gx-ink); }
-.gq-stats span { font-size: 12.5px; color: var(--gx-muted); font-weight: 600; }
-.gq-stats .gx-btn { margin-left: auto; }
 
 .gq-table { display: grid; border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--gx-line); }
 .gq-tr { display: grid; grid-template-columns: 1.6fr 1.3fr .8fr .9fr .9fr; gap: 12px; align-items: center; padding: 12px 16px; font-size: 14px; }
@@ -1964,19 +1939,9 @@ a.gd-kpi:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(18,26,38,
 .gq-none { display: grid; gap: 4px; padding: 26px; border-radius: 16px; background: var(--gx-soft); text-align: center; }
 .gq-none span { font-size: 14px; color: var(--gx-muted); }
 
-.gq-new summary { display: flex; gap: 14px; align-items: center; cursor: pointer; list-style: none; }
-.gq-new summary::-webkit-details-marker { display: none; }
-.gq-plus { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--gx-lime); color: var(--gx-ink);
-  font: 400 24px/1 "Archivo Black", Archivo, sans-serif; transition: transform .2s; }
-.gq-new details[open] .gq-plus { transform: rotate(45deg); }
-.gq-new summary b { display: block; font-size: 16px; color: var(--gx-ink); }
-.gq-new summary small { font-size: 13px; color: var(--gx-muted); }
-.gq-new-f { margin-top: 20px; }
 
 @media (max-width: 1100px) {
   .gq-grid { grid-template-columns: minmax(0, 1fr); }
-  .gq-sticky { position: static; }
-  .gq-side { order: -1; }
 }
 @media (max-width: 700px) {
   .gq-fields { grid-template-columns: minmax(0, 1fr); }
@@ -1998,3 +1963,36 @@ a.gd-kpi:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(18,26,38,
 .gq-table.is-sample { box-shadow: inset 0 0 0 2px #CFE1F5; }
 .gq-none .gx-btn { justify-self: center; margin-top: 10px; }
 .gq-tr .gq-pill { justify-self: start; }
+
+/* ---- HQ > Guides, one thing at a time (client, 21 Dec 2026) ----
+   The PDF, Form, Where and Settings panes sit inside one <form>, so they are
+   not direct children of the sheet: the standard hide rule is repeated for
+   them, and the form (with its Save bar) hides when none of its panes is on. */
+.gx-js [data-gx-tabs].is-ready .gq-saveform > .gx-pane:not(.is-on) { display: none; }
+.gx-js [data-gx-tabs].is-ready .gq-saveform > .gx-pane.is-on { animation: gxPane .32s cubic-bezier(.2,.8,.2,1) both; }
+.gx-js [data-gx-tabs].is-ready .gq-saveform:not(:has(> .gx-pane.is-on)) { display: none; }
+.gq-saveform { display: grid; }
+.gq-saveform .gq-save { position: static; justify-self: end; margin: 0 clamp(18px, 2.4vw, 30px) clamp(18px, 2.4vw, 30px); }
+.gq-narrow { max-width: 760px; }
+.gq-pane .gq-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+.gq-file > .gx-btn { margin-left: auto; }
+.gq-pane .gq-drop { margin-top: 12px; }
+.gq-link { margin: 18px 0 0; }
+.gq-link-row { display: flex; gap: 8px; align-items: center; }
+.gq-link-row code { flex: 1; min-width: 0; }
+.gq-flag { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--gx-amber); }
+.gq-newtab { color: var(--gx-green) !important; font-weight: 800; }
+.gq-h-b { display: flex; gap: 8px; }
+.gq-picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.gq-picker a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; background: rgba(255,255,255,.08); color: #fff !important;
+  font-weight: 700; font-size: 14px; text-decoration: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.gq-picker a em { font-style: normal; font-size: 12px; padding: 2px 7px; border-radius: 99px; background: rgba(255,255,255,.14); }
+.gq-picker a.is-on { background: var(--gx-lime); color: var(--gx-ink) !important; box-shadow: none; }
+.gq-picker a.is-on em { background: rgba(15,46,34,.12); }
+.gq-steps { margin: 0; padding: 0; list-style: none; counter-reset: gq; display: grid; gap: 10px; }
+.gq-steps li { counter-increment: gq; position: relative; padding: 14px 16px 14px 58px; border-radius: 14px; background: var(--gx-soft); font-size: 14px; line-height: 1.5; color: var(--gx-ink); }
+.gq-steps li::before { content: counter(gq); position: absolute; left: 16px; top: 13px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--gx-ink); color: var(--gx-lime); font: 800 13px/1 var(--gt-body, sans-serif); }
+.gq-steps b { display: block; margin-bottom: 2px; }
+.gx-pane .gq-banner { margin-bottom: 14px; }
+@media (max-width: 1100px) { .gq-pane .gq-grid { grid-template-columns: minmax(0, 1fr); } }
