@@ -69,13 +69,44 @@ def guides_list(request):
             except (FileNotFoundError, OSError):
                 g.missing = True
     recent = GuideSignup.objects.select_related("guide")[:100]
+    samples = request.GET.get("samples") == "1" and bool(guides)
+    if samples:
+        recent = _sample_signups(guides[0])
     return _hq_page(request, "admin/hub/hq/guides.html", {
         "title": "Guides", "guides": guides, "recent": recent,
         "total": GuideSignup.objects.count(),
         "waiting": GuideSignup.objects.filter(synced_at__isnull=True).count(),
         "configured": activecampaign.is_configured(),
-        "origin": origin, "on_staging": origin != "https://goodtip.com.au",
+        "origin": origin, "on_staging": origin != "https://goodtip.com.au", "samples": samples,
     })
+
+
+# Made-up people for ?samples=1: how the table reads once sign-ups arrive.
+# Never saved, so never counted and never sent to ActiveCampaign.
+SAMPLES = [
+    ("Sam", "sam.taylor@example.com", "yes", "news:the-biggest-nrl-signings-for-2027-and-2028", 4, "sent"),
+    ("Priya", "priya.n@example.com", "no", "coming-soon", 18, "sent"),
+    ("", "footyfan88@example.com", "", "news:the-biggest-nrl-signings-for-2027-and-2028", 45, "saved"),
+    ("Big Dave", "dave@example.com.au", "yes", "coming-soon", 95, "retry"),
+    ("Mia", "mia.wong@example.com", "yes", "news:the-biggest-nrl-signings-for-2027-and-2028", 60 * 5, "sent"),
+    ("Tom", "tom.h@example.com", "no", "news:the-biggest-nrl-signings-for-2027-and-2028", 60 * 26, "sent"),
+    ("Lena", "lena.k@example.com", "", "coming-soon", 60 * 50, "sent"),
+]
+
+
+def _sample_signups(guide):
+    from datetime import timedelta
+
+    now = timezone.now()
+    rows = []
+    for name, email, comp, source, mins, state in SAMPLES:
+        at = now - timedelta(minutes=mins)
+        rows.append(GuideSignup(
+            guide=guide, first_name=name, email=email, runs_comp=comp, source=source, created_at=at,
+            synced_at=at + timedelta(seconds=2) if state == "sent" else None,
+            last_error="ActiveCampaign said 503 (sample)" if state == "retry" else "",
+        ))
+    return rows
 
 
 def _apply(request, guide: Guide) -> str:

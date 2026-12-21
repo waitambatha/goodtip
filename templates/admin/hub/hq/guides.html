@@ -157,26 +157,29 @@ View: admin_panel.guide_views. Styles: .gq-* in gt-admin-gx.css.
 <section class="gx-sheet"><div class="gx-empty"><b>{% translate "No guides yet" %}</b><span>{% translate "Add one below." %}</span></div></section>
 {% endfor %}
 
-<section class="gx-sheet gq-people">
+<section class="gx-sheet gq-people" id="people">
   <div class="gq-top">
     <div><p class="gq-kick">{% translate "Sign-ups" %}</p><h2>{% translate "Who asked for a guide" %}</h2></div>
-    {% if total %}<a class="gx-btn is-ghost gq-sm" href="{% url 'admin:hq_guides_export' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>{% translate "Download all (CSV)" %}</span></a>{% endif %}
+    {% if samples %}<a class="gx-btn is-ghost gq-sm" href="{% url 'admin:hq_guides' %}#people">{% translate "Hide samples" %}</a>{% endif %}
+    {% if total and not samples %}<a class="gx-btn is-ghost gq-sm" href="{% url 'admin:hq_guides_export' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>{% translate "Download all (CSV)" %}</span></a>{% endif %}
   </div>
+  {% if samples %}<p class="gq-sample-note"><b>{% translate "Sample people, not real sign-ups." %}</b> {% translate "This is how the list looks once the form is live. Nothing here is saved or sent anywhere." %}</p>{% endif %}
   {% if recent %}
-  <div class="gq-table" role="table">
+  <div class="gq-table{% if samples %} is-sample{% endif %}" role="table">
     <div class="gq-tr gq-th" role="row"><span role="columnheader">{% translate "Person" %}</span><span role="columnheader">{% translate "Guide" %}</span><span role="columnheader">{% translate "Runs a comp" %}</span><span role="columnheader">{% translate "When" %}</span><span role="columnheader">{% translate "ActiveCampaign" %}</span></div>
     {% for s in recent %}
     <div class="gq-tr" role="row">
-      <span role="cell"><b>{{ s.first_name|default:"—" }}</b><small>{{ s.email }}</small></span>
+      <span role="cell" class="gq-who"><i aria-hidden="true">{% if s.first_name %}{{ s.first_name|slice:":1"|upper }}{% else %}{{ s.email|slice:":1"|upper }}{% endif %}</i><span><b>{{ s.first_name|default:"No name given" }}</b><small>{{ s.email }}</small></span></span>
       <span role="cell">{{ s.guide.title }}{% if s.source %}<small>{% if s.source == "coming-soon" %}{% translate "coming-soon page" %}{% else %}{% translate "a story" %}{% endif %}</small>{% endif %}</span>
-      <span role="cell">{% if s.runs_comp %}{{ s.get_runs_comp_display }}{% else %}<small>—</small>{% endif %}</span>
+      <span role="cell">{% if s.runs_comp == "yes" %}<span class="gq-yes">{% translate "Yes" %}</span>{% elif s.runs_comp == "no" %}<span class="gq-no">{% translate "No" %}</span>{% else %}<small>{% translate "Didn't say" %}</small>{% endif %}</span>
       <span role="cell" title="{{ s.created_at|date:'j M Y, g:i a' }}">{{ s.created_at|naturaltime }}</span>
       <span role="cell">{% if s.synced_at %}<span class="gq-pill is-ok"><i></i>{% translate "Sent" %}</span>{% elif s.last_error %}<span class="gq-pill is-bad" title="{{ s.last_error }}"><i></i>{% translate "Retrying" %}</span>{% else %}<span class="gq-pill is-warn"><i></i>{% translate "Saved" %}</span>{% endif %}</span>
     </div>
     {% endfor %}
   </div>
   {% else %}
-  <div class="gq-none"><b>{% translate "Nobody yet." %}</b><span>{% translate "Sign-ups appear here the moment they happen." %}</span></div>
+  <div class="gq-none"><b>{% translate "Nobody yet." %}</b><span>{% translate "Sign-ups appear here the moment they happen." %}</span>
+    <a class="gx-btn is-ghost gq-sm" href="?samples=1#people">{% translate "See it with sample people" %}</a></div>
   {% endif %}
 </section>
 

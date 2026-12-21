@@ -212,3 +212,11 @@ class GuidesScreenTests(TestCase):
         self.assertEqual(bad.status_code, 302)
         r = self.client.get("/guides/nrl-signings/")
         self.assertTrue(b"".join(r.streaming_content).endswith(b"two"))
+
+
+class GuideSampleTests(GuidesScreenTests):
+    def test_samples_show_but_save_nothing(self):
+        html = self.client.get("/admin/guides/?samples=1").content.decode()
+        self.assertIn("Sample people, not real sign-ups.", html)
+        self.assertIn("sam.taylor@example.com", html)
+        self.assertFalse(GuideSignup.objects.exists())
