@@ -384,3 +384,4 @@ html.gx-fill .lpn-pick, html.gx-fill .lpn-side { overflow-y: auto; overscroll-be
   .lpn { grid-template-columns: minmax(0, 1fr); }
   .lpn-side { border-left: 0; border-top: 1px solid rgba(15,46,34,.08); }
 }
+html.gx-fill .lpn-go { position: sticky; bottom: calc(-1 * clamp(20px, 2.4vw, 30px)); margin-bottom: calc(-1 * clamp(20px, 2.4vw, 30px)); padding-bottom: clamp(20px, 2.4vw, 30px); background: #F7F9F5; z-index: 2; }
