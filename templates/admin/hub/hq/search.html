@@ -23,31 +23,30 @@ View: admin_panel.search_views.search_overview.
 
 {% block gx_body %}
 <section class="gx-sheet" data-gx-tabs>
-  <div class="gx-search-bar">
-    <div class="gx-search-periods" role="group" aria-label="{% translate 'Period' %}">
-      {% for p in periods %}<a class="gx-mini{% if p == days %} is-on{% endif %}" href="?days={{ p }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}">{% blocktranslate with n=p %}{{ n }} days{% endblocktranslate %}</a>{% endfor %}
-    </div>
-    <div class="gx-search-run">
-      {% if last_run %}<small class="gx-tlabel" style="font-family:inherit">{% translate "Last fetched" %} {{ last_run.started_at|naturaltime }}{% if not last_run.ok %} &middot; <b>{% translate "did not work" %}</b>{% endif %}</small>{% endif %}
-      {% if configured %}<form method="post" action="{% url 'admin:hq_search_refresh' %}">{% csrf_token %}<button type="submit" class="gx-mini">{% translate "Refresh now" %}</button></form>{% endif %}
-    </div>
-  </div>
-
   <div class="gx-tabs" role="tablist">
     <button type="button" class="gx-tab" role="tab" data-gx-tab="terms" aria-selected="true">{% translate "Search terms" %} <em>{{ terms_total }}</em></button>
     <button type="button" class="gx-tab" role="tab" data-gx-tab="pages">{% translate "Pages" %} <em>{{ pages|length }}</em></button>
     <button type="button" class="gx-tab" role="tab" data-gx-tab="watched">{% translate "Watched terms" %} <em>{{ watched|length }}</em></button>
     <button type="button" class="gx-tab" role="tab" data-gx-tab="indexing">{% translate "Indexing" %} <em>{{ not_indexed|length }}</em></button>
     <button type="button" class="gx-tab" role="tab" data-gx-tab="setup">{% translate "Set-up" %}</button>
+    <div class="gx-tabs-end gx-search-bar">
+      <div class="gx-search-periods" role="group" aria-label="{% translate 'Period' %}">
+        {% for p in periods %}<a class="gx-mini{% if p == days %} is-on{% endif %}" href="?days={{ p }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}">{% blocktranslate with n=p %}{{ n }} days{% endblocktranslate %}</a>{% endfor %}
+      </div>
+      <div class="gx-search-run">
+        {% if last_run %}<small class="gx-tlabel" style="font-family:inherit">{% translate "Last fetched" %} {{ last_run.started_at|naturaltime }}{% if not last_run.ok %} &middot; <b>{% translate "did not work" %}</b>{% endif %}</small>{% endif %}
+        {% if configured %}<form method="post" action="{% url 'admin:hq_search_refresh' %}">{% csrf_token %}<button type="submit" class="gx-mini">{% translate "Refresh now" %}</button></form>{% endif %}
+      </div>
+    </div>
   </div>
 
   {# ---- Search terms ---- #}
   <div class="gx-pane" data-gx-pane="terms">
-    <form method="get" class="gx-search-find">
+    {% if configured %}<form method="get" class="gx-search-find">
       <input type="hidden" name="days" value="{{ days }}">
       <input class="gx-in" type="search" name="q" value="{{ q }}" placeholder="{% translate 'Find a term, e.g. footy tipping' %}" aria-label="{% translate 'Find a search term' %}">
       <button type="submit" class="gx-mini">{% translate "Find" %}</button>
-    </form>
+    </form>{% endif %}
     {% if terms %}
     <div class="gx-tablewrap">
       <table class="gx-table">
@@ -68,7 +67,11 @@ View: admin_panel.search_views.search_overview.
     </div>
     {% if terms_total > terms|length %}<p class="gx-note">{% blocktranslate with n=terms|length t=terms_total %}The top {{ n }} of {{ t }}. Use Find for the rest.{% endblocktranslate %}</p>{% endif %}
     {% else %}
-    <p class="gx-note">{% if not configured %}{% translate "Nothing yet: Search Console is not connected. See Set-up." %}{% elif not has_data %}{% translate "Nothing yet: the first figures arrive after the first fetch." %}{% else %}{% translate "No search terms in this period." %}{% endif %}</p>
+    {% if not configured %}
+    <div class="gx-empty"><b>{% translate "Not connected yet" %}</b><span>{% translate "Search terms appear here once Search Console is connected." %}</span><button type="button" class="gx-btn is-lime" data-gx-open="setup">{% translate "How to connect it" %}</button></div>
+    {% else %}
+    <p class="gx-note">{% if not has_data %}{% translate "Nothing yet: the first figures arrive after the first fetch." %}{% else %}{% translate "No search terms in this period." %}{% endif %}</p>
+    {% endif %}
     {% endif %}
     <p class="gx-note" style="margin-top:14px">{% translate "Position is where the site sat in the results, averaged over the times it was shown; 1 is the top. Change compares with the period before: a green number moved up." %}</p>
   </div>
