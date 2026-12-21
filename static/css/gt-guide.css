@@ -20,7 +20,7 @@
 .gd-card p.gd-blurb { margin: 0; font-size: 16px; line-height: 1.55; max-width: 56ch; text-align: left; hyphens: none; color: var(--gd-deep); }
 
 /* The cover: a little printed guide, slightly turned, a second page behind. */
-.gd-cover { position: relative; width: 116px; aspect-ratio: .72; margin: 4px 8px 6px 0; transform: rotate(4deg); flex: none; }
+.gd-cover { position: relative; width: 124px; aspect-ratio: .72; margin: 4px 8px 6px 0; transform: rotate(4deg); flex: none; }
 .gd-cover::before { content: ""; position: absolute; inset: 0; border-radius: 8px; background: #fff;
   transform: rotate(-7deg) translate(-8px, 4px); box-shadow: 0 10px 20px -12px rgba(7, 47, 30, .5); }
 .gd-cover > span { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; padding: 14px 12px;
@@ -28,13 +28,15 @@
   box-shadow: 0 16px 28px -14px rgba(7, 47, 30, .75); overflow: hidden; }
 .gd-cover b { font: 900 13px/1 "Barlow Condensed", Archivo, Arial, sans-serif; text-transform: uppercase; }
 .gd-cover b i { font-style: normal; color: var(--gd-lime); }
-.gd-cover strong { font: 400 14px/1.12 "Archivo Black", Archivo, Arial, sans-serif; margin-top: auto; overflow-wrap: anywhere; }
-.gd-cover em { align-self: flex-start; font: 800 10px/1 Archivo, Arial, sans-serif; font-style: normal; letter-spacing: .06em;
+.gd-cover strong { font: 400 13px/1.14 "Archivo Black", Archivo, Arial, sans-serif; margin-top: auto; overflow-wrap: anywhere; }
+.gd-cover em { align-self: flex-start; white-space: nowrap; font: 800 10px/1 Archivo, Arial, sans-serif; font-style: normal; letter-spacing: .06em;
   text-transform: uppercase; background: var(--gd-lime); color: var(--gd-deep); padding: 5px 7px; border-radius: 99px; }
 
 /* The story page colours bold text dark; the cover's words stay white. */
-.gd-card .gd-cover b, .gd-card .gd-cover strong { color: #fff; }
-.gd-card .gd-cover b i { color: var(--gd-lime); }
+/* (body.reader .rd-prose strong is 0,2,2; these match it and load later.) */
+aside.gd-card .gd-cover span b, aside.gd-card .gd-cover span strong { color: #fff; }
+aside.gd-card .gd-cover span b i { color: var(--gd-lime); }
+aside.gd-card h3.gd-h, aside.gd-card .gtf-done h3 { color: var(--gd-deep); }
 .gd-card .gd-cover em { color: var(--gd-deep); }
 
 /* The form */
@@ -71,8 +73,11 @@
 .gd-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 /* Done: the thank-you takes the form's place. gt-forms.js builds it the same way. */
-.gd-card .gtf-done { position: static; opacity: 1; transform: none; text-align: left; padding: 4px 0 0; background: none; box-shadow: none; }
-.gd-card .gtf-done h3 { font: 400 22px "Archivo Black", Archivo, Arial, sans-serif; margin: 12px 0 4px; color: var(--gd-deep); }
+.gd-card .gtf-done { position: static; opacity: 1; transform: none; text-align: left; padding: 18px 20px; border-radius: 16px;
+  background: rgba(255, 255, 255, .6); box-shadow: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 16px; align-items: center; }
+.gd-card .gtf-done .gtf-tick { grid-row: span 2; width: 52px; height: 52px; background: var(--gd-deep); color: var(--gd-lime); }
+.gd-card .gtf-done h3, .gd-card .gtf-done p { grid-column: 2; }
+.gd-card .gtf-done h3 { font: 400 22px "Archivo Black", Archivo, Arial, sans-serif; margin: 0; color: var(--gd-deep); }
 .gd-card .gtf-done p { margin: 0; font-size: 16px; color: var(--gd-deep); }
 .gd-card .gtf-error { margin: 0; padding: 10px 14px; border-radius: 10px; background: #fff; color: #8A1245; font-weight: 700; font-size: 14px; }
 .rd-prose .gd-card a { color: inherit; }
