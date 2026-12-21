@@ -128,3 +128,125 @@
 .lpa-ed .lpa-item input, .lpa-ed .lpa-item textarea, .lpa-auds input, .lpa-auds select, .lpa-auds textarea { box-sizing: border-box; max-width: 100%; }
 .lpa-ed select:not([multiple]), .lpa-new select:not([multiple]), .lpa-auds select { height: auto; min-height: 44px; line-height: 1.3; }
 .lpa-ed select[multiple] { height: auto; min-height: 150px; }
+
+/* ==========================================================================
+   ONE THING AT A TIME (client, 21 Dec 2026: "landing pages is a little bit
+   hectic ... do a best design"). The list: pages on the left, the picked one
+   on the right. The editor: one sheet with tabs; on Sections a list on the
+   left picks the one section shown on the right. With html.gx-fill each
+   column scrolls on its own inside the sheet.
+   ========================================================================== */
+
+/* ---- list ---- */
+.lpl-pane { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 0; padding: 0 !important; }
+.lpl-list { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid rgba(15,46,34,.08); background: #FAFBF8; }
+.lpl-tools { position: sticky; top: 0; z-index: 2; display: grid; gap: 10px; padding: 16px 16px 12px; background: #FAFBF8; border-bottom: 1px solid rgba(15,46,34,.06); }
+.lpl-find { width: 100%; box-sizing: border-box; }
+.lpl-chips { display: flex; gap: 6px; }
+.lpl-chips button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 0; border-radius: 999px; background: #fff; cursor: pointer;
+  font: 700 13px/1 var(--gt-body, sans-serif); color: #4B5A4E; box-shadow: inset 0 0 0 1px rgba(15,46,34,.12); }
+.lpl-chips button em { font-style: normal; font-size: 11.5px; color: #6B7A6E; }
+.lpl-chips button.is-on { background: var(--gx-ink, #0F2E22); color: #fff; box-shadow: none; }
+.lpl-chips button.is-on em { color: var(--gx-lime, #C8F135); }
+.lpl-rows { list-style: none; margin: 0; padding: 8px; display: grid; gap: 2px; }
+.lpl-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: 0; border-radius: 12px;
+  background: none; text-align: left; cursor: pointer; font: inherit; color: var(--gx-ink, #0F2E22); transition: background .15s ease; }
+.lpl-row:hover { background: #fff; }
+.lpl-row.is-on { background: #fff; box-shadow: inset 3px 0 0 #2A7337, 0 6px 18px -12px rgba(15,46,34,.45); }
+.lpl-row span { display: grid; gap: 2px; min-width: 0; }
+.lpl-row b { font-size: 14.5px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lpl-row small { font-size: 12px; color: #6B7A6E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lpl-dot { width: 9px; height: 9px; border-radius: 50%; background: #C9D1C6; font-style: normal; }
+.lpl-dot.is-live { background: #2A9D4B; box-shadow: 0 0 0 3px rgba(42,157,75,.18); }
+.lpl-warn { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: #FFF0C2;
+  color: #7A4F00; font: 800 11.5px/1 var(--gt-body, sans-serif); font-style: normal; }
+.lpl-nomatch { margin: 8px 20px; font-size: 14px; color: #6B7A6E; }
+.lpl-detail { min-width: 0; padding: clamp(20px, 2.6vw, 34px); }
+.lpl-card { display: none; max-width: 820px; }
+.lpl-card.is-on { display: block; animation: gxPane .3s cubic-bezier(.2,.8,.2,1) both; }
+.lpl-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lpl-card h2 { margin: 14px 0 6px; font: 400 clamp(24px, 2.2vw, 32px)/1.1 var(--gt-display, sans-serif); color: var(--gx-ink, #0F2E22); letter-spacing: -.01em; }
+.lpl-headline { margin: 0; font-size: 15.5px; line-height: 1.5; color: #4B5A4E; }
+.lpl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 22px; }
+.lpl-actions form { margin: 0; }
+.lpl-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; }
+.lpl-nums div { padding: 14px 16px; border-radius: 14px; background: #F4F7F1; }
+.lpl-nums dt { font: 800 10.5px/1.2 var(--gt-mark, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: #6B7A6E; }
+.lpl-nums dd { margin: 6px 0 0; font: 400 26px/1 var(--gt-display, sans-serif); color: var(--gx-ink, #0F2E22); }
+.lpl-facts { display: grid; gap: 0; margin: 0; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(15,46,34,.10); overflow: hidden; }
+.lpl-facts div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; padding: 12px 16px; align-items: baseline; }
+.lpl-facts div + div { border-top: 1px solid rgba(15,46,34,.08); }
+.lpl-facts dt { font-size: 13px; font-weight: 700; color: #6B7A6E; }
+.lpl-facts dd { margin: 0; font-size: 14.5px; color: var(--gx-ink, #0F2E22); overflow-wrap: anywhere; }
+.lpl-facts code { font-size: 13px; color: #2A7337; }
+.lpl-delete { margin-top: 26px; }
+html:not(.gx-fill) .lpl-list { max-height: 70vh; overflow-y: auto; }
+html.gx-fill .lpl-pane { overflow: hidden !important; }
+html.gx-fill .lpl-list, html.gx-fill .lpl-detail { overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 860px) {
+  .lpl-pane { grid-template-columns: 1fr; }
+  .lpl-list { border-right: 0; border-bottom: 1px solid rgba(15,46,34,.08); max-height: 46vh; overflow-y: auto; }
+  .lpl-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---- editor ---- */
+.lpe .gx-tab em.lpe-warn { background: #FFC24B; color: #3A2600; }
+.lpe-default { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.lpe-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 1100px; }
+.lpe-group { padding: 20px 22px 6px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px rgba(15,46,34,.10); }
+.lpe-group h3 { margin: 0 0 14px; font: 800 12px/1.2 var(--gt-mark, sans-serif); letter-spacing: .16em; text-transform: uppercase; color: #2A7337; }
+.lpe-group .lpa-inline { display: flex; }
+.lpe-live { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-bottom: 20px; background: #F7F8F3; }
+.lpe-live h3 { margin-bottom: 6px; }
+.lpe-live p { margin: 0; font-size: 14px; color: #4B5A4E; }
+.lpe-live.is-live { background: #EEF7E6; box-shadow: inset 0 0 0 1.5px rgba(42,115,55,.35); }
+.lpe-live .lpa-switch span { font-size: 16px; }
+
+.lpe-secpane { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 0; padding: 0 !important; }
+.lpe-nav { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid rgba(15,46,34,.08); background: #FAFBF8; }
+.lpe-nav ol { list-style: none; margin: 0; padding: 10px 8px; display: grid; gap: 2px; counter-reset: none; }
+.lpe-pick { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 12px;
+  background: none; text-align: left; cursor: pointer; font: inherit; color: var(--gx-ink, #0F2E22); transition: background .15s ease; }
+.lpe-pick:hover { background: #fff; }
+.lpe-pick.is-on { background: #fff; box-shadow: inset 3px 0 0 #2A7337, 0 6px 18px -12px rgba(15,46,34,.45); }
+.lpe-pick i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--gx-ink, #0F2E22); color: var(--gx-lime, #C8F135);
+  font: 800 12px/1 var(--gt-body, sans-serif); font-style: normal; }
+.lpe-pick span { display: grid; gap: 2px; min-width: 0; }
+.lpe-pick b { font-size: 14px; }
+.lpe-pick small { font-size: 12px; color: #6B7A6E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lpe-pick em { font-style: normal; font: 800 10px/1 var(--gt-mark, sans-serif); letter-spacing: .12em; text-transform: uppercase; color: #6B7A6E;
+  padding: 4px 7px; border-radius: 999px; background: #EEF1EA; }
+.lpe-pick.is-off b, .lpe-pick.is-off small { opacity: .5; }
+.lpe-pick.is-off i { background: #C9D1C6; color: #fff; }
+.lpe-add { display: grid; gap: 8px; margin: 6px 16px 18px; padding: 14px; border-radius: 14px; border: 1.5px dashed rgba(15,46,34,.18); }
+.lpe-add label { font-weight: 700; font-size: 13px; color: var(--gx-ink, #0F2E22); }
+.lpe-add select { width: 100%; box-sizing: border-box; min-height: 42px; height: auto; padding: 9px 11px; border: 1px solid rgba(15,46,34,.14); border-radius: 10px; font: inherit; font-size: 14px; background: #fff; }
+.lpe-add small { font-size: 12px; color: #6B7A6E; }
+.lpe-stage { min-width: 0; padding: clamp(20px, 2.6vw, 32px); }
+.lpe-sec { display: none; max-width: 1000px; }
+.lpe-sec.is-on { display: block; animation: gxPane .3s cubic-bezier(.2,.8,.2,1) both; }
+.lpe-sectitle { display: grid; gap: 6px; }
+.lpe-sectitle small { font: 800 11px/1 var(--gt-mark, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: #6B7A6E; }
+.lpe-sec .lpa-sechead { padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid rgba(15,46,34,.08); }
+.lpe-sec .lpa-sechead .lpa-switch span, .lpe-sec .lpa-fixed { font: 400 22px/1.1 var(--gt-display, sans-serif); }
+.lpe-fixednote { font-size: 13px; color: #6B7A6E; }
+html:not(.gx-fill) .lpe-nav ol { max-height: 60vh; overflow-y: auto; }
+html.gx-fill .lpe-secpane { overflow: hidden !important; }
+html.gx-fill .lpe-nav, html.gx-fill .lpe-stage { overflow-y: auto; overscroll-behavior: contain; }
+
+/* the Save bar: a full-width strip along the bottom of the sheet */
+.gq-saveform .gq-save.lpe-save { position: sticky; bottom: 0; justify-self: stretch; justify-content: flex-end; gap: 10px; margin: 0; padding: 12px clamp(18px, 2.4vw, 30px);
+  border-radius: 0; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); box-shadow: 0 -1px 0 rgba(15,46,34,.10), 0 -14px 30px -24px rgba(15,46,34,.4); }
+.lpe-saved { margin-right: auto; font-size: 13px; color: #6B7A6E; }
+.lpe-save .gx-btn { min-width: 0; padding: 11px 18px; }
+.lpe-save .gx-btn.is-lime { min-width: 140px; }
+html.gx-fill .gx > .gx-sheet[data-gx-tabs] > .lpe-form { display: flex; flex-direction: column; overflow: hidden; }
+html.gx-fill .lpe-form > .gx-pane.is-on { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+html.gx-fill .lpe-form > .gq-save { flex: none; position: static; }
+html.gx-fill .lpe-secpane, html.gx-fill .lpl-pane { grid-template-rows: minmax(0, 1fr); }
+
+@media (max-width: 900px) {
+  .lpe-groups { grid-template-columns: 1fr; }
+  .lpe-secpane { grid-template-columns: 1fr; }
+  .lpe-nav { border-right: 0; border-bottom: 1px solid rgba(15,46,34,.08); }
+}

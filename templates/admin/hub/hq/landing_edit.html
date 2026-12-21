@@ -2,7 +2,10 @@
 {% load static %}
 
 {% comment %}
-THE LANDING PAGE EDITOR. One form for the whole page: name and address, then
+THE LANDING PAGE EDITOR (redone 21 Dec 2026, client: "one item at a time,
+with that menu"). One sheet with tabs (The page, Sections, Related reading,
+Search & social, Checks); on Sections a list on the left picks the one
+section shown on the right. Everything is still ONE form: name and address, then
 every section in order — each with an on/off switch, its words, and buttons
 to move it or take it out — then search & social. Move, remove and add are
 submit buttons of this same form, so nothing typed is lost by pressing them.
@@ -18,158 +21,200 @@ admin_panel.landing.read_sections.
 {% block gx_kicker %}Landing page &middot; {{ template_label }}{% endblock %}
 {% block gx_title %}{{ page.name }}{% endblock %}
 {% block gx_lead %}{% if page.is_published %}Live at{% else %}Draft. Will live at{% endif %} <code>{{ share_url }}</code>{% endblock %}
-{% block gx_below %}
-<div class="lpa-top">
-  <a class="gx-btn is-glass" href="{{ page.get_absolute_url }}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#ic-eye"/></svg>{% if page.is_published %}View page{% else %}Preview{% endif %}</a>
-</div>
+{% block gx_board %}
+<a class="gx-score" href="#sections" data-gx-open="sections"><b>{{ rows|length }}</b><span>Sections</span></a>
+<div class="gx-score"><b>{{ words }}</b><span>Words</span></div>
+<a class="gx-score{% if warn_count %} is-warn{% endif %}" href="#checks" data-gx-open="checks"><b>{{ warn_count }}</b><span>To look at</span></a>
 {% endblock %}
 
 {% block gx_body %}
-<form method="post" enctype="multipart/form-data" class="gx-bed lpa-ed" id="top">
-  {% csrf_token %}
-  <input type="hidden" name="section_count" value="{{ rows|length }}">
-  <input type="hidden" name="publish_marker" value="1">
+<section class="gx-sheet gx-bed lpe" data-gx-tabs>
+  <div class="gx-tabs" role="tablist">
+    <button type="button" class="gx-tab" role="tab" data-gx-tab="page" aria-selected="true">The page</button>
+    <button type="button" class="gx-tab" role="tab" data-gx-tab="sections">Sections <em>{{ rows|length }}</em></button>
+    <button type="button" class="gx-tab" role="tab" data-gx-tab="related">Related reading</button>
+    <button type="button" class="gx-tab" role="tab" data-gx-tab="seo">Search &amp; social</button>
+    <button type="button" class="gx-tab" role="tab" data-gx-tab="checks">Checks{% if warn_count %} <em class="lpe-warn">{{ warn_count }}</em>{% endif %}</button>
+    <div class="gx-tabs-end">
+      <a class="gx-btn is-ghost" href="{{ page.get_absolute_url }}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#ic-eye"/></svg>{% if page.is_published %}View page{% else %}Preview{% endif %}</a>
+    </div>
+  </div>
 
-  <section class="gx-sheet">
-    <div class="gx-pane lpa-basics">
-      <div class="fld">
-        <label for="lp-name">Page name <span class="lpa-muted">(admins only)</span></label>
-        <input id="lp-name" type="text" name="name" value="{{ page.name }}" maxlength="160" required>
-      </div>
-      <div class="fld">
-        <label for="lp-slug">Address</label>
-        <div class="lpa-slug"><span>goodtip.com.au/</span><input id="lp-slug" type="text" name="slug" value="{{ page.slug }}" maxlength="120" spellcheck="false" pattern="[A-Za-z0-9\-_]+"><span>/</span></div>
-        <small class="fld-hint">Lowercase words joined by hyphens, like <code>workplace-footy-tipping</code>. Changing the address of a live page leaves a redirect from the old one, so running ads keep working.</small>
-      </div>
-      <div class="fld">
-        <label for="lp-kw">Primary keyword</label>
-        <input id="lp-kw" type="text" name="primary_keyword" value="{{ page.primary_keyword }}" maxlength="120" placeholder="workplace footy tipping">
-        <small class="fld-hint">The search this page is built for. It should appear in the headline.</small>
-      </div>
-      <div class="lpa-two">
-        <div class="fld">
-          <label for="lp-tpl">Template</label>
-          <select id="lp-tpl" name="template">{% for k, label in templates %}<option value="{{ k }}"{% if k == page.template %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-        </div>
-        <div class="fld">
-          <label for="lp-aud">Audience</label>
-          <select id="lp-aud" name="audience"><option value="">None</option>{% for a in audiences %}<option value="{{ a.pk }}"{% if a.pk == page.audience_id %} selected{% endif %}>{{ a.name }}{% if not a.is_active %} (hidden){% endif %}</option>{% endfor %}</select>
-        </div>
-      </div>
+  <form method="post" enctype="multipart/form-data" class="gq-saveform lpa-ed lpe-form" data-lpe-form>
+    {% csrf_token %}
+    {% comment %}Enter in a box presses the first submit button in the form; this keeps that a plain Save, not a section's move or remove.{% endcomment %}
+    <button type="submit" class="lpe-default" tabindex="-1" aria-hidden="true">Save</button>
+    <input type="hidden" name="section_count" value="{{ rows|length }}">
+    <input type="hidden" name="publish_marker" value="1">
+    <input type="hidden" name="tab" value="page" data-lpe-tab>
+    <input type="hidden" name="sec" value="" data-lpe-sec>
+
+    {# ---- The page ---- #}
+    <div class="gx-pane" data-gx-pane="page">
       <input type="hidden" name="page_fields" value="1">
-      <fieldset class="lpa-glow">
-        <legend>Glow colour</legend>
-        <label class="lpa-inline"><input type="radio" name="glow" value="lime"{% if page.glow != 'pink' %} checked{% endif %}> Lime, the usual</label>
-        <label class="lpa-inline"><input type="radio" name="glow" value="pink"{% if page.glow == 'pink' %} checked{% endif %}> Pink, for AFLW and NRLW pages</label>
-      </fieldset>
-      <label class="lpa-inline"><input type="checkbox" name="show_in_footer" value="1"{% if page.show_in_footer %} checked{% endif %}> List it in the site footer under Footy tipping</label>
-      <label class="lpa-inline"><input type="checkbox" name="is_app_page" value="1"{% if page.is_app_page %} checked{% endif %}> This is the app page (adds app details for Google)</label>
-      <div class="fld">
-        <label for="lp-from">Old address to send here</label>
-        <input id="lp-from" type="text" name="redirect_from" value="{{ page.redirect_from }}" maxlength="300" spellcheck="false" placeholder="/news/workplace-footy-tipping/">
-        <small class="fld-hint">When the page is live, this address redirects to it for good. Leave blank if there isn't one.</small>
+      <div class="lpe-groups">
+        <div class="lpe-group lpe-live{% if page.is_published %} is-live{% endif %}">
+          <div>
+            <h3>Going live</h3>
+            <p>{% if page.is_published %}Anyone can open it at <code>{{ page.get_absolute_url }}</code>.{% else %}A draft: only admins can preview it. Switch on and save to publish.{% endif %}</p>
+          </div>
+          <label class="lpa-switch"><input type="checkbox" name="is_published" value="1"{% if page.is_published %} checked{% endif %}><span>Published</span></label>
+        </div>
+
+        <div class="lpe-group">
+          <h3>Name and address</h3>
+          <div class="fld">
+            <label for="lp-name">Page name <span class="lpa-muted">(admins only)</span></label>
+            <input id="lp-name" type="text" name="name" value="{{ page.name }}" maxlength="160" required>
+          </div>
+          <div class="fld">
+            <label for="lp-slug">Address</label>
+            <div class="lpa-slug"><span>goodtip.com.au/</span><input id="lp-slug" type="text" name="slug" value="{{ page.slug }}" maxlength="120" spellcheck="false" pattern="[A-Za-z0-9\-_]+"><span>/</span></div>
+            <small class="fld-hint">Lowercase words joined by hyphens, like <code>workplace-footy-tipping</code>. Changing the address of a live page leaves a redirect from the old one, so running ads keep working.</small>
+          </div>
+          <div class="fld">
+            <label for="lp-from">Old address to send here</label>
+            <input id="lp-from" type="text" name="redirect_from" value="{{ page.redirect_from }}" maxlength="300" spellcheck="false" placeholder="/news/workplace-footy-tipping/">
+            <small class="fld-hint">When the page is live, this address redirects to it for good. Leave blank if there isn't one.</small>
+          </div>
+        </div>
+
+        <div class="lpe-group">
+          <h3>What it is for</h3>
+          <div class="fld">
+            <label for="lp-kw">Primary keyword</label>
+            <input id="lp-kw" type="text" name="primary_keyword" value="{{ page.primary_keyword }}" maxlength="120" placeholder="workplace footy tipping">
+            <small class="fld-hint">The search this page is built for. It should appear in the headline.</small>
+          </div>
+          <div class="lpa-two">
+            <div class="fld">
+              <label for="lp-tpl">Template</label>
+              <select id="lp-tpl" name="template">{% for k, label in templates %}<option value="{{ k }}"{% if k == page.template %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            </div>
+            <div class="fld">
+              <label for="lp-aud">Audience</label>
+              <select id="lp-aud" name="audience"><option value="">None</option>{% for a in audiences %}<option value="{{ a.pk }}"{% if a.pk == page.audience_id %} selected{% endif %}>{{ a.name }}{% if not a.is_active %} (hidden){% endif %}</option>{% endfor %}</select>
+            </div>
+          </div>
+        </div>
+
+        <div class="lpe-group">
+          <h3>Look and listing</h3>
+          <fieldset class="lpa-glow">
+            <legend>Glow colour</legend>
+            <label class="lpa-inline"><input type="radio" name="glow" value="lime"{% if page.glow != 'pink' %} checked{% endif %}> Lime, the usual</label>
+            <label class="lpa-inline"><input type="radio" name="glow" value="pink"{% if page.glow == 'pink' %} checked{% endif %}> Pink, for AFLW and NRLW pages</label>
+          </fieldset>
+          <label class="lpa-inline"><input type="checkbox" name="show_in_footer" value="1"{% if page.show_in_footer %} checked{% endif %}> List it in the site footer under Footy tipping</label>
+          <label class="lpa-inline"><input type="checkbox" name="is_app_page" value="1"{% if page.is_app_page %} checked{% endif %}> This is the app page (adds app details for Google)</label>
+        </div>
       </div>
-      <label class="lpa-switch"><input type="checkbox" name="is_published" value="1"{% if page.is_published %} checked{% endif %}><span>Published</span></label>
     </div>
-  </section>
 
-  <section class="gx-sheet lpa-checks">
-    <div class="gx-pane">
-      <div class="gx-h"><h2>Checks</h2><p>From the brief. Warnings only: a page can still go live. {{ words }} words, {{ lead_count }} PDF request{{ lead_count|pluralize }}.</p></div>
-      <ul class="lpa-checklist">{% for c in checks %}<li class="{% if c.ok %}is-ok{% else %}is-warn{% endif %}"><span aria-hidden="true">{% if c.ok %}&#10003;{% else %}!{% endif %}</span>{{ c.text }}</li>{% endfor %}</ul>
-    </div>
-  </section>
+    {# ---- Sections, one at a time ---- #}
+    <div class="gx-pane lpe-secpane" data-gx-pane="sections">
+      <nav class="lpe-nav" aria-label="Sections">
+        <ol>
+          {% for r in rows %}
+          <li><button type="button" class="lpe-pick{% if not r.on %} is-off{% endif %}" data-lpe-pick="{{ r.i }}">
+            <i>{{ forloop.counter }}</i>
+            <span><b>{{ r.label }}</b><small>{% if r.summary %}{{ r.summary|truncatechars:46 }}{% else %}Empty{% endif %}</small></span>
+            {% if r.fixed %}<em>Fixed</em>{% elif not r.on %}<em>Off</em>{% endif %}
+          </button></li>
+          {% endfor %}
+        </ol>
+        <div class="lpe-add">
+          <label for="lp-add">Add a section</label>
+          <select id="lp-add" name="add_section">
+            <option value="">Choose one</option>
+            {% for k, label in section_types %}<option value="{{ k }}">{{ label }}</option>{% endfor %}
+          </select>
+          <button type="submit" class="gx-btn is-ghost" name="add" value="1">Add and save</button>
+          <small>It goes in just above the closing call to action.</small>
+        </div>
+      </nav>
 
-  {% for r in rows %}
-  <section class="gx-sheet lpa-sec{% if not r.on %} is-off{% endif %}" id="s{{ r.i }}">
-    <input type="hidden" name="s{{ r.i }}_type" value="{{ r.type }}">
-    <div class="gx-pane">
-      <div class="lpa-sechead">
-        {% if r.fixed %}<input type="hidden" name="s{{ r.i }}_on" value="1"><span class="lpa-fixed">{{ r.label }}</span>
-        {% else %}<label class="lpa-switch"><input type="checkbox" name="s{{ r.i }}_on" value="1"{% if r.on %} checked{% endif %}><span>{{ r.label }}</span></label>{% endif %}
-        {% if not r.fixed %}<div class="lpa-secbtns">
-          {% if r.i > 1 %}<button type="submit" class="gx-mini" name="move" value="{{ r.i }}:up" aria-label="Move {{ r.label }} up">&uarr;</button>{% endif %}
-          {% if r.i < rows|length|add:"-2" %}<button type="submit" class="gx-mini" name="move" value="{{ r.i }}:down" aria-label="Move {{ r.label }} down">&darr;</button>{% endif %}
-          <button type="submit" class="gx-mini is-danger" name="remove" value="{{ r.i }}" data-gx-ask="Remove this {{ r.label|lower }} section and its words?">Remove</button>
-        </div>{% endif %}
-      </div>
-      {% if r.help %}<p class="fld-hint lpa-help">{{ r.help }}</p>{% endif %}
+      <div class="lpe-stage">
+        {% for r in rows %}
+        <section class="lpa-sec lpe-sec{% if not r.on %} is-off{% endif %}" data-lpe-sec="{{ r.i }}" id="s{{ r.i }}">
+          <input type="hidden" name="s{{ r.i }}_type" value="{{ r.type }}">
+          <div class="lpa-sechead">
+            <div class="lpe-sectitle">
+              <small>Section {{ forloop.counter }} of {{ rows|length }}</small>
+              {% if r.fixed %}<input type="hidden" name="s{{ r.i }}_on" value="1"><span class="lpa-fixed">{{ r.label }}</span>
+              {% else %}<label class="lpa-switch"><input type="checkbox" name="s{{ r.i }}_on" value="1"{% if r.on %} checked{% endif %}><span>{{ r.label }}</span></label>{% endif %}
+            </div>
+            {% if not r.fixed %}<div class="lpa-secbtns">
+              {% if r.i > 1 %}<button type="submit" class="gx-mini" name="move" value="{{ r.i }}:up">&uarr; Up</button>{% endif %}
+              {% if r.i < rows|length|add:"-2" %}<button type="submit" class="gx-mini" name="move" value="{{ r.i }}:down">&darr; Down</button>{% endif %}
+              <button type="submit" class="gx-mini is-danger" name="remove" value="{{ r.i }}" data-gx-ask="Remove this {{ r.label|lower }} section and its words?">Remove</button>
+            </div>{% else %}<span class="lpe-fixednote">Always on the page</span>{% endif %}
+          </div>
+          {% if r.help %}<p class="fld-hint lpa-help">{{ r.help }}</p>{% endif %}
 
-      <div class="lpa-fields">
-        {% for f in r.fields %}
-        {% if f.is_image %}
-        <div class="fld lpa-img">
-          <label>{{ f.label }}</label>
-          {% if f.file_url %}<img src="{{ f.file_url }}" alt="" loading="lazy">
-          <label class="lpa-inline"><input type="checkbox" name="s{{ r.i }}_image_clear" value="1"> Remove picture</label>{% endif %}
-          <input type="file" name="s{{ r.i }}_image" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml">
-          {% if library %}<select name="s{{ r.i }}_image_pick" aria-label="Or choose from Images &amp; videos"><option value="">Or choose one from Images &amp; videos</option>{% for im in library %}<option value="{{ im.url }}">{{ im.label }}</option>{% endfor %}</select>{% endif %}
-          <small class="fld-hint">Wide pictures work best (about 1600 px across). Up to 10 MB.</small>
-        </div>
-        {% elif f.is_file %}
-        <div class="fld lpa-img">
-          <label>{{ f.label }}</label>
-          {% if f.file_url %}<a href="{{ f.file_url }}" target="_blank" rel="noopener">Current PDF</a>
-          <label class="lpa-inline"><input type="checkbox" name="s{{ r.i }}_file_clear" value="1"> Remove the PDF</label>{% endif %}
-          <input type="file" name="s{{ r.i }}_file" accept="application/pdf">
-          <small class="fld-hint">A PDF up to 25 MB. People get the link after giving their email.</small>
-        </div>
-        {% elif f.is_html %}
-        <div class="fld is-wide">
-          <label for="s{{ r.i }}_{{ f.key }}">{{ f.label }}</label>
-          <textarea id="s{{ r.i }}_{{ f.key }}" name="s{{ r.i }}_{{ f.key }}" rows="14" spellcheck="true">{{ f.value }}</textarea>
-          <small class="fld-hint">HTML brought across from a story. Headings, paragraphs, lists, links and pictures are kept; anything else is removed on save.</small>
-        </div>
-        {% elif f.is_check %}
-        <label class="lpa-inline"><input type="checkbox" name="s{{ r.i }}_{{ f.key }}" value="1"{% if f.value %} checked{% endif %}> {{ f.label }}</label>
-        {% elif f.long %}
-        <div class="fld{% if f.key == 'body' %} is-wide{% endif %}">
-          <label for="s{{ r.i }}_{{ f.key }}">{{ f.label }}</label>
-          <textarea id="s{{ r.i }}_{{ f.key }}" name="s{{ r.i }}_{{ f.key }}" rows="{% if f.key == 'body' %}12{% else %}3{% endif %}">{{ f.value }}</textarea>
-          {% if f.key == 'body' %}<small class="fld-hint">Blank line for a new paragraph. <code>## Heading</code> for a subheading, <code>- item</code> for a list, <code>**bold**</code>, <code>[words](/address)</code> for a link.</small>{% endif %}
-        </div>
-        {% else %}
-        <div class="fld">
-          <label for="s{{ r.i }}_{{ f.key }}">{{ f.label }}</label>
-          <input id="s{{ r.i }}_{{ f.key }}" type="text" name="s{{ r.i }}_{{ f.key }}" value="{{ f.value }}"{% if f.is_url %} list="lpa-dest" spellcheck="false" placeholder="#join"{% endif %}>
-          {% if f.is_url %}<small class="fld-hint"><code>#join</code> opens the waiting-list sign-up on this page. Or a site address like <code>/pricing/</code>, or a full https:// link.</small>{% endif %}
-        </div>
-        {% endif %}
+          <div class="lpa-fields">
+            {% for f in r.fields %}
+            {% if f.is_image %}
+            <div class="fld lpa-img">
+              <label>{{ f.label }}</label>
+              {% if f.file_url %}<img src="{{ f.file_url }}" alt="" loading="lazy">
+              <label class="lpa-inline"><input type="checkbox" name="s{{ r.i }}_image_clear" value="1"> Remove picture</label>{% endif %}
+              <input type="file" name="s{{ r.i }}_image" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml">
+              {% if library %}<select name="s{{ r.i }}_image_pick" aria-label="Or choose from Images &amp; videos"><option value="">Or choose one from Images &amp; videos</option>{% for im in library %}<option value="{{ im.url }}">{{ im.label }}</option>{% endfor %}</select>{% endif %}
+              <small class="fld-hint">Wide pictures work best (about 1600 px across). Up to 10 MB.</small>
+            </div>
+            {% elif f.is_file %}
+            <div class="fld lpa-img">
+              <label>{{ f.label }}</label>
+              {% if f.file_url %}<a href="{{ f.file_url }}" target="_blank" rel="noopener">Current PDF</a>
+              <label class="lpa-inline"><input type="checkbox" name="s{{ r.i }}_file_clear" value="1"> Remove the PDF</label>{% endif %}
+              <input type="file" name="s{{ r.i }}_file" accept="application/pdf">
+              <small class="fld-hint">A PDF up to 25 MB. People get the link after giving their email.</small>
+            </div>
+            {% elif f.is_html %}
+            <div class="fld is-wide">
+              <label for="s{{ r.i }}_{{ f.key }}">{{ f.label }}</label>
+              <textarea id="s{{ r.i }}_{{ f.key }}" name="s{{ r.i }}_{{ f.key }}" rows="14" spellcheck="true">{{ f.value }}</textarea>
+              <small class="fld-hint">HTML brought across from a story. Headings, paragraphs, lists, links and pictures are kept; anything else is removed on save.</small>
+            </div>
+            {% elif f.is_check %}
+            <label class="lpa-inline"><input type="checkbox" name="s{{ r.i }}_{{ f.key }}" value="1"{% if f.value %} checked{% endif %}> {{ f.label }}</label>
+            {% elif f.long %}
+            <div class="fld{% if f.key == 'body' %} is-wide{% endif %}">
+              <label for="s{{ r.i }}_{{ f.key }}">{{ f.label }}</label>
+              <textarea id="s{{ r.i }}_{{ f.key }}" name="s{{ r.i }}_{{ f.key }}" rows="{% if f.key == 'body' %}12{% else %}3{% endif %}">{{ f.value }}</textarea>
+              {% if f.key == 'body' %}<small class="fld-hint">Blank line for a new paragraph. <code>## Heading</code> for a subheading, <code>- item</code> for a list, <code>**bold**</code>, <code>[words](/address)</code> for a link.</small>{% endif %}
+            </div>
+            {% else %}
+            <div class="fld">
+              <label for="s{{ r.i }}_{{ f.key }}">{{ f.label }}</label>
+              <input id="s{{ r.i }}_{{ f.key }}" type="text" name="s{{ r.i }}_{{ f.key }}" value="{{ f.value }}"{% if f.is_url %} list="lpa-dest" spellcheck="false" placeholder="#join"{% endif %}>
+              {% if f.is_url %}<small class="fld-hint"><code>#join</code> opens the waiting-list sign-up on this page. Or a site address like <code>/pricing/</code>, or a full https:// link.</small>{% endif %}
+            </div>
+            {% endif %}
+            {% endfor %}
+          </div>
+
+          {% if r.items %}
+          <div class="lpa-items">
+            <div class="lpa-itemhead{% if not r.has_item_text %} is-one{% endif %}"><span>{{ r.item_title }}</span>{% if r.has_item_text %}<span>{{ r.item_text }}</span>{% endif %}</div>
+            {% for it in r.items %}
+            <div class="lpa-item">
+              <input type="text" name="s{{ r.i }}_i{{ it.n }}_title" value="{{ it.title }}" aria-label="{{ r.item_title }} {{ forloop.counter }}" placeholder="{{ r.item_title }}">
+              {% if not r.has_item_text %}{% elif r.item_long %}<textarea name="s{{ r.i }}_i{{ it.n }}_text" rows="2" aria-label="{{ r.item_text }} {{ forloop.counter }}" placeholder="{{ r.item_text }}">{{ it.text }}</textarea>
+              {% else %}<input type="text" name="s{{ r.i }}_i{{ it.n }}_text" value="{{ it.text }}" aria-label="{{ r.item_text }} {{ forloop.counter }}" placeholder="{{ r.item_text }}">{% endif %}
+            </div>
+            {% endfor %}
+            <small class="fld-hint">Empty a row to remove it. Save to get more blank rows.</small>
+          </div>
+          {% endif %}
+        </section>
         {% endfor %}
       </div>
-
-      {% if r.items %}
-      <div class="lpa-items">
-        <div class="lpa-itemhead{% if not r.has_item_text %} is-one{% endif %}"><span>{{ r.item_title }}</span>{% if r.has_item_text %}<span>{{ r.item_text }}</span>{% endif %}</div>
-        {% for it in r.items %}
-        <div class="lpa-item">
-          <input type="text" name="s{{ r.i }}_i{{ it.n }}_title" value="{{ it.title }}" aria-label="{{ r.item_title }} {{ forloop.counter }}" placeholder="{{ r.item_title }}">
-          {% if not r.has_item_text %}{% elif r.item_long %}<textarea name="s{{ r.i }}_i{{ it.n }}_text" rows="2" aria-label="{{ r.item_text }} {{ forloop.counter }}" placeholder="{{ r.item_text }}">{{ it.text }}</textarea>
-          {% else %}<input type="text" name="s{{ r.i }}_i{{ it.n }}_text" value="{{ it.text }}" aria-label="{{ r.item_text }} {{ forloop.counter }}" placeholder="{{ r.item_text }}">{% endif %}
-        </div>
-        {% endfor %}
-        <small class="fld-hint">Empty a row to remove it. Save to get more blank rows.</small>
-      </div>
-      {% endif %}
     </div>
-  </section>
-  {% endfor %}
 
-  <section class="gx-sheet lpa-add">
-    <div class="gx-pane">
-      <label for="lp-add">Add a section</label>
-      <div class="lpa-addrow">
-        <select id="lp-add" name="add_section">
-          <option value="">Choose one</option>
-          {% for k, label in section_types %}<option value="{{ k }}">{{ label }}</option>{% endfor %}
-        </select>
-        <button type="submit" class="gx-btn is-ghost" name="add" value="1">Add and save</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="gx-sheet">
-    <div class="gx-pane">
+    {# ---- Related reading ---- #}
+    <div class="gx-pane" data-gx-pane="related">
       <div class="gx-h"><h2>Related reading</h2><p>Two or three, shown near the end of the page. Hold Ctrl (Cmd on a Mac) to pick more than one.</p></div>
       <div class="lpa-two">
         <div class="fld">
@@ -182,23 +227,74 @@ admin_panel.landing.read_sections.
         </div>
       </div>
     </div>
-  </section>
 
-  <section class="gx-sheet">
-    <div class="gx-pane">
+    {# ---- Search & social ---- #}
+    <div class="gx-pane" data-gx-pane="seo">
       <div class="gx-h"><h2>Search &amp; social</h2><p>Leave a box blank and the page uses its headline and first line.</p></div>
       {% include "manage/_seo_fields.html" with seo=page default_title=default_title default_description=default_description %}
     </div>
-  </section>
 
-  <div class="lpa-savebar">
-    <span class="gx-note">{% if page.updated_at %}Last saved {{ page.updated_at|date:"j M Y, g:i a" }}{% if page.updated_by %} by {{ page.updated_by.display_name }}{% endif %}.{% endif %}</span>
-    <div>
+    {# ---- Checks ---- #}
+    <div class="gx-pane" data-gx-pane="checks">
+      <div class="gx-h"><h2>Checks</h2><p>From the brief. Warnings only: a page can still go live. {{ words }} words, {{ lead_count }} PDF request{{ lead_count|pluralize }}.</p></div>
+      <ul class="lpa-checklist">{% for c in checks %}<li class="{% if c.ok %}is-ok{% else %}is-warn{% endif %}"><span aria-hidden="true">{% if c.ok %}&#10003;{% else %}!{% endif %}</span>{{ c.text }}</li>{% endfor %}</ul>
+    </div>
+
+    <div class="gq-save lpe-save">
+      <span class="lpe-saved">{% if page.updated_at %}Saved {{ page.updated_at|date:"j M, g:i a" }}{% if page.updated_by %} by {{ page.updated_by.display_name }}{% endif %}{% endif %}</span>
+      <span class="gq-dirty" data-lpe-dirty hidden>Unsaved changes</span>
       <button type="submit" class="gx-btn is-ghost" name="then" value="view">Save and view</button>
       <button type="submit" class="gx-btn is-lime">Save</button>
     </div>
-  </div>
 
-  <datalist id="lpa-dest"><option value="#join"><option value="/pricing/"><option value="/about/"><option value="/coming-soon/"></datalist>
-</form>
+    <datalist id="lpa-dest"><option value="#join"><option value="/pricing/"><option value="/about/"><option value="/coming-soon/"></datalist>
+  </form>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var form = document.querySelector('[data-lpe-form]');
+  if (!form) return;
+  var sheet = form.closest('[data-gx-tabs]');
+  var picks = form.querySelectorAll('[data-lpe-pick]');
+  var secs = form.querySelectorAll('section[data-lpe-sec]');
+  var secIn = form.querySelector('input[data-lpe-sec]');
+  function tab(name) { var t = sheet.querySelector('.gx-tab[data-gx-tab="' + name + '"]'); if (t) t.click(); }
+  function pick(i, keepHash) {
+    var hit = false;
+    secs.forEach(function (s) { var on = s.getAttribute('data-lpe-sec') === String(i); s.classList.toggle('is-on', on); if (on) hit = true; });
+    if (!hit) return false;
+    picks.forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-lpe-pick') === String(i)); });
+    secIn.value = i;
+    var pane = form.querySelector('.lpe-secpane');
+    if (pane) pane.scrollTop = 0;
+    if (!keepHash) history.replaceState(null, '', location.pathname + location.search + '#s' + i);
+    return true;
+  }
+  picks.forEach(function (b) { b.addEventListener('click', function () { pick(b.getAttribute('data-lpe-pick')); }); });
+  var m = /^#s(\d+)$/.exec(location.hash);
+  if (m && pick(m[1], true)) { tab('sections'); history.replaceState(null, '', location.pathname + location.search + '#s' + m[1]); }
+  else if (picks.length) pick(picks[0].getAttribute('data-lpe-pick'), true);
+  if (location.hash === '#top') tab('page');
+
+  // A box that fails its check on a hidden tab or section: show it first.
+  form.addEventListener('invalid', function (e) {
+    var p = e.target.closest('[data-gx-pane]');
+    if (p && !p.classList.contains('is-on')) tab(p.getAttribute('data-gx-pane'));
+    var s = e.target.closest('section[data-lpe-sec]');
+    if (s && !s.classList.contains('is-on')) pick(s.getAttribute('data-lpe-sec'));
+  }, true);
+
+  var dirty = false, leaving = false;
+  var flag = form.querySelector('[data-lpe-dirty]');
+  form.addEventListener('input', function () { dirty = true; if (flag) flag.hidden = false; });
+  form.addEventListener('change', function () { dirty = true; if (flag) flag.hidden = false; });
+  form.addEventListener('submit', function () {
+    leaving = true;
+    var on = sheet.querySelector('.gx-tab[aria-selected="true"]');
+    form.querySelector('[data-lpe-tab]').value = on ? on.getAttribute('data-gx-tab') : 'page';
+  });
+  window.addEventListener('beforeunload', function (e) { if (dirty && !leaving) { e.preventDefault(); e.returnValue = ''; } });
+});
+</script>
 {% endblock %}

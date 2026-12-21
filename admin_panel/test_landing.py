@@ -81,6 +81,22 @@ class LandingAdminTests(TestCase):
         self.assertEqual(page.content[0]["headline"], "Tip for a cause")
         self.assertEqual(len(page.content[1]["items"]), before - 1)
 
+    def test_save_returns_to_the_same_tab_and_section(self):
+        page = LandingPage.objects.create(name="Ad", slug="ad", template="landing",
+                                          content=landing.starter_content("landing"))
+        url = reverse("admin:hq_landing_edit", args=[page.pk])
+        r = self.client.post(url, _edit_post(page, tab="seo"))
+        self.assertTrue(r["Location"].endswith("#seo"))
+        r = self.client.post(url, _edit_post(page, tab="sections", sec="2"))
+        self.assertTrue(r["Location"].endswith("#s2"))
+        r = self.client.post(url, _edit_post(page, move="2:up", tab="sections", sec="2"))
+        self.assertTrue(r["Location"].endswith("#s1"))
+        r = self.client.post(url, _edit_post(page, tab="nonsense"))
+        self.assertTrue(r["Location"].endswith("#page"))
+        html = self.client.get(url).content.decode()
+        self.assertIn('data-lpe-pick="1"', html)
+        self.assertEqual(html.count("<form"), html.count("</form>"))
+
     def test_move_remove_and_add_sections(self):
         page = LandingPage.objects.create(name="Ad", slug="ad", template="landing",
                                           content=landing.starter_content("landing"))

@@ -245,6 +245,7 @@ def _editor_rows(page) -> list:
                 items.append({"n": k, **it})
         rows.append({
             "i": i, "type": sec["type"], "label": spec["label"], "help": spec.get("help", ""),
+            "summary": _summary(sec, fields),
             "fixed": spec.get("fixed", False), "on": sec.get("on", True),
             "fields": fields, "items": items,
             "item_title": spec.get("item_title", ""), "item_text": spec.get("item_text", ""),
@@ -252,6 +253,26 @@ def _editor_rows(page) -> list:
             "has_item_text": bool(spec.get("item_text")),
         })
     return rows
+
+
+def _summary(sec, fields) -> str:
+    """A few words that tell one section from another in the editor's list:
+    its heading if it has one, else the first words it holds."""
+    for key in ("headline", "heading", "title", "eyebrow"):
+        v = sec.get(key)
+        if isinstance(v, str) and v.strip():
+            return v.strip()
+    for f in fields:
+        v = f["value"]
+        if isinstance(v, str) and v.strip() and not (f["is_image"] or f["is_file"] or f["is_check"] or f["is_html"]):
+            return v.strip()
+    items = sec.get("items") or []
+    if items and isinstance(items[0], dict):
+        return (items[0].get("title") or "").strip()
+    return ""
+
+
+EDITOR_TABS = ("page", "sections", "related", "seo", "checks")
 
 
 def _ids(post, key) -> list:
@@ -339,7 +360,20 @@ def landing_edit(request, page_id: int):
         messages.success(request, " ".join([what, *notes]))
         if request.POST.get("then") == "view":
             return redirect(page.get_absolute_url())
-        anchor = f"s{len(content) - 2}" if add else (f"s{jump}" if jump is not None else "top")
+        # Back to the same tab, and on Sections to the same section (or the
+        # one just added, moved, or next to the one just removed).
+        sec = request.POST.get("sec") or ""
+        tab = request.POST.get("tab") or ""
+        if add:
+            anchor = f"s{len(content) - 2}"
+        elif jump is not None:
+            anchor = f"s{jump}"
+        elif drop:
+            anchor = f"s{max(0, min(int(drop), len(content) - 1) - 1)}"
+        elif tab == "sections" and sec.isdigit():
+            anchor = f"s{min(int(sec), max(len(content) - 1, 0))}"
+        else:
+            anchor = tab if tab in EDITOR_TABS else "page"
         return redirect(f"{request.path}#{anchor}")
 
     return _hq_page(request, "admin/hub/hq/landing_edit.html", {
@@ -357,6 +391,7 @@ def landing_edit(request, page_id: int):
         "related_story_ids": set(page.related_stories.values_list("pk", flat=True)),
         "library": _library_images(),
         "checks": landing.checks(page),
+        "warn_count": sum(1 for c in landing.checks(page) if not c["ok"]),
         "words": landing.word_count(page.content or []),
         "default_title": page.headline,
         "default_description": landing.first_text(page.content or []),

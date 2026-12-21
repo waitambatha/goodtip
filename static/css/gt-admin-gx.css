@@ -1998,3 +1998,43 @@ a.gd-kpi:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(18,26,38,
 .gq-steps b { display: block; margin-bottom: 2px; }
 .gx-pane .gq-banner { margin-bottom: 14px; }
 @media (max-width: 1100px) { .gq-pane .gq-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ==========================================================================
+   A SHORTER TOP, AND A SHEET THAT FILLS THE WINDOW (client, 21 Dec 2026:
+   "reduce the upper part... let the white part move till the bottom and stay
+   that way, so even if huge data is there we just scroll inside it").
+   Every screen: a lower hero. Screens with one sheet (gt-admin-gx.js adds
+   html.gx-fill and --gx-fill-h on a wide, tall enough window): the sheet runs
+   from under the hero to the bottom of the window, the tab row stays put and
+   only the open pane scrolls. The page itself no longer scrolls.
+   ========================================================================== */
+.gx { padding-top: 16px; padding-bottom: 40px; }
+.gx-bar { margin-bottom: 14px; }
+.gx-bar .gx-back { padding-top: 7px; padding-bottom: 7px; }
+.gx-hero { gap: 14px 32px; margin-bottom: 16px; align-items: center; }
+.gx-kicker { margin-bottom: 8px; font-size: 11px; }
+.gx-title { font-size: clamp(28px, 2.7vw, 40px); line-height: 1.02; }
+.gx-who .gx-title { font-size: clamp(26px, 2.5vw, 36px); }
+.gx-lead { margin-top: 6px; font-size: 14px; line-height: 1.45; }
+.gx-score { min-width: 108px; padding: 10px 14px 9px; border-radius: 14px; }
+.gx-score.is-wide { min-width: 180px; }
+.gx-score b { font-size: clamp(24px, 2vw, 30px); }
+.gx-score span { margin-top: 5px; font-size: 10px; letter-spacing: .14em; }
+.gx-score small { margin-top: 2px; font-size: 11px; }
+.gx-score.is-on::after { bottom: -7px; width: 11px; height: 11px; margin-left: -5px; }
+.gx-tab { padding: 11px 16px 13px; }
+.gx-sheet { min-height: max(480px, calc(100vh - var(--gta-bar-h, 66px) - 230px)); }
+
+html.gx-fill .gx { min-height: 0; padding-bottom: 0; }
+html.gx-fill .gta-foot { display: none; }
+html.gx-fill .gx > .gx-sheet { height: var(--gx-fill-h); min-height: 0; border-radius: 26px 26px 0 0; }
+html.gx-fill .gx > .gx-sheet:not([data-gx-tabs]) { overflow-y: auto; overscroll-behavior: contain; }
+html.gx-fill .gx > .gx-sheet[data-gx-tabs] > .gx-tabs { flex: none; }
+html.gx-fill .gx > .gx-sheet[data-gx-tabs] > .gx-pane,
+html.gx-fill .gx > .gx-sheet[data-gx-tabs] > .gq-saveform { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+html.gx-fill .gx > .gx-sheet[data-gx-tabs] > :not(.gx-tabs):not(.gx-pane):not(.gq-saveform) { flex: none; }
+html.gx-fill .gx-sheet .gx-tablewrap { max-height: none; }
+html.gx-fill .gx-mail { top: 0; }
+/* Guides: the Save bar rides along the bottom of the scrolling form */
+html.gx-fill .gq-saveform { align-content: start; }
+html.gx-fill .gq-saveform .gq-save { position: sticky; bottom: 14px; margin-top: 4px; }
