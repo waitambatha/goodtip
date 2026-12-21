@@ -101,14 +101,16 @@ def guide_signup(request, slug: str):
 # Showing the form
 # ---------------------------------------------------------------------------
 
-def render_form(request, guide: Guide, source: str) -> str:
+def render_form(request, guide: Guide, source: str, preview: bool = False) -> str:
     state = ""
-    if request.GET.get("guide_thanks") == guide.slug:
+    if preview:
+        pass
+    elif request.GET.get("guide_thanks") == guide.slug:
         state = "thanks"
     elif request.GET.get("guide_error") == guide.slug:
         state = "error"
     return render_to_string("partials/_guide_form.html", {
-        "guide": guide, "source": source, "state": state, "consent": CONSENT,
+        "guide": guide, "source": source, "state": state, "consent": CONSENT, "preview": preview,
         "next": request.get_full_path().split("?")[0],
         "utm": {k: request.GET.get(k, "")[:120] for k in UTM_KEYS if request.GET.get(k)},
     }, request=request)

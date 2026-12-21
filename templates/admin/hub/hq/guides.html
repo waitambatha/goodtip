@@ -1,94 +1,271 @@
 {% extends "admin/hub/gx_base.html" %}
-{% load i18n humanize %}
+{% load i18n humanize static %}
 
 {% comment %}
-GUIDES (Ian, 18 Dec 2026). Each guide's PDF at a fixed address, the words on
-its sign-up form, its ActiveCampaign tag, and who has signed up. A new PDF
-replaces the old one behind the same address. View: admin_panel.guide_views.
+GUIDES (Ian, 18 Dec 2026). Ian runs this screen himself, so it reads as three
+plain steps per guide: the PDF (drop a new one in, copy the link), the words
+on the form (with a live preview beside them, the real partial in
+gt-guide.css), and where the form shows. The tag and file name sit under
+Advanced; the ActiveCampaign set-up is for the developer and folds away.
+View: admin_panel.guide_views. Styles: .gq-* in gt-admin-gx.css.
 {% endcomment %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/gt-guide.css' %}">{% endblock %}
 
 {% block gx_crumbs %}<li><a href="{% url 'admin:hq_home' %}">HQ</a></li>{% endblock %}
 {% block gx_kicker %}HQ &middot; {% translate "Guides" %}{% endblock %}
-{% block gx_title %}{% translate "Guides and" %} <em>{% translate "who asked for them" %}</em>{% endblock %}
-{% block gx_lead %}{% translate "A PDF at an address that never changes, and the form that sends it. Swap the file whenever it changes; the link in the email keeps working. Kept out of Google and out of the sitemap." %}{% endblock %}
+{% block gx_title %}{% translate "Guides people" %} <em>{% translate "sign up for" %}</em>{% endblock %}
+{% block gx_lead %}{% translate "Upload the PDF, check the form, done. The link never changes, so you can drop in a new PDF whenever the guide is updated and every email already sent still works." %}{% endblock %}
 
 {% block gx_board %}
-<div class="gx-score"><b>{{ guides|length }}</b><span>{% translate "Guides" %}</span></div>
+<div class="gx-score"><b>{{ guides|length }}</b><span>{% blocktranslate count n=guides|length %}Guide{% plural %}Guides{% endblocktranslate %}</span></div>
 <div class="gx-score"><b>{{ total|intcomma }}</b><span>{% translate "Sign-ups" %}</span></div>
-<div class="gx-score"><b>{{ waiting|intcomma }}</b><span>{% if configured %}{% translate "Waiting to send" %}{% else %}{% translate "Kept until ActiveCampaign is connected" %}{% endif %}</span></div>
+<div class="gx-score"><b>{{ waiting|intcomma }}</b><span>{% if configured %}{% translate "Still sending" %}{% else %}{% translate "Saved, not sent yet" %}{% endif %}</span></div>
 {% endblock %}
 
 {% block gx_body %}
-<section class="gx-sheet">
-  <div class="gx-pane">
-    {% if not configured %}
-    <div class="gx-card" style="margin-bottom:22px">
-      <p class="gx-label">{% translate "ActiveCampaign is not connected" %}</p>
-      <p>{% translate "Sign-ups are saved here and sent the moment it is. On the server, add ACTIVECAMPAIGN_URL and ACTIVECAMPAIGN_KEY to .env (ActiveCampaign > Settings > Developer). Optional: ACTIVECAMPAIGN_LIST (default: Good Tip footy fans / waiting list) and ACTIVECAMPAIGN_COMP_FIELD, the custom field for the tipping-comp question; without it the answer goes on as a tag, runs-a-comp-yes or runs-a-comp-no." %}</p>
+{% if not configured %}
+<div class="gq-banner">
+  <span class="gq-dot" aria-hidden="true"></span>
+  <div>
+    <b>{% translate "ActiveCampaign isn't connected yet." %}</b>
+    {% translate "Everyone who signs up is saved safely here, and sent to ActiveCampaign automatically the moment it's connected — nobody is lost." %}
+    <details class="gq-dev"><summary>{% translate "For the developer" %}</summary>
+      <p>{% translate "In the server's .env: ACTIVECAMPAIGN_URL and ACTIVECAMPAIGN_KEY (ActiveCampaign → Settings → Developer). Optional: ACTIVECAMPAIGN_LIST (default “Good Tip footy fans / waiting list”) and ACTIVECAMPAIGN_COMP_FIELD, the custom field for the tipping-comp question — without it the answer goes on as a tag, runs-a-comp-yes or runs-a-comp-no." %}</p>
+    </details>
+  </div>
+</div>
+{% elif waiting %}
+<div class="gq-banner is-warn">
+  <span class="gq-dot" aria-hidden="true"></span>
+  <div><b>{% blocktranslate count n=waiting %}{{ n }} sign-up hasn't reached ActiveCampaign yet.{% plural %}{{ n }} sign-ups haven't reached ActiveCampaign yet.{% endblocktranslate %}</b> {% translate "They're retried automatically. You can also send them now." %}</div>
+  <form method="post" action="{% url 'admin:hq_guides_retry' %}">{% csrf_token %}<button type="submit" class="gx-btn is-lime">{% translate "Send now" %}</button></form>
+</div>
+{% endif %}
+
+{% for g in guides %}
+<section class="gx-sheet gq-guide">
+  <header class="gq-top">
+    <div>
+      <p class="gq-kick">{% translate "Guide" %}</p>
+      <h2>{{ g.title }}</h2>
     </div>
-    {% elif waiting %}
-    <form method="post" action="{% url 'admin:hq_guides_retry' %}" style="margin-bottom:22px">{% csrf_token %}<button type="submit" class="gx-btn is-lime">{% blocktranslate count n=waiting %}Send {{ n }} waiting sign-up now{% plural %}Send {{ n }} waiting sign-ups now{% endblocktranslate %}</button></form>
-    {% endif %}
+    <div class="gq-pills">
+      {% if g.file and not g.missing %}<span class="gq-pill is-ok"><i></i>{% translate "PDF live" %}</span>{% else %}<span class="gq-pill is-warn"><i></i>{% translate "No PDF yet" %}</span>{% endif %}
+      {% if g.form_on %}<span class="gq-pill is-ok"><i></i>{% translate "Form showing" %}</span>{% else %}<span class="gq-pill"><i></i>{% translate "Form hidden" %}</span>{% endif %}
+      <span class="gq-pill is-plain">{% blocktranslate count n=g.n %}{{ n }} sign-up{% plural %}{{ n }} sign-ups{% endblocktranslate %}</span>
+    </div>
+  </header>
 
-    <div class="gx-split">
-      <div class="gx-stack">
-        {% for g in guides %}
-        <form method="post" action="{% url 'admin:hq_guides_save' g.id %}" enctype="multipart/form-data" class="gx-card gx-form">
-          {% csrf_token %}
-          <div class="full gx-h"><h2>{{ g.title }}</h2>
-            <p><a href="{{ site }}{% url 'guide_file' g.slug %}" target="_blank" rel="noopener">{{ site }}/guides/{{ g.slug }}/</a>
-            {% if g.file %}&middot; {% translate "file updated" %} {{ g.file_updated_at|date:"j M Y, g:i a" }}{% else %}&middot; <b>{% translate "no PDF yet — the address shows Not found until one is uploaded" %}</b>{% endif %}</p>
-            <p>{% blocktranslate count n=g.n %}{{ n }} sign-up{% plural %}{{ n }} sign-ups{% endblocktranslate %}{% if g.waiting %} &middot; {{ g.waiting }} {% translate "not sent yet" %}{% endif %}{% if g.failing %} &middot; <b>{{ g.failing }} {% translate "failing" %}</b>{% endif %}
-            {% if g.n %}&middot; <a href="{% url 'admin:hq_guides_export' %}?guide={{ g.slug }}">{% translate "Download CSV" %}</a>{% endif %}</p>
-          </div>
-          <label class="full">{% translate "Replace the PDF" %}<input type="file" name="file" accept="application/pdf,.pdf"><small>{% translate "Same address, new file. Up to 40 MB." %}</small></label>
-          <label>{% translate "Title" %}<input type="text" name="title" value="{{ g.title }}" required maxlength="160"></label>
-          <label>{% translate "ActiveCampaign tag" %}<input type="text" name="ac_tag" value="{{ g.ac_tag }}" required maxlength="120" spellcheck="false"><small>{% translate "The tag starts the email with the download link." %}</small></label>
-          <label class="full">{% translate "Saved as" %}<input type="text" name="file_name" value="{{ g.file_name }}" maxlength="200"><small>{% translate "The file name people see when they save it." %}</small></label>
-          <label class="full">{% translate "Form heading" %}<input type="text" name="heading" value="{{ g.heading }}" maxlength="160"></label>
-          <label class="full">{% translate "Form text" %}<textarea name="blurb" rows="3">{{ g.blurb }}</textarea></label>
-          <label>{% translate "Button" %}<input type="text" name="button_label" value="{{ g.button_label }}" maxlength="60"></label>
-          <label>{% translate "Thank-you message" %}<input type="text" name="thanks" value="{{ g.thanks }}" maxlength="300" placeholder="{{ g.thanks_message }}"></label>
-          <label class="full gx-check"><input type="checkbox" name="form_on" value="1"{% if g.form_on %} checked{% endif %}> {% translate "Form showing" %} <small>&mdash; {% blocktranslate with s=g.slug t=g.ac_tag %}where a story says [[guide:{{ s }}]], or has a callout box linked with utm_campaign={{ t }}{% endblocktranslate %}</small></label>
-          <label class="full gx-check"><input type="checkbox" name="on_coming_soon" value="1"{% if g.on_coming_soon %} checked{% endif %}> {% translate "Also on the coming-soon page (one guide at a time)" %}</label>
-          <div class="full"><button type="submit" class="gx-btn is-lime">{% translate "Save" %}</button></div>
-        </form>
-        {% empty %}
-        <div class="gx-empty"><b>{% translate "No guides yet" %}</b></div>
-        {% endfor %}
+  <div class="gq-grid">
+    <form method="post" action="{% url 'admin:hq_guides_save' g.id %}" enctype="multipart/form-data" class="gq-edit" data-gq-form>
+      {% csrf_token %}
 
-        <div class="gx-card">
-          <div class="gx-h"><h2>{% translate "Latest sign-ups" %}</h2>{% if total %}<p><a href="{% url 'admin:hq_guides_export' %}">{% translate "Download all as CSV" %}</a></p>{% endif %}</div>
-          {% for s in recent %}
-          <div class="gx-redir-foot" style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 0;border-top:1px solid rgba(0,0,0,.08)">
-            <b>{{ s.email }}</b>{% if s.first_name %}<span>{{ s.first_name }}</span>{% endif %}
-            <small>{{ s.guide.title }} &middot; {{ s.created_at|naturaltime }}{% if s.runs_comp %} &middot; {% translate "runs a comp" %}: {{ s.get_runs_comp_display }}{% endif %}{% if s.source %} &middot; {{ s.source }}{% endif %}</small>
-            {% if s.synced_at %}<span class="gx-pill is-ok"><i></i>{% translate "In ActiveCampaign" %}</span>
-            {% elif s.last_error %}<span class="gx-pill" title="{{ s.last_error }}"><i></i>{% translate "Failed, will retry" %}</span>
-            {% else %}<span class="gx-pill"><i></i>{% translate "Waiting" %}</span>{% endif %}
+      {# ---------------------------------------------------------- 1. The PDF #}
+      <div class="gq-step">
+        <div class="gq-step-h"><span class="gq-n">1</span><div><h3>{% translate "The PDF" %}</h3><p>{% translate "This is what people download from the email." %}</p></div></div>
+
+        <div class="gq-file{% if not g.file or g.missing %} is-empty{% endif %}">
+          <span class="gq-file-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg></span>
+          <div class="gq-file-t">
+            {% if g.file and not g.missing %}
+            <b>{{ g.file_name|default:"Guide PDF" }}</b>
+            <span>{{ g.size }} &middot; {% translate "updated" %} {{ g.file_updated_at|naturaltime }}</span>
+            {% else %}
+            <b>{% translate "No PDF uploaded yet" %}</b>
+            <span>{% translate "The link shows “Not found” until you add one below." %}</span>
+            {% endif %}
           </div>
-          {% empty %}
-          <p>{% translate "Nobody yet." %}</p>
-          {% endfor %}
+        </div>
+
+        <div class="gq-link">
+          <span class="gq-link-k">{% translate "Link for the email" %}</span>
+          <code data-gq-url>{{ g.public_url }}</code>
+          <div class="gq-link-b">
+            <button type="button" class="gx-btn is-ghost gq-sm" data-gq-copy="{{ g.public_url }}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>{% translate "Copy link" %}</span></button>
+            {% if g.file and not g.missing %}<a class="gx-btn is-ghost gq-sm" href="{{ g.open_url }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>{% translate "Open PDF" %}</span></a>{% endif %}
+          </div>
+          {% if on_staging %}<small class="gq-note">{% translate "You're on staging: “Open PDF” opens the staging copy. Upload the PDF on the live site too, once it's released there." %}</small>{% endif %}
+        </div>
+
+        <label class="gq-drop" data-gq-drop>
+          <input type="file" name="file" accept="application/pdf,.pdf" data-gq-file>
+          <span class="gq-drop-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+          <span class="gq-drop-t" data-gq-drop-text>
+            <b>{% if g.file and not g.missing %}{% translate "Drop a new PDF here to replace it" %}{% else %}{% translate "Drop the PDF here" %}{% endif %}</b>
+            <span>{% translate "or click to choose a file · PDF, up to 40 MB · same link afterwards" %}</span>
+          </span>
+        </label>
+      </div>
+
+      {# ------------------------------------------------- 2. The words on the form #}
+      <div class="gq-step">
+        <div class="gq-step-h"><span class="gq-n">2</span><div><h3>{% translate "The words on the form" %}</h3><p>{% translate "The preview on the right changes as you type." %}</p></div></div>
+        <div class="gq-fields">
+          <label class="full">{% translate "Heading" %}<input type="text" name="heading" value="{{ g.heading }}" maxlength="160" data-gq-in="heading" placeholder="{{ g.title }}"></label>
+          <label class="full">{% translate "Text under the heading" %}<textarea name="blurb" rows="3" data-gq-in="blurb">{{ g.blurb }}</textarea></label>
+          <label>{% translate "Button" %}<input type="text" name="button_label" value="{{ g.button_label }}" maxlength="60" data-gq-in="button_label" required></label>
+          <label>{% translate "Name on the cover" %}<input type="text" name="title" value="{{ g.title }}" maxlength="160" data-gq-in="title" required></label>
+          <label class="full">{% translate "Thank-you message" %}<input type="text" name="thanks" value="{{ g.thanks }}" maxlength="300" placeholder="{{ g.thanks_message }}"><small>{% translate "Shown the moment someone signs up." %}</small></label>
         </div>
       </div>
 
-      <div class="gx-card is-dark">
-        <p class="gx-label">{% translate "Add a guide" %}</p>
-        <form method="post" action="{% url 'admin:hq_guides_new' %}" enctype="multipart/form-data" class="gx-form">
-          {% csrf_token %}
-          <label class="full">{% translate "Title" %}<input type="text" name="title" required maxlength="160" placeholder="AFL signings field guide"></label>
-          <label class="full">{% translate "Address" %}<input type="text" name="slug" maxlength="80" spellcheck="false" placeholder="afl-signings"><small>{% translate "goodtip.com.au/guides/<this>/. It never changes once made." %}</small></label>
-          <label class="full">{% translate "ActiveCampaign tag" %}<input type="text" name="ac_tag" required maxlength="120" spellcheck="false" placeholder="afl-signings-guide"></label>
-          <label class="full">{% translate "PDF" %}<input type="file" name="file" accept="application/pdf,.pdf"></label>
-          <label class="full">{% translate "Form heading" %}<input type="text" name="heading" maxlength="160"></label>
-          <label class="full">{% translate "Form text" %}<textarea name="blurb" rows="3"></textarea></label>
-          <input type="hidden" name="button_label" value="Send me the guide">
-          <label class="full gx-check"><input type="checkbox" name="form_on" value="1"> {% translate "Show the form now" %}</label>
-          <div class="full"><button type="submit" class="gx-btn is-lime">{% translate "Add guide" %}</button></div>
-        </form>
+      {# ---------------------------------------------------------- 3. Where it shows #}
+      <div class="gq-step">
+        <div class="gq-step-h"><span class="gq-n">3</span><div><h3>{% translate "Where it shows" %}</h3><p>{% translate "Switch the form off and it disappears everywhere; the PDF link keeps working." %}</p></div></div>
+        <label class="gq-switch"><input type="checkbox" name="form_on" value="1"{% if g.form_on %} checked{% endif %}><span class="gq-sw" aria-hidden="true"></span><span><b>{% translate "Show the form" %}</b><small>{% translate "On the stories below" %}</small></span></label>
+        <label class="gq-switch"><input type="checkbox" name="on_coming_soon" value="1"{% if g.on_coming_soon %} checked{% endif %}><span class="gq-sw" aria-hidden="true"></span><span><b>{% translate "Also on the coming-soon page" %}</b><small>{% translate "One guide at a time" %}</small></span></label>
+        <div class="gq-stories">
+          <span class="gq-link-k">{% translate "Stories with this form" %}</span>
+          {% for s in g.stories %}
+          <a href="{% url 'news_detail' s.slug %}#guide-{{ g.slug }}" target="_blank" rel="noopener">{{ s.title }}{% if not s.is_published %} <em>({% translate "draft" %})</em>{% endif %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/></svg></a>
+          {% empty %}
+          <p>{% translate "None yet." %}</p>
+          {% endfor %}
+          <small class="gq-note">{% blocktranslate with s=g.slug %}To add it to any story, put <code>[[guide:{{ s }}]]</code> on a line of its own where the form should go.{% endblocktranslate %}</small>
+        </div>
       </div>
-    </div>
+
+      <details class="gq-adv">
+        <summary>{% translate "Advanced" %}</summary>
+        <div class="gq-fields">
+          <label>{% translate "ActiveCampaign tag" %}<input type="text" name="ac_tag" value="{{ g.ac_tag }}" required maxlength="120" spellcheck="false"><small>{% translate "Starts the email with the download link. Change it only together with the automation in ActiveCampaign." %}</small></label>
+          <label>{% translate "File name when saved" %}<input type="text" name="file_name" value="{{ g.file_name }}" maxlength="200"><small>{% translate "What the PDF is called on someone's computer." %}</small></label>
+        </div>
+      </details>
+
+      <div class="gq-save">
+        <span class="gq-dirty" data-gq-dirty hidden>{% translate "Unsaved changes" %}</span>
+        <button type="submit" class="gx-btn is-lime" data-gq-submit>{% translate "Save changes" %}</button>
+      </div>
+    </form>
+
+    <aside class="gq-side">
+      <div class="gq-sticky">
+        <p class="gq-link-k">{% translate "Preview" %} <span>&middot; {% translate "what visitors see" %}</span></p>
+        <div class="gq-preview" data-gq-preview>{{ g.preview_html|safe }}</div>
+        <div class="gq-stats">
+          <div><b>{{ g.n|intcomma }}</b><span>{% translate "signed up" %}</span></div>
+          <div><b>{{ g.waiting|intcomma }}</b><span>{% if configured %}{% translate "sending" %}{% else %}{% translate "saved, not sent" %}{% endif %}</span></div>
+          {% if g.n %}<a class="gx-btn is-ghost gq-sm" href="{% url 'admin:hq_guides_export' %}?guide={{ g.slug }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>{% translate "Download list" %}</span></a>{% endif %}
+        </div>
+      </div>
+    </aside>
   </div>
 </section>
+{% empty %}
+<section class="gx-sheet"><div class="gx-empty"><b>{% translate "No guides yet" %}</b><span>{% translate "Add one below." %}</span></div></section>
+{% endfor %}
+
+<section class="gx-sheet gq-people">
+  <div class="gq-top">
+    <div><p class="gq-kick">{% translate "Sign-ups" %}</p><h2>{% translate "Who asked for a guide" %}</h2></div>
+    {% if total %}<a class="gx-btn is-ghost gq-sm" href="{% url 'admin:hq_guides_export' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>{% translate "Download all (CSV)" %}</span></a>{% endif %}
+  </div>
+  {% if recent %}
+  <div class="gq-table" role="table">
+    <div class="gq-tr gq-th" role="row"><span role="columnheader">{% translate "Person" %}</span><span role="columnheader">{% translate "Guide" %}</span><span role="columnheader">{% translate "Runs a comp" %}</span><span role="columnheader">{% translate "When" %}</span><span role="columnheader">{% translate "ActiveCampaign" %}</span></div>
+    {% for s in recent %}
+    <div class="gq-tr" role="row">
+      <span role="cell"><b>{{ s.first_name|default:"—" }}</b><small>{{ s.email }}</small></span>
+      <span role="cell">{{ s.guide.title }}{% if s.source %}<small>{% if s.source == "coming-soon" %}{% translate "coming-soon page" %}{% else %}{% translate "a story" %}{% endif %}</small>{% endif %}</span>
+      <span role="cell">{% if s.runs_comp %}{{ s.get_runs_comp_display }}{% else %}<small>—</small>{% endif %}</span>
+      <span role="cell" title="{{ s.created_at|date:'j M Y, g:i a' }}">{{ s.created_at|naturaltime }}</span>
+      <span role="cell">{% if s.synced_at %}<span class="gq-pill is-ok"><i></i>{% translate "Sent" %}</span>{% elif s.last_error %}<span class="gq-pill is-bad" title="{{ s.last_error }}"><i></i>{% translate "Retrying" %}</span>{% else %}<span class="gq-pill is-warn"><i></i>{% translate "Saved" %}</span>{% endif %}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="gq-none"><b>{% translate "Nobody yet." %}</b><span>{% translate "Sign-ups appear here the moment they happen." %}</span></div>
+  {% endif %}
+</section>
+
+<section class="gx-sheet gq-new">
+  <details>
+    <summary><span class="gq-plus" aria-hidden="true">+</span><span><b>{% translate "Add another guide" %}</b><small>{% translate "For the next one — an AFL guide, a finals guide. Same form, its own link and tag." %}</small></span></summary>
+    <form method="post" action="{% url 'admin:hq_guides_new' %}" enctype="multipart/form-data" class="gq-fields gq-new-f">
+      {% csrf_token %}
+      <label>{% translate "Name" %}<input type="text" name="title" required maxlength="160" placeholder="AFL signings field guide"></label>
+      <label>{% translate "Link" %}<span class="gq-prefix"><em>goodtip.com.au/guides/</em><input type="text" name="slug" maxlength="80" spellcheck="false" placeholder="afl-signings"></span><small>{% translate "Can't be changed later. Left blank, it's made from the name." %}</small></label>
+      <label>{% translate "ActiveCampaign tag" %}<input type="text" name="ac_tag" required maxlength="120" spellcheck="false" placeholder="afl-signings-guide"></label>
+      <label>{% translate "Heading on the form" %}<input type="text" name="heading" maxlength="160" placeholder="Get the AFL signings field guide first"></label>
+      <label class="full">{% translate "Text under the heading" %}<textarea name="blurb" rows="2"></textarea></label>
+      <label class="full gq-drop is-small" data-gq-drop><input type="file" name="file" accept="application/pdf,.pdf" data-gq-file><span class="gq-drop-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span><span class="gq-drop-t" data-gq-drop-text><b>{% translate "Drop the PDF here" %}</b><span>{% translate "or click to choose · you can add it later" %}</span></span></label>
+      <input type="hidden" name="button_label" value="Send me the guide">
+      <p class="full gq-note">{% translate "The form starts hidden, so you can check the preview before switching it on." %}</p>
+      <div class="full"><button type="submit" class="gx-btn is-lime">{% translate "Add guide" %}</button></div>
+    </form>
+  </details>
+</section>
+
+<script>
+(function () {
+  /* Live preview: whatever is typed shows in the card beside it. */
+  document.querySelectorAll('[data-gq-form]').forEach(function (form) {
+    var prev = form.closest('.gq-grid').querySelector('[data-gq-preview]');
+    var dirty = form.querySelector('[data-gq-dirty]');
+    form.addEventListener('input', function (e) {
+      if (dirty) dirty.hidden = false;
+      var key = e.target.getAttribute('data-gq-in');
+      if (!key || !prev) return;
+      var out = prev.querySelector('[data-gq="' + key + '"]');
+      if (!out) return;
+      var v = e.target.value.trim();
+      if (key === 'heading' && !v) v = form.querySelector('[data-gq-in="title"]').value;
+      out.textContent = v;
+      if (key === 'blurb') out.hidden = !v;
+      if (key === 'title' && !form.querySelector('[data-gq-in="heading"]').value.trim()) {
+        prev.querySelector('[data-gq="heading"]').textContent = v;
+      }
+    });
+    form.addEventListener('change', function () { if (dirty) dirty.hidden = false; });
+    form.addEventListener('submit', function () {
+      var b = form.querySelector('[data-gq-submit]'), f = form.querySelector('[data-gq-file]');
+      if (b) { b.disabled = true; b.textContent = f && f.files.length ? 'Uploading the PDF…' : 'Saving…'; }
+    });
+  });
+
+  /* The drop zone: drag a PDF in, or click. Says what was picked. */
+  function kb(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  document.querySelectorAll('[data-gq-drop]').forEach(function (zone) {
+    var input = zone.querySelector('[data-gq-file]'), text = zone.querySelector('[data-gq-drop-text]'), orig = text.innerHTML;
+    function show() {
+      var f = input.files[0];
+      zone.classList.remove('is-bad', 'is-picked');
+      if (!f) { text.innerHTML = orig; return; }
+      var ok = /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
+      var big = f.size > 40 * 1048576;
+      var b = document.createElement('b'), s = document.createElement('span');
+      if (!ok || big) {
+        zone.classList.add('is-bad');
+        b.textContent = !ok ? 'That isn’t a PDF' : 'That PDF is over 40 MB';
+        s.textContent = f.name + ' · choose another file';
+        input.value = '';
+      } else {
+        zone.classList.add('is-picked');
+        b.textContent = f.name;
+        s.textContent = kb(f.size) + ' · ready — press Save changes to put it live';
+      }
+      text.replaceChildren(b, s);
+    }
+    input.addEventListener('change', show);
+    ['dragenter', 'dragover'].forEach(function (t) { zone.addEventListener(t, function (e) { e.preventDefault(); zone.classList.add('is-over'); }); });
+    ['dragleave', 'drop'].forEach(function (t) { zone.addEventListener(t, function () { zone.classList.remove('is-over'); }); });
+    zone.addEventListener('drop', function (e) {
+      e.preventDefault();
+      if (e.dataTransfer && e.dataTransfer.files.length) { input.files = e.dataTransfer.files; show(); input.dispatchEvent(new Event('change', { bubbles: true })); }
+    });
+  });
+
+  /* Copy link. */
+  document.querySelectorAll('[data-gq-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var label = b.querySelector('span'), was = label.textContent, url = b.getAttribute('data-gq-copy');
+      function done(t) { label.textContent = t; b.classList.add('is-done'); setTimeout(function () { label.textContent = was; b.classList.remove('is-done'); }, 2200); }
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { done('Copied'); }, function () { done('Select and copy'); });
+      else done('Select and copy');
+    });
+  });
+})();
+</script>
 {% endblock %}

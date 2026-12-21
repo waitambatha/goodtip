@@ -1,0 +1,96 @@
+/* Guide sign-up form (Ian, 18 Dec 2026): templates/partials/_guide_form.html.
+   One file for the story, the coming-soon page and the live preview in
+   HQ > Guides, so the preview is exactly what visitors get.
+   Lime card, dark green ink, white fields; a small cover of the guide beside
+   the heading so it reads as "a thing you get", not just another form. */
+
+.gd-card { --gd-deep: #072F1E; --gd-forest: #2A7337; --gd-lime: #CFF93A;
+  position: relative; margin: 34px 0; padding: clamp(22px, 3.4vw, 36px); border-radius: 20px;
+  background: radial-gradient(120% 90% at 100% 0%, #E4FF8A 0%, var(--gd-lime) 55%) ; color: var(--gd-deep);
+  box-shadow: 0 24px 48px -30px rgba(7, 47, 30, .55); overflow: hidden; text-align: left;
+  font-family: Archivo, Arial, sans-serif; }
+
+/* Head: words on the left, the cover on the right. */
+.gd-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 30px; align-items: start; margin-bottom: 22px; }
+.gd-card .gd-mark { display: inline-block; font: 900 21px/1 "Barlow Condensed", Archivo, Arial, sans-serif;
+  text-transform: uppercase; letter-spacing: .01em; margin-bottom: 12px; color: var(--gd-deep); }
+.gd-card .gd-mark i { font-style: normal; color: var(--gd-forest); }
+.gd-card h3.gd-h { font: 400 clamp(22px, 2.7vw, 30px)/1.12 "Archivo Black", Archivo, Arial, sans-serif;
+  margin: 0 0 10px; color: var(--gd-deep); letter-spacing: -.01em; text-wrap: balance; }
+.gd-card p.gd-blurb { margin: 0; font-size: 16px; line-height: 1.55; max-width: 56ch; text-align: left; hyphens: none; color: var(--gd-deep); }
+
+/* The cover: a little printed guide, slightly turned, a second page behind. */
+.gd-cover { position: relative; width: 132px; aspect-ratio: .72; margin: 4px 8px 6px 0; transform: rotate(4deg); flex: none; }
+.gd-cover::before { content: ""; position: absolute; inset: 0; border-radius: 8px; background: #fff;
+  transform: rotate(-7deg) translate(-8px, 4px); box-shadow: 0 10px 20px -12px rgba(7, 47, 30, .5); }
+.gd-cover > span { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; padding: 14px 12px;
+  border-radius: 8px; background: linear-gradient(160deg, #0E4D37, var(--gd-deep) 70%); color: #fff;
+  box-shadow: 0 16px 28px -14px rgba(7, 47, 30, .75); overflow: hidden; }
+.gd-cover b { font: 900 13px/1 "Barlow Condensed", Archivo, Arial, sans-serif; text-transform: uppercase; }
+.gd-cover b i { font-style: normal; color: var(--gd-lime); }
+.gd-cover strong { font: 400 14px/1.12 "Archivo Black", Archivo, Arial, sans-serif; margin-top: auto; overflow-wrap: anywhere; }
+.gd-cover em { align-self: flex-start; font: 800 10px/1 Archivo, Arial, sans-serif; font-style: normal; letter-spacing: .06em;
+  text-transform: uppercase; background: var(--gd-lime); color: var(--gd-deep); padding: 5px 7px; border-radius: 99px; }
+
+/* The form */
+.gd-form { display: grid; gap: 16px; }
+.gd-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.gd-f { display: grid; gap: 6px; font-weight: 700; font-size: 14px; }
+.gd-f b, .gd-tick b { color: #8A1245; font-weight: 700; }
+.gd-card .gd-f input { box-sizing: border-box; width: 100%; min-height: 50px; margin: 0; border: 0; border-radius: 12px; padding: 0 15px;
+  font: 400 16px Archivo, Arial, sans-serif; background: #fff; color: var(--gd-deep); box-shadow: inset 0 0 0 1.5px rgba(7, 47, 30, .18); }
+.gd-card .gd-f input::placeholder { color: #7B8A7E; }
+.gd-card .gd-f input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--gd-deep), 0 0 0 4px rgba(7, 47, 30, .12); }
+.gd-yn { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.gd-yn legend { padding: 0; margin-bottom: 8px; font-weight: 700; font-size: 14px; width: 100%; float: left; }
+.gd-yn legend small { font-weight: 400; opacity: .72; font-size: inherit; }
+.gd-yn label { position: relative; }
+.gd-yn input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+.gd-yn span { display: grid; place-items: center; min-width: 84px; min-height: 44px; padding: 0 20px; border-radius: 999px;
+  background: #fff; font-weight: 700; font-size: 15px; box-shadow: inset 0 0 0 1.5px rgba(7, 47, 30, .18); transition: background .15s, color .15s; }
+.gd-yn label:hover span { box-shadow: inset 0 0 0 1.5px var(--gd-deep); }
+.gd-yn input:checked + span { background: var(--gd-deep); color: var(--gd-lime); box-shadow: none; }
+.gd-yn input:focus-visible + span { outline: 3px solid var(--gd-deep); outline-offset: 2px; }
+.gd-tick { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, .55);
+  font-weight: 700; font-size: 15px; cursor: pointer; }
+.gd-tick input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--gd-deep); cursor: pointer; }
+.gd-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.gd-go { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; border: 0; border-radius: 999px; padding: 0 24px 0 28px;
+  background: var(--gd-deep); color: var(--gd-lime); font: 800 16px Archivo, Arial, sans-serif; cursor: pointer;
+  box-shadow: 0 12px 24px -14px rgba(7, 47, 30, .9); transition: transform .15s, background .15s; }
+.gd-go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+.gd-go:hover { background: #0E4D37; transform: translateY(-1px); }
+.gd-go:hover svg { transform: translateX(3px); }
+.gd-go:focus-visible { outline: 3px solid var(--gd-deep); outline-offset: 3px; }
+.gd-card p.gd-fine { margin: 0; font-size: 13px; line-height: 1.4; opacity: .78; text-align: left; }
+.gd-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Done: the thank-you takes the form's place. gt-forms.js builds it the same way. */
+.gd-card .gtf-done { position: static; opacity: 1; transform: none; text-align: left; padding: 4px 0 0; background: none; box-shadow: none; }
+.gd-card .gtf-done h3 { font: 400 22px "Archivo Black", Archivo, Arial, sans-serif; margin: 12px 0 4px; color: var(--gd-deep); }
+.gd-card .gtf-done p { margin: 0; font-size: 16px; color: var(--gd-deep); }
+.gd-card .gtf-error { margin: 0; padding: 10px 14px; border-radius: 10px; background: #fff; color: #8A1245; font-weight: 700; font-size: 14px; }
+.rd-prose .gd-card a { color: inherit; }
+
+@media (max-width: 640px) {
+  .gd-head { grid-template-columns: minmax(0, 1fr); }
+  .gd-cover { display: none; }
+  .gd-row { grid-template-columns: minmax(0, 1fr); }
+  .gd-go { width: 100%; justify-content: center; }
+}
+
+/* On the coming-soon page: a band of its own, heading on the left. */
+.tr-guide { padding: clamp(48px, 7vw, 96px) max(5vw, 16px); background:
+  radial-gradient(60% 80% at 0% 0%, rgba(207, 249, 58, .10), transparent 70%), #072F1E; color: #fff; scroll-margin-top: 70px; }
+.tr-guide-in { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 28px 56px; align-items: center; }
+.tr-guide-k { display: inline-block; font: 800 12px/1 Archivo, Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase;
+  color: #CFF93A; margin-bottom: 14px; }
+.tr-guide h2 { font: 400 clamp(30px, 3.6vw, 46px)/1.08 "Archivo Black", Archivo, Arial, sans-serif; margin: 0 0 14px; color: #fff; }
+.tr-guide h2 em { font-style: normal; color: #CFF93A; }
+.tr-guide-in > div > p { margin: 0; font-size: 17px; line-height: 1.6; color: rgba(255, 255, 255, .82); max-width: 40ch; }
+.tr-guide .gd-card { margin: 0; }
+@media (max-width: 900px) { .tr-guide-in { grid-template-columns: minmax(0, 1fr); } }
+
+/* In HQ > Guides: the live preview, not a working form. */
+.gq-preview .gd-card { margin: 0; }
+.gq-preview .gd-form { pointer-events: none; }

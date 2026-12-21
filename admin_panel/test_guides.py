@@ -175,3 +175,40 @@ class ActiveCampaignTests(TestCase):
         self.assertIsNotNone(s.next_try_at)
         # Not due again straight away.
         self.assertEqual(activecampaign.send_due(http=FakeAC()), (0, 0))
+
+
+@override_settings(MEDIA_ROOT=MEDIA, ACTIVECAMPAIGN_URL="", ACTIVECAMPAIGN_KEY="")
+class GuidesScreenTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+
+        from .tests import sign_in_to_hq
+
+        User = get_user_model()
+
+        self.admin = User.objects.create_superuser(email="s@goodtip.test", password="Str0ng!pass", display_name="S")
+        sign_in_to_hq(self.client, self.admin)
+
+    def test_screen_shows_link_preview_and_steps(self):
+        r = self.client.get("/admin/guides/")
+        self.assertEqual(r.status_code, 200)
+        html = r.content.decode()
+        self.assertIn("https://goodtip.com.au/guides/nrl-signings/", html)
+        self.assertIn("data-gq-preview", html)
+        self.assertIn("Get the NRL signings field guide first", html)
+        self.assertIn("No PDF uploaded yet", html)
+
+    def test_upload_swaps_file_behind_same_link(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        g = Guide.objects.get(slug="nrl-signings")
+        data = {"title": g.title, "ac_tag": g.ac_tag, "heading": g.heading, "blurb": g.blurb,
+                "button_label": g.button_label, "thanks": g.thanks, "file_name": g.file_name, "form_on": "1"}
+        self.client.post(f"/admin/guides/{g.id}/", {**data, "file": SimpleUploadedFile("v1.pdf", PDF + b"one")})
+        self.client.post(f"/admin/guides/{g.id}/", {**data, "file": SimpleUploadedFile("v2.pdf", PDF + b"two")})
+        r = self.client.get("/guides/nrl-signings/")
+        self.assertTrue(b"".join(r.streaming_content).endswith(b"two"))
+        bad = self.client.post(f"/admin/guides/{g.id}/", {**data, "file": SimpleUploadedFile("x.pdf", b"not a pdf")})
+        self.assertEqual(bad.status_code, 302)
+        r = self.client.get("/guides/nrl-signings/")
+        self.assertTrue(b"".join(r.streaming_content).endswith(b"two"))

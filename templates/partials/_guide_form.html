@@ -2,20 +2,25 @@
 THE GUIDE SIGN-UP FORM (Ian, 18 Dec 2026). One form for every guide; each
 guide brings its own words and ActiveCampaign tag. Placed by
 admin_panel.guides (a story's [[guide:slug]] or its .gt-callout box, and the
-coming-soon page). Submits in place through gt-forms.js (data-ajax); without
-script it posts and comes back with ?guide_thanks=<slug>.
+coming-soon page) and shown as a live preview in HQ > Guides (preview=True:
+inert, and the data-gq-* hooks let the editor's typing show in it). Styles:
+static/css/gt-guide.css. Submits in place through gt-forms.js (data-ajax);
+without script it posts and comes back with ?guide_thanks=<slug>.
 {% endcomment %}
-<aside class="gd-card" id="guide-{{ guide.slug }}" data-form-shell aria-labelledby="gd-h-{{ guide.slug }}">
+<aside class="gd-card" {% if preview %}inert{% else %}id="guide-{{ guide.slug }}"{% endif %} data-form-shell aria-labelledby="gd-h-{{ guide.slug }}">
   <div class="gd-head">
-    <span class="gd-mark" aria-hidden="true">Good<i>Tip.</i></span>
-    <h3 class="gd-h" id="gd-h-{{ guide.slug }}">{{ guide.heading|default:guide.title }}</h3>
-    {% if guide.blurb %}<p class="gd-blurb">{{ guide.blurb }}</p>{% endif %}
+    <div>
+      <span class="gd-mark" aria-hidden="true">Good<i>Tip.</i></span>
+      <h3 class="gd-h" id="gd-h-{{ guide.slug }}" data-gq="heading">{{ guide.heading|default:guide.title }}</h3>
+      <p class="gd-blurb" data-gq="blurb"{% if not guide.blurb %} hidden{% endif %}>{{ guide.blurb }}</p>
+    </div>
+    <div class="gd-cover" aria-hidden="true"><span><b>Good<i>Tip.</i></b><strong data-gq="title">{{ guide.title }}</strong><em>Printable PDF</em></span></div>
   </div>
   {% if state == "thanks" %}
   <div class="gtf-done on" role="status"><span class="gtf-tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span><h3>You&rsquo;re in.</h3><p>{{ guide.thanks_message }}</p></div>
   {% else %}
-  <form class="gd-form" method="post" action="{% url 'guide_signup' guide.slug %}" data-ajax data-busy="Sending" data-return-after="86400000">
-    {% csrf_token %}
+  <form class="gd-form" method="post" action="{% url 'guide_signup' guide.slug %}"{% if not preview %} data-ajax data-busy="Sending" data-return-after="86400000"{% endif %}>
+    {% if not preview %}{% csrf_token %}{% endif %}
     {% if state == "error" %}<p class="gtf-error" data-form-error role="alert">That didn&rsquo;t go through. Check your email address and the tick box, then try again.</p>{% endif %}
     <input type="hidden" name="source" value="{{ source }}">
     <input type="hidden" name="next" value="{{ next }}">
@@ -31,7 +36,10 @@ script it posts and comes back with ?guide_thanks=<slug>.
       <label><input type="radio" name="runs_comp" value="no"><span>No</span></label>
     </fieldset>
     <label class="gd-tick"><input type="checkbox" name="consent" value="yes" required><span>{{ consent }} <b aria-hidden="true">*</b></span></label>
-    <button type="submit" class="gd-go">{{ guide.button_label }}</button>
+    <div class="gd-foot">
+      <button type="submit" class="gd-go"><span data-gq="button_label">{{ guide.button_label }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <p class="gd-fine">We&rsquo;ll email you the download link. Unsubscribe any time.</p>
+    </div>
   </form>
   {% endif %}
 </aside>

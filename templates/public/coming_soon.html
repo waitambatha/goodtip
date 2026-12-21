@@ -7,6 +7,7 @@
 {% block body_class %}page-soon page-trailer{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/gt-trailer.css' %}">
   <link rel="stylesheet" href="{% static 'css/gt-waitlist.css' %}">
+  <link rel="stylesheet" href="{% static 'css/gt-guide.css' %}">
   <script src="{% static 'js/gt-trailer.js' %}" defer></script>
   <script src="{% static 'js/gt-waitlist.js' %}" defer></script>{% endblock %}
 {% block nav %}{% include "public/partials/_holding_nav.html" %}{% endblock %}
@@ -226,7 +227,16 @@ which one loads and when, and gt-video.js (which owns data-src) is kept out.
 </section>
 
 {% if guide_form %}
-<section class="tr-guide" id="guide">{{ guide_form|safe }}</section>
+<section class="tr-guide" id="guide">
+  <div class="tr-guide-in">
+    <div>
+      <span class="tr-guide-k">Free guide</span>
+      <h2>Read up <em>before you tip.</em></h2>
+      <p>Leave your email and the guide lands in your inbox. You&rsquo;ll be on the Good Tip waiting list too.</p>
+    </div>
+    {{ guide_form|safe }}
+  </div>
+</section>
 {% endif %}
 
 {% comment %}

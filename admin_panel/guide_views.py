@@ -21,20 +21,60 @@ MAX_PDF = 40 * 1024 * 1024
 TEXT_FIELDS = ("title", "heading", "blurb", "button_label", "thanks", "file_name")
 
 
+def _public_origin(request):
+    """The address people are sent: the live site's, whichever host HQ is on,
+    except on staging, where the staging copy is the one that works."""
+    from django.conf import settings
+
+    if getattr(settings, "GOODTIP_ENV", "") == "staging":
+        return request.build_absolute_uri("/").rstrip("/")
+    return "https://goodtip.com.au"
+
+
+def _size(n):
+    return f"{n / 1048576:.1f} MB" if n >= 1048576 else f"{max(1, round(n / 1024))} KB"
+
+
+def _shown_on(guide):
+    from .models import NewsPost
+
+    return list(
+        NewsPost.objects.filter(
+            Q(body__contains=f"[[guide:{guide.slug}]]") | Q(body__contains=f"utm_campaign={guide.ac_tag}")
+        ).order_by("-published_at").values("title", "slug", "is_published")[:12]
+    )
+
+
 @requires("landing.edit")
 def guides_list(request):
-    guides = Guide.objects.annotate(
+    from .guides import render_form
+
+    guides = list(Guide.objects.annotate(
         n=Count("signups"),
         waiting=Count("signups", filter=Q(signups__synced_at__isnull=True)),
         failing=Count("signups", filter=Q(signups__synced_at__isnull=True) & ~Q(signups__last_error="")),
-    )
+    ))
+    origin = _public_origin(request)
+    for g in guides:
+        # The link that goes in the email is always the live site's; "Open"
+        # opens the copy on whichever site this is (staging's, when testing).
+        g.public_url = f"https://goodtip.com.au/guides/{g.slug}/"
+        g.open_url = f"{origin}/guides/{g.slug}/"
+        g.preview_html = render_form(request, g, "", preview=True)
+        g.stories = _shown_on(g)
+        g.size = ""
+        if g.file:
+            try:
+                g.size = _size(g.file.size)
+            except (FileNotFoundError, OSError):
+                g.missing = True
     recent = GuideSignup.objects.select_related("guide")[:100]
     return _hq_page(request, "admin/hub/hq/guides.html", {
         "title": "Guides", "guides": guides, "recent": recent,
         "total": GuideSignup.objects.count(),
         "waiting": GuideSignup.objects.filter(synced_at__isnull=True).count(),
         "configured": activecampaign.is_configured(),
-        "site": request.build_absolute_uri("/").rstrip("/"),
+        "origin": origin, "on_staging": origin != "https://goodtip.com.au",
     })
 
 
@@ -51,9 +91,9 @@ def _apply(request, guide: Guide) -> str:
         return "A guide needs a title and an ActiveCampaign tag."
     pdf = request.FILES.get("file")
     if pdf:
-        head = pdf.read(5)
+        head = pdf.read(1024)
         pdf.seek(0)
-        if head != b"%PDF-":
+        if b"%PDF-" not in head:
             return "That file is not a PDF."
         if pdf.size > MAX_PDF:
             return "That PDF is over 40 MB."
@@ -78,7 +118,8 @@ def guide_save(request, guide_id: int):
         if guide.on_coming_soon:
             Guide.objects.exclude(pk=guide.pk).update(on_coming_soon=False)
         guide.save()
-        messages.success(request, f"Saved {guide.title}.")
+        messages.success(request, "New PDF is live at the same link." if request.FILES.get("file")
+                         else f"Saved {guide.title}.")
     return redirect("admin:hq_guides")
 
 
