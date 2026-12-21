@@ -2029,6 +2029,7 @@ html.gx-fill .gx { min-height: 0; padding-bottom: 0; }
 html.gx-fill #footer, html.gx-fill #footer .gta-foot, html.gx-fill #content > br.clear { display: none; }
 html.gx-fill .gx > .gx-sheet { height: var(--gx-fill-h); min-height: 0; border-radius: 26px 26px 0 0; }
 html.gx-fill .gx > .gx-sheet:not([data-gx-tabs]) { overflow-y: auto; overscroll-behavior: contain; }
+html.gx-fill .gx > .gx-sheet:not([data-gx-tabs]) > .gx-tabs { position: sticky; top: 0; z-index: 6; }
 html.gx-fill .gx > .gx-sheet[data-gx-tabs] > .gx-tabs { flex: none; }
 html.gx-fill .gx > .gx-sheet[data-gx-tabs] > .gx-pane,
 html.gx-fill .gx > .gx-sheet[data-gx-tabs] > .gq-saveform { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
