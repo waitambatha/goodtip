@@ -13,6 +13,14 @@ holds the work. A sheet with tabs (data-gx-tabs) shows one part at a time;
 the tab is kept in the address (#people, #conversation...) so a reload or a
 shared link opens the same part.
 
+21 Dec 2026 (client: "scrap off whatever is at the top ... let the white
+section be the whole thing ... small cards that help us move around come as
+a menu"): there is no hero any more. One slim row holds the way back, the
+breadcrumbs (ending in this screen's name), the screen's own actions
+(gx_below) and its numbers as small chips that still open their tab
+(gx_board). The sheet starts right under it. gx_kicker and gx_lead are no
+longer drawn; the title is kept for screen readers.
+
 Blocks:
   gx_back      the "Back to …" link (defaults to back_url / back_label)
   gx_crumbs    extra breadcrumb items between Dashboard and the title
@@ -56,18 +64,13 @@ Styles: static/css/gt-admin-gx.css; tabs: static/js/gt-admin-gx.js.
       {% block gx_crumbs %}{% endblock %}
       <li aria-current="page">{{ title }}</li>
     </ol>
-    <div class="gx-bar-end">{% block gx_nav %}{% endblock %}</div>
-  </div>
-
-  <header class="gx-hero">
-    <div class="gx-hero-copy">
-      <p class="gx-kicker"><i aria-hidden="true"></i>{% block gx_kicker %}{% endblock %}</p>
-      <h1 class="gx-title">{% block gx_title %}{{ title }}{% endblock %}</h1>
-      <p class="gx-lead">{% block gx_lead %}{% endblock %}</p>
-      {% block gx_below %}{% endblock %}
+    <h1 class="gx-sr">{% block gx_title %}{{ title }}{% endblock %}</h1>
+    <div class="gx-bar-below">{% block gx_below %}{% endblock %}</div>
+    <div class="gx-bar-end">
+      <div class="gx-board">{% block gx_board %}{% endblock %}</div>
+      {% block gx_nav %}{% endblock %}
     </div>
-    <div class="gx-board">{% block gx_board %}{% endblock %}</div>
-  </header>
+  </div>
 
   {% block gx_body %}{% endblock %}
 </div>

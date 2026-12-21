@@ -2039,3 +2039,37 @@ html.gx-fill .gx-mail { top: 0; }
 /* Guides: the Save bar rides along the bottom of the scrolling form */
 html.gx-fill .gq-saveform { align-content: start; }
 html.gx-fill .gq-saveform .gq-save { position: sticky; bottom: 14px; margin-top: 4px; }
+
+/* ==========================================================================
+   NO HERO (client, 21 Dec 2026: "scrap off whatever is at the top ... let
+   the white section be the whole thing; small cards that help us move around
+   come as a menu"). gx_base.html now draws one slim row: back, breadcrumbs,
+   the screen's actions, and its numbers as small chips. The sheet starts
+   straight under it.
+   ========================================================================== */
+.gx-sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.gx { padding-top: 12px; }
+.gx-bar { gap: 10px 14px; margin-bottom: 12px; min-height: 40px; }
+.gx-crumbs [aria-current] { font-size: 14px; }
+.gx-bar-below { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.gx-bar-below:empty { display: none; }
+.gx-bar-below > * { margin-top: 0 !important; }
+.gx-bar-below .gx-btn { padding: 8px 14px; font-size: 13px; }
+.gx-bar-below .gx-btn.is-glass { background: rgba(255,255,255,.08); }
+.gx-bar-below .gx-alerts { flex-basis: 100%; }
+.gx-bar-end { flex-wrap: wrap; justify-content: flex-end; }
+
+/* the numbers: small coloured chips, still clickable where they open a tab */
+.gx-bar .gx-board { gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.gx-bar .gx-score { display: inline-flex; align-items: baseline; gap: 7px; min-width: 0; padding: 7px 12px 6px; border-radius: 999px;
+  box-shadow: inset 0 -2px 0 rgba(21,28,39,.14); transform: none; }
+.gx-bar .gx-score.is-wide { min-width: 0; }
+.gx-bar .gx-score b { font-size: 15px; line-height: 1; letter-spacing: 0; }
+.gx-bar .gx-score b small { display: inline; margin: 0; font-size: 11px; }
+.gx-bar .gx-score span { margin: 0; font-size: 9.5px; letter-spacing: .12em; white-space: nowrap; }
+.gx-bar .gx-score > small { display: none; }
+.gx-bar .gx-score.is-on::after { display: none; }
+.gx-bar .gx-score.is-on { box-shadow: 0 0 0 2px var(--cc, var(--cc-1)), inset 0 -2px 0 rgba(21,28,39,.14); }
+.gx-bar a.gx-score:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -10px rgba(0,0,0,.6); }
+.gx-bar .gx-score.is-on:hover { box-shadow: 0 0 0 2px var(--cc, var(--cc-1)); }
+@media (max-width: 900px) { .gx-bar-end { margin-left: 0; width: 100%; justify-content: flex-start; } .gx-bar .gx-board { justify-content: flex-start; } }

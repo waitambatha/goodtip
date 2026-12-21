@@ -89,4 +89,4 @@ class HqAccountMenuTests(TestCase):
             self.assertIn(reverse("profile"), html)
             self.assertIn("View site", html)
             self.assertIn("menu@example.com", html)
-            self.assertIn('class="gx-hero"', html)
+            self.assertIn('class="gx-bar"', html)
