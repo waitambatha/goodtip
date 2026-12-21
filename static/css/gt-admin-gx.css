@@ -2073,3 +2073,4 @@ html.gx-fill .gq-saveform .gq-save { position: sticky; bottom: 14px; margin-top:
 .gx-bar a.gx-score:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -10px rgba(0,0,0,.6); }
 .gx-bar .gx-score.is-on:hover { box-shadow: 0 0 0 2px var(--cc, var(--cc-1)); }
 @media (max-width: 900px) { .gx-bar-end { margin-left: 0; width: 100%; justify-content: flex-start; } .gx-bar .gx-board { justify-content: flex-start; } }
+.gx-bar .gx-bed-url .ned-url-v { background: transparent; border: 0; padding: 0; color: #fff; }
