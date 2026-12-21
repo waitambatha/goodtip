@@ -198,6 +198,17 @@ class GuidesScreenTests(TestCase):
         self.assertIn("Get the NRL signings field guide first", html)
         self.assertIn("No PDF uploaded yet", html)
 
+    def test_every_save_field_sits_inside_the_one_save_form(self):
+        # The preview used to carry its own <form>, which closed the Save form
+        # early and left Where-it-shows and Settings outside it.
+        html = self.client.get("/admin/guides/").content.decode()
+        start = html.index("data-gq-form")
+        end = html.index("</form>", start)
+        inside = html[start:end]
+        self.assertNotIn("<form", inside)
+        for name in ('name="ac_tag"', 'name="file_name"', 'name="on_coming_soon"', 'class="gq-save'):
+            self.assertIn(name, inside)
+
     def test_upload_swaps_file_behind_same_link(self):
         from django.core.files.uploadedfile import SimpleUploadedFile
 
