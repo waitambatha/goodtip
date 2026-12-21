@@ -1,0 +1,24 @@
+{% comment %}
+The full-screen landing page preview, inside the admin (21 Dec 2026). Opened
+by any [data-lpv-show] button; driven by static/js/gt-landing-preview.js. The
+frame is sandboxed without forms or pop-ups: a preview can never sign anyone
+up or send anyone anywhere. "Open page" is the one way out to the real page.
+{% endcomment %}
+<div class="lpv-modal" data-lpv-modal hidden role="dialog" aria-modal="true" aria-labelledby="lpv-title">
+  <div class="lpv-bar">
+    <div class="lpv-name"><small>Preview</small><b id="lpv-title" data-lpv-title>Preview</b></div>
+    <div class="lpv-sizes" role="group" aria-label="Screen size">
+      <button type="button" data-lpv-size="desktop">Desktop</button>
+      <button type="button" data-lpv-size="tablet">Tablet</button>
+      <button type="button" data-lpv-size="phone">Phone</button>
+    </div>
+    <div class="lpv-end">
+      <a class="gx-btn is-ghost" data-lpv-open href="#" target="_blank" rel="noopener">Open page <span aria-hidden="true">&#8599;</span></a>
+      <button type="button" class="gx-btn is-lime" data-lpv-close>Close</button>
+    </div>
+  </div>
+  <div class="lpv-stage" data-lpv-stage>
+    <iframe title="Landing page preview" sandbox="allow-same-origin allow-scripts"></iframe>
+    <div class="lpv-wait" aria-hidden="true"><i></i></div>
+  </div>
+</div>

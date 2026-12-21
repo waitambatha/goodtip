@@ -613,6 +613,8 @@ def _get_urls():
              name="hq_landing_open"),
         path("landing/<int:page_id>/", admin.site.admin_view(landing_views.landing_edit),
              name="hq_landing_edit"),
+        path("landing/<int:page_id>/preview/", admin.site.admin_view(landing_views.landing_preview),
+             name="hq_landing_preview"),
         path("landing/<int:page_id>/duplicate/", admin.site.admin_view(landing_views.landing_duplicate),
              name="hq_landing_duplicate"),
         path("landing/<int:page_id>/toggle/", admin.site.admin_view(landing_views.landing_toggle),

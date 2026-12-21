@@ -97,6 +97,32 @@ class LandingAdminTests(TestCase):
         self.assertIn('data-lpe-pick="1"', html)
         self.assertEqual(html.count("<form"), html.count("</form>"))
 
+    def test_preview_draws_unsaved_words_and_saves_nothing(self):
+        page = LandingPage.objects.create(name="Ad", slug="ad", template="landing",
+                                          content=landing.starter_content("landing"))
+        url = reverse("admin:hq_landing_preview", args=[page.pk])
+        r = self.client.get(url)
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('data-lp-i="2"', r.content.decode())
+        r = self.client.post(url, _edit_post(page, s0_headline="Never saved headline"))
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("Never saved headline", r.content.decode())
+        self.assertEqual(r["X-Robots-Tag"], "noindex")
+        page.refresh_from_db()
+        self.assertNotEqual(page.content[0].get("headline"), "Never saved headline")
+        self.client.logout()
+        self.assertEqual(self.client.get(url).status_code, 302)
+
+    def test_list_and_editor_carry_the_preview(self):
+        page = LandingPage.objects.create(name="Ad", slug="ad", template="landing",
+                                          content=landing.starter_content("landing"))
+        preview = reverse("admin:hq_landing_preview", args=[page.pk])
+        html = self.client.get(reverse("admin:hq_landing")).content.decode()
+        self.assertIn(f'data-lpv-src="{preview}"', html)
+        self.assertIn("Open page", html)
+        html = self.client.get(reverse("admin:hq_landing_edit", args=[page.pk])).content.decode()
+        self.assertIn("data-lpv-live", html)
+
     def test_move_remove_and_add_sections(self):
         page = LandingPage.objects.create(name="Ad", slug="ad", template="landing",
                                           content=landing.starter_content("landing"))

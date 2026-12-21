@@ -54,7 +54,7 @@ def _template_label(key: str) -> str:
 
 @requires("landing.edit")
 def landing_list(request):
-    pages = list(LandingPage.objects.select_related("audience").annotate(lead_count=Count("leads")))
+    pages = list(LandingPage.objects.select_related("audience").annotate(lead_count=Count("leads")).order_by("-updated_at"))
     signups = _signups_by_source()
     for p in pages:
         p.signups = signups.get(p.source_tag, 0)
@@ -67,6 +67,8 @@ def landing_list(request):
         "live": sum(1 for p in pages if p.is_published),
         "drafts": sum(1 for p in pages if not p.is_published),
         "signups": sum(p.signups for p in pages),
+        "needs_look": sum(1 for p in pages if p.warnings),
+        "template_choices": landing.TEMPLATE_CHOICES,
         "audiences": Audience.objects.all(),
     })
 
@@ -566,10 +568,11 @@ def _schema(request, page, sections, crumbs) -> list:
 def _prepare(sections) -> list:
     """Each live block with what its template needs worked out here."""
     out, chapter, showcase = [], 0, 0
-    for raw in sections:
+    for i, raw in enumerate(sections):
         if not raw.get("on", True):
             continue
         s = dict(raw)
+        s["i"] = i  # its place in the editor, so the admin preview can find it
         t = s["type"]
         s["template"] = f"public/landing/_{t}.html"
         if s.get("image"):
@@ -709,7 +712,43 @@ def landing_page(request, slug: str):
     is_admin = access.is_admin(request.user)
     if page is None or (not page.is_published and not is_admin):
         raise Http404("No such page")
+    if page.is_published and not is_admin and request.method == "GET":
+        LandingPage.objects.filter(pk=page.pk).update(views=F("views") + 1)
+    return _render_landing(request, page)
 
+
+def landing_preview(request, page_id: int):
+    """The page as it will look, drawn inside the admin (the list's Preview
+    and the editor's live preview, client 21 Dec 2026). GET draws what is
+    saved; POST draws the editor's unsaved words. Nothing is ever saved here:
+    uploads are ignored (the stored picture stays) and the page object is
+    changed in memory only. Read-only, so it is not held for review."""
+    if not access.is_admin(request.user) or not access.can(request.user, "landing.edit"):
+        raise Http404("No such page")
+    page = get_object_or_404(LandingPage.objects.select_related("audience"), pk=page_id)
+    if request.method == "POST":
+        from django.utils.datastructures import MultiValueDict
+
+        try:
+            page.content = landing.read_sections(request.POST, MultiValueDict(), page.content or [],
+                                                 lambda *a, **k: "", sanitize_editor_html)
+        except ValueError:
+            pass
+        page.content = landing.normalise(page.content)
+        page.name = (request.POST.get("name") or page.name).strip()[:160]
+        if request.POST.get("template") in landing.TEMPLATES:
+            page.template = request.POST["template"]
+        if "audience" in request.POST:
+            page.audience = Audience.objects.filter(pk=request.POST.get("audience") or 0).first()
+        if "page_fields" in request.POST:
+            page.glow = "pink" if request.POST.get("glow") == "pink" else "lime"
+    response = _render_landing(request, page)
+    response["X-Robots-Tag"] = "noindex"
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+def _render_landing(request, page):
     sections = _prepare(page.content or [])
     hero = next((s for s in sections if s["type"] == "hero"), {"type": "hero"})
     body = [s for s in sections if s["type"] not in ("hero", "cta")]
@@ -734,9 +773,6 @@ def landing_page(request, slug: str):
     if page.audience_id and page.template != "landing":
         crumbs.append({"label": page.audience.name, "url": page.audience.get_absolute_url()})
     crumbs.append({"label": page.name, "url": page.get_absolute_url()})
-
-    if page.is_published and not is_admin and request.method == "GET":
-        LandingPage.objects.filter(pk=page.pk).update(views=F("views") + 1)
 
     from accounts import waitlist
     from accounts.views import launch_signup_context

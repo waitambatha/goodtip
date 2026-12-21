@@ -3,12 +3,13 @@
 
 {% comment %}
 LANDING PAGES (8 Dec 2026, Ian: "a way to create new landing pages with some
-templates to use ... content rich landing pages for SEO and AdWords"). One card
-per page with its address, how many people opened it and how many joined the
-waiting list from it. View: admin_panel.landing_views.landing_list.
-21 Dec 2026 (client: "one item at a time, with that menu"): the pages are a
-list on the left; the one picked shows on the right with its numbers and
-everything that can be done to it. The pick is kept in the address (#p12).
+templates to use ... content rich landing pages for SEO and AdWords").
+21 Dec 2026, client: "see the whole list of pages ... search, filter ... then
+as I click it, I can do whatever I want with it". So: every page in one
+full-width list (search, status, template, audience, sort); clicking a row
+opens that page's panel with Edit, Preview (inside the admin), Publish,
+Duplicate and Open page (the real address, in a new tab). The open panel is
+kept in the address (#p12). View: admin_panel.landing_views.landing_list.
 {% endcomment %}
 
 {% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/gt-landing-admin.css' %}">{% endblock %}
@@ -27,66 +28,51 @@ everything that can be done to it. The pick is kept in the address (#p12).
     <button type="button" class="gx-tab" role="tab" data-gx-tab="pages" aria-selected="true">Landing pages <em>{{ pages|length }}</em></button>
     <div class="gx-tabs-end">
       <a class="gx-btn is-ghost" href="{% url 'admin:hq_landing_audiences' %}">Audiences</a>
-      <a class="gx-btn is-lime" href="{% url 'admin:hq_landing_new' %}"><svg aria-hidden="true"><use href="#ic-plus"/></svg>New landing page</a>
+      <a class="gx-btn is-lime" href="{% url 'admin:hq_landing_new' %}">+ New landing page</a>
     </div>
   </div>
 
   <div class="gx-pane lpl-pane" data-gx-pane="pages">
     {% if pages %}
-    <div class="lpl-list">
-      <div class="lpl-tools">
-        <input type="search" class="gx-in lpl-find" placeholder="Find a page" aria-label="Find a page" data-lpl-find>
-        <div class="lpl-chips" role="group" aria-label="Show">
-          <button type="button" class="is-on" data-lpl-show="all">All <em>{{ pages|length }}</em></button>
-          <button type="button" data-lpl-show="live">Live <em>{{ live }}</em></button>
-          <button type="button" data-lpl-show="draft">Drafts <em>{{ drafts }}</em></button>
-        </div>
+    <div class="lpl-tools">
+      <input type="search" class="gx-in lpl-find" placeholder="Find a page by name, address or keyword" aria-label="Find a page" data-lpl-find>
+      <div class="lpl-chips" role="group" aria-label="Show">
+        <button type="button" class="is-on" data-lpl-show="all">All <em>{{ pages|length }}</em></button>
+        <button type="button" data-lpl-show="live">Live <em>{{ live }}</em></button>
+        <button type="button" data-lpl-show="draft">Drafts <em>{{ drafts }}</em></button>
+        <button type="button" data-lpl-show="warn">Needs a look <em>{{ needs_look }}</em></button>
       </div>
-      <ul class="lpl-rows">
-        {% for p in pages %}
-        <li><button type="button" class="lpl-row" data-lpl-pick="{{ p.pk }}" data-lpl-state="{% if p.is_published %}live{% else %}draft{% endif %}" data-lpl-words="{{ p.name|lower }} {{ p.get_absolute_url }} {{ p.primary_keyword|lower }}">
-          <i class="lpl-dot{% if p.is_published %} is-live{% endif %}" aria-hidden="true"></i>
-          <span><b>{{ p.name }}</b><small>{{ p.get_absolute_url }}</small></span>
-          {% if p.warnings %}<em class="lpl-warn" title="{{ p.warnings }} check{{ p.warnings|pluralize }} to look at">{{ p.warnings }}</em>{% endif %}
-        </button></li>
-        {% endfor %}
-      </ul>
-      <p class="lpl-nomatch" data-lpl-none hidden>No page matches.</p>
+      <div class="lpl-selects">
+        <select class="gx-in" data-lpl-tpl aria-label="Template"><option value="">Every template</option>{% for k, label in template_choices %}<option value="{{ k }}">{{ label }}</option>{% endfor %}</select>
+        <select class="gx-in" data-lpl-aud aria-label="Audience"><option value="">Every audience</option>{% for a in audiences %}<option value="{{ a.pk }}">{{ a.name }}</option>{% endfor %}<option value="none">No audience</option></select>
+        <select class="gx-in" data-lpl-sort aria-label="Sort"><option value="changed">Recently changed</option><option value="name">Name, A to Z</option><option value="opened">Most opened</option><option value="joined">Most joined</option></select>
+      </div>
     </div>
 
-    <div class="lpl-detail">
+    <div class="lpl-table" role="table" aria-label="Landing pages">
+      <div class="lpl-tr lpl-th" role="row">
+        <span role="columnheader">Page</span><span role="columnheader">Template</span><span role="columnheader">Audience</span>
+        <span role="columnheader" class="is-num">Opened</span><span role="columnheader" class="is-num">Joined</span>
+        <span role="columnheader">Checks</span><span role="columnheader" class="is-num">Changed</span>
+      </div>
+      <div data-lpl-rows>
       {% for p in pages %}
-      <article class="lpl-card" data-lpl-card="{{ p.pk }}">
-        <header class="lpl-head">
-          <span class="gx-pill{% if p.is_published %} is-ok{% endif %}"><i></i>{% if p.is_published %}Live{% else %}Draft{% endif %}</span>
-          <span class="lpa-tpl">{{ p.template_label }}{% if p.audience %} &middot; <i class="lpa-dot" style="background:{{ p.audience.colour }}"></i>{{ p.audience.name }}{% endif %}</span>
-        </header>
-        <h2>{{ p.name }}</h2>
-        {% if p.headline %}<p class="lpl-headline">&ldquo;{{ p.headline }}&rdquo;</p>{% endif %}
-
-        <div class="lpl-actions">
-          <a class="gx-btn is-lime" href="{% url 'admin:hq_landing_edit' p.pk %}">Edit page</a>
-          <a class="gx-btn is-ghost" href="{{ p.get_absolute_url }}" target="_blank" rel="noopener">{% if p.is_published %}View{% else %}Preview{% endif %}</a>
-          <form method="post" action="{% url 'admin:hq_landing_toggle' p.pk %}">{% csrf_token %}<button type="submit" class="gx-btn is-ghost">{% if p.is_published %}Unpublish{% else %}Publish{% endif %}</button></form>
-          <form method="post" action="{% url 'admin:hq_landing_duplicate' p.pk %}">{% csrf_token %}<button type="submit" class="gx-btn is-ghost">Duplicate</button></form>
-        </div>
-
-        <dl class="lpl-nums">
-          <div><dt>Opened</dt><dd>{{ p.views }}</dd></div>
-          <div><dt>Joined</dt><dd>{{ p.signups }}</dd></div>
-          <div><dt>PDF requests</dt><dd>{{ p.lead_count }}</dd></div>
-          <div><dt>Changed</dt><dd>{{ p.updated_at|date:"j M" }}</dd></div>
-        </dl>
-
-        <dl class="lpl-facts">
-          <div><dt>Address</dt><dd><code>{{ p.share_url }}</code></dd></div>
-          <div><dt>Keyword</dt><dd>{% if p.primary_keyword %}{{ p.primary_keyword }}{% else %}<span class="lpa-muted">None set</span>{% endif %}</dd></div>
-          <div><dt>Checks</dt><dd>{% if p.warnings %}<a href="{% url 'admin:hq_landing_edit' p.pk %}#checks">{{ p.warnings }} to look at</a>{% else %}All clear{% endif %}</dd></div>
-        </dl>
-
-        <form method="post" action="{% url 'admin:hq_landing_delete' p.pk %}" class="lpl-delete">{% csrf_token %}<button type="submit" class="gx-mini is-danger" data-gx-ask="Delete {{ p.name }}? Its address will stop working.">Delete this page</button></form>
-      </article>
+      <button type="button" class="lpl-tr lpl-row" role="row" data-lpl-pick="{{ p.pk }}"
+              data-state="{% if p.is_published %}live{% else %}draft{% endif %}" data-warn="{{ p.warnings }}" data-tpl="{{ p.template }}"
+              data-aud="{% if p.audience_id %}{{ p.audience_id }}{% else %}none{% endif %}" data-name="{{ p.name|lower }}"
+              data-changed="{{ p.updated_at|date:'U' }}" data-opened="{{ p.views }}" data-joined="{{ p.signups }}"
+              data-words="{{ p.name|lower }} {{ p.get_absolute_url }} {{ p.primary_keyword|lower }} {{ p.headline|lower }}">
+        <span class="lpl-page" role="cell"><i class="lpl-dot{% if p.is_published %} is-live{% endif %}" title="{% if p.is_published %}Live{% else %}Draft{% endif %}"></i><span><b>{{ p.name }}</b><small>{{ p.get_absolute_url }}</small></span></span>
+        <span role="cell"><span class="lpl-tag">{{ p.template_label }}</span></span>
+        <span role="cell">{% if p.audience %}<span class="lpl-aud"><i style="background:{{ p.audience.colour }}"></i>{{ p.audience.name }}</span>{% else %}<span class="lpa-muted">&mdash;</span>{% endif %}</span>
+        <span role="cell" class="is-num">{{ p.views }}</span>
+        <span role="cell" class="is-num">{{ p.signups }}</span>
+        <span role="cell">{% if p.warnings %}<span class="lpl-warn">{{ p.warnings }} to look at</span>{% else %}<span class="lpl-ok">All clear</span>{% endif %}</span>
+        <span role="cell" class="is-num lpl-date">{{ p.updated_at|date:"j M" }}</span>
+      </button>
       {% endfor %}
+      </div>
+      <p class="lpl-nomatch" data-lpl-none hidden>No page matches. <button type="button" class="gx-mini" data-lpl-reset>Show every page</button></p>
     </div>
     {% else %}
     <div class="gx-empty"><svg aria-hidden="true"><use href="#ic-f-pages"/></svg><b>No landing pages yet</b><span>Pick a template and the first one is ready to edit in a minute.</span>
@@ -95,45 +81,110 @@ everything that can be done to it. The pick is kept in the address (#p12).
   </div>
 </section>
 
+{# ---- one page's panel, opened by clicking its row ---- #}
+<div class="lpl-pop" data-lpl-pop hidden>
+  <div class="lpl-scrim" data-lpl-close></div>
+  {% for p in pages %}
+  <article class="lpl-card" data-lpl-card="{{ p.pk }}" role="dialog" aria-modal="true" aria-labelledby="lpl-h-{{ p.pk }}" hidden>
+    <button type="button" class="lpl-x" data-lpl-close aria-label="Close">&times;</button>
+    <header class="lpl-head">
+      <span class="gx-pill{% if p.is_published %} is-ok{% endif %}"><i></i>{% if p.is_published %}Live{% else %}Draft{% endif %}</span>
+      <span class="lpa-tpl">{{ p.template_label }}{% if p.audience %} &middot; <i class="lpa-dot" style="background:{{ p.audience.colour }}"></i>{{ p.audience.name }}{% endif %}</span>
+    </header>
+    <h2 id="lpl-h-{{ p.pk }}">{{ p.name }}</h2>
+    {% if p.headline %}<p class="lpl-headline">&ldquo;{{ p.headline }}&rdquo;</p>{% endif %}
+    <code class="lpl-url">{{ p.share_url }}</code>
+
+    <div class="lpl-acts">
+      <a class="lpl-act is-main" href="{% url 'admin:hq_landing_edit' p.pk %}"><svg aria-hidden="true"><use href="#ic-doc"/></svg><b>Edit</b><small>Words, sections, search</small></a>
+      <button type="button" class="lpl-act" data-lpv-show data-lpv-src="{% url 'admin:hq_landing_preview' p.pk %}" data-lpv-title="{{ p.name }}" data-lpv-url="{{ p.get_absolute_url }}"><svg aria-hidden="true"><use href="#ic-eye"/></svg><b>Preview</b><small>See it here, at any size</small></button>
+      <form method="post" action="{% url 'admin:hq_landing_toggle' p.pk %}">{% csrf_token %}<button type="submit" class="lpl-act"><svg aria-hidden="true"><use href="#ic-globe"/></svg><b>{% if p.is_published %}Unpublish{% else %}Publish{% endif %}</b><small>{% if p.is_published %}Take it off the site{% else %}Put it live now{% endif %}</small></button></form>
+      <form method="post" action="{% url 'admin:hq_landing_duplicate' p.pk %}">{% csrf_token %}<button type="submit" class="lpl-act"><svg aria-hidden="true"><use href="#ic-copy"/></svg><b>Duplicate</b><small>A draft copy to change</small></button></form>
+      <a class="lpl-act" href="{{ p.get_absolute_url }}" target="_blank" rel="noopener"><span class="lpl-arrow" aria-hidden="true">&#8599;</span><b>Open page</b><small>The real address, new tab</small></a>
+    </div>
+
+    <dl class="lpl-nums">
+      <div><dt>Opened</dt><dd>{{ p.views }}</dd></div>
+      <div><dt>Joined</dt><dd>{{ p.signups }}</dd></div>
+      <div><dt>PDF requests</dt><dd>{{ p.lead_count }}</dd></div>
+      <div><dt>Changed</dt><dd>{{ p.updated_at|date:"j M" }}</dd></div>
+    </dl>
+    <p class="lpl-meta">Keyword: <b>{% if p.primary_keyword %}{{ p.primary_keyword }}{% else %}none set{% endif %}</b> &middot; {% if p.warnings %}<a href="{% url 'admin:hq_landing_edit' p.pk %}#checks">{{ p.warnings }} check{{ p.warnings|pluralize }} to look at</a>{% else %}checks all clear{% endif %}</p>
+
+    <form method="post" action="{% url 'admin:hq_landing_delete' p.pk %}" class="lpl-delete">{% csrf_token %}<button type="submit" class="gx-mini is-danger" data-gx-ask="Delete {{ p.name }}? Its address will stop working.">Delete this page</button></form>
+  </article>
+  {% endfor %}
+</div>
+
+{% include "admin/hub/hq/_landing_preview.html" %}
+<script src="{% static 'js/gt-landing-preview.js' %}" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-  var rows = document.querySelectorAll('[data-lpl-pick]');
-  if (!rows.length) return;
-  var cards = document.querySelectorAll('[data-lpl-card]');
-  function pick(id, keep) {
-    var hit = false;
-    cards.forEach(function (c) { var on = c.getAttribute('data-lpl-card') === String(id); c.classList.toggle('is-on', on); if (on) hit = true; });
-    if (!hit) return false;
+  var box = document.querySelector('[data-lpl-rows]');
+  if (!box) return;
+  var rows = Array.prototype.slice.call(box.querySelectorAll('[data-lpl-pick]'));
+  var pop = document.querySelector('[data-lpl-pop]'), lastRow = null;
+  document.body.appendChild(pop);  // above the admin's bars
+
+  function openCard(id, keep) {
+    var card = pop.querySelector('[data-lpl-card="' + id + '"]');
+    if (!card) return false;
+    pop.querySelectorAll('[data-lpl-card]').forEach(function (c) { c.hidden = c !== card; });
+    pop.hidden = false;
     rows.forEach(function (r) { r.classList.toggle('is-on', r.getAttribute('data-lpl-pick') === String(id)); });
-    var d = document.querySelector('.lpl-detail'); if (d) d.scrollTop = 0;
     if (!keep) history.replaceState(null, '', location.pathname + location.search + '#p' + id);
+    var main = card.querySelector('.lpl-act.is-main'); if (main) main.focus();
     return true;
   }
-  rows.forEach(function (r) {
-    r.addEventListener('click', function () { pick(r.getAttribute('data-lpl-pick')); });
-    r.addEventListener('dblclick', function () { var a = document.querySelector('[data-lpl-card="' + r.getAttribute('data-lpl-pick') + '"] .gx-btn.is-lime'); if (a) a.click(); });
+  function closeCard() {
+    if (pop.hidden) return;
+    pop.hidden = true;
+    history.replaceState(null, '', location.pathname + location.search);
+    if (lastRow) lastRow.focus();
+  }
+  rows.forEach(function (r) { r.addEventListener('click', function () { lastRow = r; openCard(r.getAttribute('data-lpl-pick')); }); });
+  pop.querySelectorAll('[data-lpl-close]').forEach(function (b) { b.addEventListener('click', closeCard); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !pop.hidden && (!document.querySelector('[data-lpv-modal]') || document.querySelector('[data-lpv-modal]').hidden)) closeCard();
   });
   var m = /^#p(\d+)$/.exec(location.hash);
-  if (!(m && pick(m[1], true))) pick(rows[0].getAttribute('data-lpl-pick'), true);
-  var on = document.querySelector('.lpl-row.is-on'); if (on) on.scrollIntoView({ block: 'nearest' });
+  if (m) { lastRow = box.querySelector('[data-lpl-pick="' + m[1] + '"]'); openCard(m[1], true); }
 
-  var show = 'all', find = document.querySelector('[data-lpl-find]'), none = document.querySelector('[data-lpl-none]');
-  function filter() {
+  var show = 'all';
+  var find = document.querySelector('[data-lpl-find]'), tpl = document.querySelector('[data-lpl-tpl]');
+  var aud = document.querySelector('[data-lpl-aud]'), sort = document.querySelector('[data-lpl-sort]');
+  var none = document.querySelector('[data-lpl-none]');
+  function apply() {
     var q = (find.value || '').trim().toLowerCase(), n = 0;
     rows.forEach(function (r) {
-      var ok = (show === 'all' || r.getAttribute('data-lpl-state') === show) && (!q || r.getAttribute('data-lpl-words').indexOf(q) > -1);
-      r.parentNode.hidden = !ok; if (ok) n++;
+      var ok = (show === 'all' || (show === 'warn' ? +r.dataset.warn > 0 : r.dataset.state === show))
+        && (!tpl.value || r.dataset.tpl === tpl.value)
+        && (!aud.value || r.dataset.aud === aud.value)
+        && (!q || r.dataset.words.indexOf(q) > -1);
+      r.hidden = !ok; if (ok) n++;
     });
     none.hidden = n > 0;
+    var key = sort.value;
+    rows.slice().sort(function (a, b) {
+      if (key === 'name') return a.dataset.name.localeCompare(b.dataset.name);
+      return (+b.dataset[key]) - (+a.dataset[key]);
+    }).forEach(function (r) { box.appendChild(r); });
   }
-  find.addEventListener('input', filter);
+  find.addEventListener('input', apply);
+  [tpl, aud, sort].forEach(function (s) { s.addEventListener('change', apply); });
   document.querySelectorAll('[data-lpl-show]').forEach(function (b) {
     b.addEventListener('click', function () {
       show = b.getAttribute('data-lpl-show');
       document.querySelectorAll('[data-lpl-show]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
-      filter();
+      apply();
     });
   });
+  document.querySelector('[data-lpl-reset]').addEventListener('click', function () {
+    find.value = ''; tpl.value = ''; aud.value = ''; show = 'all';
+    document.querySelectorAll('[data-lpl-show]').forEach(function (x) { x.classList.toggle('is-on', x.getAttribute('data-lpl-show') === 'all'); });
+    apply();
+  });
+  apply();
 });
 </script>
 {% endblock %}
