@@ -39,7 +39,7 @@ news_delete), each still asking its own capability.
 <section class="gx-sheet" data-gx-tabs>
   <div class="gx-tabs" role="tablist">
     {% for key, label, items in groups %}<button type="button" class="gx-tab" role="tab" data-gx-tab="{{ key }}"{% if forloop.first %} aria-selected="true"{% endif %}>{{ label }} <em>{{ items|length }}</em></button>{% endfor %}
-    <div class="gx-tabs-end"><a class="gx-btn is-ghost" href="{% url 'admin:hq_news_new' %}">+ {% translate "New story" %}</a></div>
+    <div class="gx-tabs-end"><a class="gx-btn is-make" href="{% url 'admin:hq_news_new' %}">+ {% translate "New story" %}</a></div>
   </div>
 
   {% for key, label, items in groups %}

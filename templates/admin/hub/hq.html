@@ -26,7 +26,7 @@ the same one); the numbers come from sysadmin.hub_views.hq_hub.
     {% if cards %}
     <div class="gx-hq">
       {% for c in cards %}
-      <a class="gx-hqcard{% if c.stats.hot %} is-hot{% endif %}" href="{{ c.href }}" style="--cc: {% cycle 'var(--cc-1)' 'var(--cc-2)' 'var(--cc-3)' 'var(--cc-4)' 'var(--cc-5)' %}">
+      <a class="gx-hqcard{% if c.stats.hot %} is-hot{% endif %}" data-k="{{ c.key }}" href="{{ c.href }}" style="--cc: {% cycle 'var(--cc-1)' 'var(--cc-2)' 'var(--cc-3)' 'var(--cc-4)' 'var(--cc-5)' %}">
         <span class="gx-hqcard-top">
           <span class="gx-hqcard-ic" aria-hidden="true"><svg><use href="#{{ c.icon }}"/></svg></span>
           {% if c.stats.hot %}<span class="gx-pill is-wait"><i></i>{% translate "Needs a look" %}</span>{% endif %}
@@ -40,13 +40,8 @@ the same one); the numbers come from sysadmin.hub_views.hq_hub.
         <span class="gx-hqcard-go">{% translate "Open" %} &rarr;</span>
       </a>
       {% endfor %}
-      <a class="gx-hqcard is-elsewhere" href="{% url 'admin:hq_news' %}">
-        <span class="gx-hqcard-top"><span class="gx-hqcard-ic" aria-hidden="true"><svg><use href="#ic-doc"/></svg></span></span>
-        <b class="gx-hqcard-name">{% translate "Looking for the blog?" %}</b>
-        <span class="gx-hqcard-blurb">{% translate "Stories have their own place now — Blog & news, in the menu." %}</span>
-        <span class="gx-hqcard-go">{% translate "Go to Blog & news" %} &rarr;</span>
-      </a>
     </div>
+    <p class="gx-hq-aside"><svg aria-hidden="true"><use href="#ic-doc"/></svg>{% translate "Looking for the blog? Stories have their own place now." %} <a href="{% url 'admin:hq_news' %}">{% translate "Go to Blog & news" %} &rarr;</a></p>
     {% else %}
     <div class="gx-empty"><b>{% translate "There is nothing here you have been given access to." %}</b></div>
     {% endif %}

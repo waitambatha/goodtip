@@ -29,7 +29,7 @@ kept in the address (#p12). View: admin_panel.landing_views.landing_list.
     <button type="button" class="gx-tab lpe-pvtab" role="tab" data-gx-tab="preview" data-lpl-pvtab hidden><svg aria-hidden="true"><use href="#ic-eye"/></svg><span data-lpl-pvname>Preview</span></button>
     <div class="gx-tabs-end">
       <a class="gx-btn is-ghost" href="{% url 'admin:hq_landing_audiences' %}">Audiences</a>
-      <a class="gx-btn is-lime" href="{% url 'admin:hq_landing_new' %}">+ New landing page</a>
+      <a class="gx-btn is-make" href="{% url 'admin:hq_landing_new' %}">+ New landing page</a>
     </div>
   </div>
 
@@ -77,7 +77,7 @@ kept in the address (#p12). View: admin_panel.landing_views.landing_list.
     </div>
     {% else %}
     <div class="gx-empty"><svg aria-hidden="true"><use href="#ic-f-pages"/></svg><b>No landing pages yet</b><span>Pick a template and the first one is ready to edit in a minute.</span>
-      <a class="gx-btn is-lime" href="{% url 'admin:hq_landing_new' %}" style="margin-top:14px">New landing page</a></div>
+      <a class="gx-btn is-make" href="{% url 'admin:hq_landing_new' %}" style="margin-top:14px">New landing page</a></div>
     {% endif %}
   </div>
 

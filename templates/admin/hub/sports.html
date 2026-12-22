@@ -31,29 +31,35 @@ getting fixtures... based on each and every sport"). Every competition with a
 feed is kept current here whether or not any organisation tips it
 (data_sync.library) — the line under each competition says how it stands.
 {% endcomment %}
+{% comment %}One sheet, one sport at a time (client, 22 Dec 2026: "order... same size"): the sports down the side with their league logos, the one picked fills the rest. #sport-<slug> opens straight on it.{% endcomment %}
+<section class="gx-sheet sp-sheet" data-sp>
 <div class="sp-lib">
   <div>
     <b>{% translate "Fixture library" %}</b>
     <span>{% blocktranslate with g=lib_games ok=lib_ok n=lib_total %}{{ g }} games held for this season · {{ ok }} of {{ n }} competitions refreshed cleanly. Refreshed hourly around today, and fully every six hours for this season and last — so adding a sport to an organisation is instant.{% endblocktranslate %}</span>
   </div>
+  <div class="sp-legend">
+    <span><i class="sp-dot is-live"></i>{% translate "Feed connected" %}</span>
+    <span><i class="sp-dot is-wait"></i>{% translate "Waiting for its feed" %}</span>
+    <span><i class="sp-dot is-off"></i>{% translate "Off" %}</span>
+  </div>
   <form method="post" action="{% url 'admin:hq_library_refresh' %}">{% csrf_token %}
-    <button type="submit" class="gx-btn is-lime">{% translate "Refresh the library now" %}</button></form>
+    <button type="submit" class="gx-btn is-make">{% translate "Refresh the library now" %}</button></form>
 </div>
-<div class="sp-legend">
-  <span><i class="sp-dot is-live"></i>{% translate "On, feed connected — organisations can choose it" %}</span>
-  <span><i class="sp-dot is-wait"></i>{% translate "On, waiting for its feed" %}</span>
-  <span><i class="sp-dot is-off"></i>{% translate "Off" %}</span>
-</div>
-
-{% comment %}A jump row: every sport on one line, swiped sideways on a phone, tap one to go straight to it (client, 20 Nov 2026).{% endcomment %}
-<nav class="gx-chips sp-jump" aria-label="{% translate 'Jump to a sport' %}">
-  {% for s in sports %}<a class="sp-jump-a{% if s.obj.is_active %} is-on{% endif %}" href="#sport-{{ s.obj.slug }}">{{ s.obj.name }} <i>{{ s.comps|length }}</i></a>{% endfor %}
+<div class="sp-body">
+<nav class="sp-rail" aria-label="{% translate 'Sports' %}">
+  {% for s in sports %}<a class="sp-pick{% if s.obj.is_active %} is-on{% endif %}{% if forloop.first %} is-sel{% endif %}" href="#sport-{{ s.obj.slug }}" data-sp-pick="{{ s.obj.slug }}">
+    <span class="sp-logo is-xs" aria-hidden="true" style="--lc: {{ s.obj.colour }}">{% include "partials/_series_logo.html" with s=s.obj %}</span>
+    <b>{{ s.obj.name }}</b>
+    <i>{{ s.on }}/{{ s.comps|length }}</i>
+  </a>{% endfor %}
 </nav>
-<div class="sp-grid">
+<div class="sp-stage">
   {% for s in sports %}
-  <section class="sp-card{% if s.obj.is_active %} is-on{% endif %}" id="sport-{{ s.obj.slug }}">
+  <section class="sp-card{% if s.obj.is_active %} is-on{% endif %}" id="sport-{{ s.obj.slug }}" data-sp-card="{{ s.obj.slug }}"{% if not forloop.first %} hidden{% endif %}>
     <header class="sp-head">
-      <span class="sp-emoji" aria-hidden="true">{{ s.obj.icon|default:"🏅" }}</span>
+      {% comment %}The league's own logo, not an emoji (client, 22 Dec 2026: "if it's basketball, let's have the logo of the NBA"). Letters on the league colour when there is none.{% endcomment %}
+      <span class="sp-logo" aria-hidden="true" style="--lc: {{ s.obj.colour }}">{% include "partials/_series_logo.html" with s=s.obj %}</span>
       <div class="sp-title">
         <h2>{{ s.obj.name }}{% if s.default %} <span class="sp-tag is-default">{% translate "Default" %}</span>{% endif %}</h2>
         <p>{{ s.obj.blurb }}</p>
@@ -74,9 +80,9 @@ feed is kept current here whether or not any organisation tips it
       {% for c in s.comps %}
       {% with o=c.obj %}
       <li class="sp-comp{% if not s.obj.is_active or not o.is_active %} is-off{% elif c.connected %} is-live{% else %} is-wait{% endif %}">
-        <span class="sp-dot" aria-hidden="true"></span>
+        <span class="sp-logo is-sm" aria-hidden="true" style="--lc: {{ o.colour }}">{% include "partials/_series_logo.html" with s=o %}</span>
         <span class="sp-comp-t">
-          <b>{{ o.name }}</b>
+          <b><span class="sp-dot" aria-hidden="true"></span>{{ o.name }}</b>
           <small>
             <span class="sp-gender is-{{ o.category }}">{% if o.category == "womens" %}{% translate "Women" %}{% elif o.category == "representative" %}{% translate "Representative" %}{% else %}{% translate "Men" %}{% endif %}</span>
             {% if o.region %}&middot; {{ o.region }}{% endif %}
@@ -105,4 +111,23 @@ feed is kept current here whether or not any organisation tips it
   </section>
   {% endfor %}
 </div>
+</div>
+</section>
+<script>
+(function () {
+  var root = document.querySelector('[data-sp]'); if (!root) return;
+  var picks = root.querySelectorAll('[data-sp-pick]'), cards = root.querySelectorAll('[data-sp-card]');
+  function show(slug, push) {
+    var hit = false;
+    cards.forEach(function (c) { var on = c.getAttribute('data-sp-card') === slug; c.hidden = !on; hit = hit || on; });
+    if (!hit) return false;
+    picks.forEach(function (p) { p.classList.toggle('is-sel', p.getAttribute('data-sp-pick') === slug); });
+    if (push) history.replaceState(null, '', '#sport-' + slug);
+    root.querySelector('.sp-stage').scrollTop = 0;
+    return true;
+  }
+  picks.forEach(function (p) { p.addEventListener('click', function (e) { e.preventDefault(); show(p.getAttribute('data-sp-pick'), true); }); });
+  var m = location.hash.match(/^#sport-(.+)$/); if (m) show(decodeURIComponent(m[1]), false);
+})();
+</script>
 {% endblock %}

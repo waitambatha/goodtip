@@ -1753,11 +1753,16 @@ a.gd-kpi:hover { transform: translateY(-3px); box-shadow: 0 1px 0 rgba(18,26,38,
 .sp-card { border-radius: 22px; background: #fff; color: #121A26; overflow: hidden; box-shadow: 0 30px 60px -40px rgba(0,0,0,.7); scroll-margin-top: 90px;
   transition: box-shadow .2s ease; }
 .sp-card:not(.is-on) .sp-head { background: #F5F7FA; }
-.sp-card:not(.is-on) .sp-emoji { filter: grayscale(1); opacity: .55; }
+.sp-card:not(.is-on) .sp-logo, .sp-comp.is-off .sp-logo { filter: grayscale(1); opacity: .5; }
 .sp-card.is-on { box-shadow: inset 0 4px 0 #12B76A, 0 30px 60px -40px rgba(0,0,0,.7); }
 .sp-card:target { box-shadow: 0 0 0 3px var(--gx-lime), 0 30px 60px -40px rgba(0,0,0,.7); }
 .sp-head { display: flex; align-items: flex-start; gap: 14px; padding: 18px 20px; }
-.sp-emoji { font-size: 34px; line-height: 1; flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; background: #F2F4F7; }
+.sp-logo { flex: none; width: 52px; height: 52px; display: grid; place-items: center; padding: 7px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px rgba(18,26,38,.09); overflow: hidden; }
+.sp-logo.is-sm { width: 38px; height: 38px; padding: 5px; border-radius: 11px; }
+.sp-logo .lg-img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.sp-logo .lg-mono { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 8px; background: var(--lc, #2B4A3B); color: #fff; font: 800 12px/1 system-ui, sans-serif; letter-spacing: .03em; }
+.sp-logo.is-sm .lg-mono { font-size: 9.5px; border-radius: 6px; }
+.sp-comp-t b .sp-dot { display: inline-block; vertical-align: middle; margin: -2px 8px 0 2px; width: 8px; height: 8px; }
 .sp-title { flex: 1; min-width: 0; }
 .sp-title h2 { margin: 0; display: flex; align-items: center; gap: 8px; font: 700 18px/1.2 var(--gt-body, sans-serif); color: #121A26; }
 .sp-title p { margin: 4px 0 0; font-size: 13px; color: #667085; }
@@ -2074,3 +2079,104 @@ html.gx-fill .gq-saveform .gq-save { position: sticky; bottom: 14px; margin-top:
 .gx-bar .gx-score.is-on:hover { box-shadow: 0 0 0 2px var(--cc, var(--cc-1)); }
 @media (max-width: 900px) { .gx-bar-end { margin-left: 0; width: 100%; justify-content: flex-start; } .gx-bar .gx-board { justify-content: flex-start; } }
 .gx-bar .gx-bed-url .ned-url-v { background: transparent; border: 0; padding: 0; color: #fff; }
+
+/* Sport chips in the jump row carry the league logo too (22 Dec 2026). */
+.sp-jump-a { display: inline-flex; align-items: center; gap: 7px; }
+.sp-logo.is-xs { width: 22px; height: 22px; padding: 2px; border-radius: 6px; }
+.sp-logo.is-xs .lg-mono { font-size: 7px; border-radius: 4px; }
+.sp-jump-a:not(.is-on) .sp-logo { filter: grayscale(1); opacity: .55; }
+
+/* ==========================================================================
+   CARDS: ONE SIZE, ONE SOLID COLOUR EACH (client, 22 Dec 2026: "the inquiry
+   box is little, the pages box is a little bit bigger... I need things to
+   have order, same size... let it have solid colors... if it's pages, it's
+   pages, if it's SEO, it has its different shade"). Every card in a row is
+   the height of the tallest; the colour is the section's own, solid, with
+   ink on top. HQ names each section's colour; Security and the hub cards
+   keep their order of five. The member certificates are left alone.
+   ========================================================================== */
+.gx-hq:not(.gt-certcards) { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important; grid-auto-rows: 1fr; align-items: stretch !important; gap: 16px !important; }
+.gx-hq:not(.gt-certcards) > .gx-hqcard { display: flex; flex-direction: column; gap: 8px !important; min-height: 236px !important; padding: 20px 20px 18px !important;
+  background: var(--cc) !important; border: 0; border-radius: 22px; box-shadow: inset 0 -4px 0 rgba(21,28,39,.12); }
+.gx-hq:not(.gt-certcards) > .gx-hqcard:hover { transform: translateY(-4px); box-shadow: inset 0 -4px 0 rgba(21,28,39,.12), 0 26px 44px -26px color-mix(in srgb, var(--cc) 70%, #000); }
+.gx-hq:not(.gt-certcards) .gx-hqcard-ic { background: rgba(255,255,255,.62) !important; color: #151C27; box-shadow: none !important; }
+.gx-hq:not(.gt-certcards) .gx-hqcard-blurb { color: rgba(21,28,39,.78); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.gx-hq:not(.gt-certcards) .gx-hqcard-stat span, .gx-hq:not(.gt-certcards) .gx-hqcard-line { color: rgba(21,28,39,.7); }
+.gx-hq:not(.gt-certcards) .gx-hqcard-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gx-hq:not(.gt-certcards) .gx-hqcard-go { margin-top: auto; align-self: flex-start; padding: 8px 14px; border-radius: 999px; background: #151C27; color: #fff; font-size: 13px; }
+.gx-hq:not(.gt-certcards) .gx-hqcard:hover .gx-hqcard-go { background: #fff; color: #151C27; }
+.gx-hq:not(.gt-certcards) .gx-hqcard.is-hot { box-shadow: inset 0 0 0 3px #151C27, inset 0 -4px 0 rgba(21,28,39,.12); }
+.gx-hq:not(.gt-certcards) .gx-pill { background: #fff; }
+/* HQ: each section its own colour, the same wherever it shows */
+.gx-hqcard[data-k="enquiries"] { --cc: #F4C95D; }
+.gx-hqcard[data-k="pages"]     { --cc: #86D49A; }
+.gx-hqcard[data-k="seo"]       { --cc: #7DB8F5; }
+.gx-hqcard[data-k="landing"]   { --cc: #5FCFC4; }
+.gx-hqcard[data-k="guides"]    { --cc: #B9A2F5; }
+.gx-hqcard[data-k="search"]    { --cc: #9DB0F7; }
+.gx-hqcard[data-k="redirects"] { --cc: #F5A3BE; }
+.gx-hqcard[data-k="sync"]      { --cc: #F7AE72; }
+.gx-hq-aside { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; font-size: 13.5px; color: #4A5464; }
+.gx-hq-aside svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+.gx-hq-aside a { font-weight: 800; color: #151C27 !important; }
+
+/* ==========================================================================
+   BUTTONS ON THE TAB ROW (client, 22 Dec 2026: "that plus new guide, it's
+   not even being seen clearly... not blending in well with that blue").
+   The row takes the open tab's colour, so anything on it is a solid pill:
+   making something new is ink with white type, anything else is white with
+   ink type. Readable on every one of the five colours.
+   ========================================================================== */
+.gx-tabs-end { gap: 8px; padding-bottom: 8px; }
+.gx-tabs-end .gx-btn, .gx-tabs-end .gq-newtab { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 16px !important; border-radius: 999px !important;
+  font-weight: 800; font-size: 13.5px; line-height: 1; white-space: nowrap; text-decoration: none !important; transition: background .2s ease, color .2s ease, box-shadow .2s ease; }
+.gx-tabs-end .gx-btn svg { width: 15px; height: 15px; }
+.gx-tabs-end .gx-btn.is-ghost { background: #fff !important; color: #151C27 !important; box-shadow: 0 1px 2px rgba(21,28,39,.14), 0 6px 14px -8px rgba(21,28,39,.4) !important; }
+.gx-tabs-end .gx-btn.is-ghost:hover { background: #F2F4F7 !important; }
+.gx-tabs-end .gx-btn:not(.is-ghost), .gx-tabs-end .gx-btn.is-make, .gx-tabs-end .gq-newtab { background: #151C27 !important; color: #fff !important; box-shadow: 0 8px 18px -8px rgba(21,28,39,.6) !important; }
+.gx-tabs-end .gx-btn:not(.is-ghost):hover, .gx-tabs-end .gx-btn.is-make:hover, .gx-tabs-end .gq-newtab:hover { background: #000 !important; color: var(--gx-lime, #C6F432) !important; }
+.gx-tabs-end .gq-newtab::before, .gx-tabs-end .gq-newtab::after { display: none !important; }
+.gx-tabs-end .gq-newtab[aria-selected="true"] { background: #fff !important; color: #151C27 !important; box-shadow: inset 0 0 0 2px #151C27 !important; }
+
+/* ==========================================================================
+   SPORTS, ONE AT A TIME (client, 22 Dec 2026). One sheet: the library and
+   the legend across the top, the sports down the side with their league
+   logos (no emoji), and the sport picked filling the rest.
+   ========================================================================== */
+.sp-sheet { display: flex; flex-direction: column; padding: 0 !important; overflow: hidden; }
+.sp-sheet .sp-lib { margin: 0; border-radius: 0; box-shadow: none; padding: 16px 22px; border-bottom: 1px solid rgba(18,26,38,.08); gap: 14px 22px; }
+.sp-sheet .sp-lib > div:first-child { flex: 1 1 420px; display: grid; gap: 3px; }
+.sp-sheet .sp-lib > div:first-child span { font-size: 13px; color: #667085; }
+.sp-sheet .sp-legend { margin: 0; gap: 14px; color: #475467; font-size: 12.5px; }
+.sp-body { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); }
+.sp-rail { display: flex; flex-direction: column; gap: 4px; padding: 14px 12px; border-right: 1px solid rgba(18,26,38,.08); background: #F8FAFC; overflow-y: auto; }
+.sp-pick { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; color: #344054 !important; text-decoration: none !important; font-size: 14px; }
+.sp-pick b { flex: 1; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-pick i { font-style: normal; font: 800 11.5px/1 var(--gt-body, sans-serif); padding: 4px 7px; border-radius: 999px; background: #EAECF0; color: #475467; }
+.sp-pick.is-on i { background: #D1FADF; color: #05603A; }
+.sp-pick:hover { background: #EEF2F6; }
+.sp-pick.is-sel { background: #151C27; color: #fff !important; }
+.sp-pick.is-sel i { background: rgba(255,255,255,.16); color: #fff; }
+.sp-pick .sp-logo.is-xs { width: 30px; height: 30px; padding: 3px; border-radius: 8px; }
+.sp-pick:not(.is-on) .sp-logo { filter: grayscale(1); opacity: .55; }
+.sp-pick.is-sel .sp-logo { filter: none; opacity: 1; }
+.sp-stage { min-width: 0; overflow-y: auto; padding: 0; }
+.sp-stage .sp-card { display: block; width: auto; margin: 0; border-radius: 0; box-shadow: none !important; }
+.sp-stage .sp-card[hidden] { display: none; }
+.sp-stage .sp-head { padding: 22px 26px; border-bottom: 1px solid rgba(18,26,38,.07); }
+.sp-stage .sp-card.is-on .sp-head { box-shadow: inset 0 4px 0 #12B76A; }
+.sp-stage .sp-head .sp-logo { width: 64px; height: 64px; padding: 9px; border-radius: 16px; }
+.sp-stage .sp-title h2 { font-size: 22px; }
+.sp-stage .sp-comps { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); grid-auto-rows: 1fr; gap: 12px; padding: 18px 22px 22px; }
+.sp-stage .sp-comp { border: 1px solid rgba(18,26,38,.09); border-radius: 16px; padding: 14px; align-items: flex-start; background: #fff; }
+.sp-stage .sp-comp.is-live { box-shadow: inset 4px 0 0 #12B76A; }
+.sp-stage .sp-comp.is-wait { box-shadow: inset 4px 0 0 #F79009; }
+.sp-stage .sp-comp form { align-self: center; }
+.sp-stage .sp-note { margin: 0 22px 22px; border-radius: 12px; }
+html.gx-fill .gx > .gx-sheet.sp-sheet { overflow: hidden; }
+@media (max-width: 760px) {
+  .sp-body { grid-template-columns: 1fr; }
+  .sp-rail { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid rgba(18,26,38,.08); }
+  .sp-pick { flex: none; }
+  .sp-stage .sp-comps { grid-template-columns: 1fr; }
+}
