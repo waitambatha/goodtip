@@ -131,7 +131,14 @@ class Command(BaseCommand):
                 elif l.updated_at > s.updated_at:
                     self._copy_post(l, "default", live_root, staging_root)
                     pulled += 1
-                # equal: already in step, nothing to do.
+                else:
+                    # Already in step — but a file that was not on disk when
+                    # the post was copied (a share card saved a moment after
+                    # the post) was skipped then and never retried (Ian, 22 Dec
+                    # 2026: share cards missing on live). Fill any gap now,
+                    # either way, never overwriting.
+                    self._fill_missing_files(s, staging_root, live_root)
+                    self._fill_missing_files(l, live_root, staging_root)
             elif s and not l:
                 if slug in live_tombstones:
                     # Deleted on live on purpose — stays deleted there.
@@ -172,6 +179,14 @@ class Command(BaseCommand):
             return
         dest_path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src_path, dest_path)
+
+    def _fill_missing_files(self, post, src_root, dest_root):
+        """Copy `post`'s files that `dest_root` lacks; nothing is overwritten."""
+        files = [post.image, post.og_image]
+        files += [m.file for m in NewsMedia.objects.using(post._state.db).filter(post=post)]
+        for f in files:
+            if f and not (dest_root / f.name).exists():
+                self._copy_file(f, src_root, dest_root)
 
     def _author_email(self, src):
         """The author's email, read with the same care _match_user_by_email
