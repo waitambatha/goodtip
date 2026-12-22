@@ -287,7 +287,7 @@ class HoldingLockdownTests(TestCase):
         # goodtip.test_indexing.BehindTheTrailerTests.
         for path in ("/login/", "/signup/", "/dashboard/", "/admin/",
                      "/manage/", "/gate/", "/gate/?next=/dashboard/",
-                     "/media/messages/x.pdf"):
+                     "/media/messages/x.pdf", "/media/avatars/someone.jpg"):
             with self.subTest(path=path):
                 resp = self.client.get(path)
                 self.assertEqual(resp.status_code, 302)
@@ -296,6 +296,29 @@ class HoldingLockdownTests(TestCase):
     def test_a_storys_own_pictures_are_not_gated_under_lockdown_either(self):
         resp = self.client.get("/media/news/x.jpg")
         self.assertNotEqual(resp.url if resp.status_code == 302 else None, "/coming-soon/")
+
+    def test_share_cards_are_not_gated(self):
+        """Facebook fetches a story's og:image like any visitor (Ian, 22 Dec 2026)."""
+        resp = self.client.get("/media/seo/card.jpg")
+        self.assertNotEqual(resp.url if resp.status_code == 302 else None, "/coming-soon/")
+
+    def test_a_published_authors_photo_is_not_gated_but_other_photos_are(self):
+        from django.core.cache import cache
+
+        from accounts.models import User
+        from admin_panel.models import NewsPost
+        from goodtip.staging_gate import AUTHOR_PHOTOS_KEY
+
+        cache.delete(AUTHOR_PHOTOS_KEY)
+        ian = User.objects.create_user(email="ian@example.com", password="x", display_name="Ian",
+                                       avatar="avatars/ian.jpg")
+        User.objects.create_user(email="pat@example.com", password="x", display_name="Pat",
+                                 avatar="avatars/pat.jpg")
+        NewsPost.objects.create(title="A story", slug="a-story", created_by=ian, is_published=True)
+        resp = self.client.get("/media/avatars/ian.jpg")
+        self.assertNotEqual(resp.url if resp.status_code == 302 else None, "/coming-soon/")
+        self.assertEqual(self.client.get("/media/avatars/pat.jpg").url, "/coming-soon/")
+        cache.delete(AUTHOR_PHOTOS_KEY)
 
     def test_the_showcased_pages_still_open_their_showcase(self):
         for path, slug in (("/how-it-works/", "how-it-works"), ("/wall/", "wall")):

@@ -98,6 +98,36 @@ HOLDING_REAL_PAGES = ("/about/", "/terms/", "/privacy/", "/pricing/", "/news/", 
 # material "no /media/" was written to keep closed, and stays closed.
 NEWS_MEDIA_PREFIX = ("/media/news/", "/media/landing/")
 
+# THE BLOG'S OTHER PICTURES (Ian, 22 Dec 2026: his author photo broken and
+# Facebook showing an old screenshot instead of the share card). A story also
+# shows its author's photo and names a share card under /media/seo/; both
+# were sent to the trailer like any private upload. Share cards exist to be
+# fetched by anyone (Facebook, Google), so that folder opens. Profile photos
+# stay closed except the few that sign a published story.
+SEO_MEDIA_PREFIX = "/media/seo/"
+AVATAR_MEDIA_PREFIX = "/media/avatars/"
+AUTHOR_PHOTOS_KEY = "holding:author-photos"
+
+
+def _is_author_photo(path: str) -> bool:
+    """Whether `path` is the photo of someone who wrote a published story.
+    The set is cached for five minutes, so this is no query per request."""
+    if not path.startswith(AVATAR_MEDIA_PREFIX):
+        return False
+    from django.core.cache import cache
+
+    photos = cache.get(AUTHOR_PHOTOS_KEY)
+    if photos is None:
+        from admin_panel.models import NewsPost
+
+        photos = set(
+            NewsPost.objects.filter(is_published=True, created_by__isnull=False)
+            .exclude(created_by__avatar="")
+            .values_list("created_by__avatar", flat=True)
+        )
+        cache.set(AUTHOR_PHOTOS_KEY, photos, 300)
+    return path[len("/media/"):] in photos
+
 # LOCKDOWN (HOLDING_LOCKDOWN=true): the trailer and nothing else, for everyone.
 #
 # Holding mode still lets anyone with the gate password through to the real
@@ -256,6 +286,10 @@ class StagingGateMiddleware:
         if request.path.startswith(HOLDING_REAL_PAGES) and request.method in ("GET", "HEAD"):
             return self.get_response(request)
         if request.path.startswith(NEWS_MEDIA_PREFIX) and request.method in ("GET", "HEAD"):
+            return self.get_response(request)
+        if request.method in ("GET", "HEAD") and (
+            request.path.startswith(SEO_MEDIA_PREFIX) or _is_author_photo(request.path)
+        ):
             return self.get_response(request)
         # Landing pages at the root (Ian's brief: "Live on production, not
         # behind coming soon ... return their own content with a 200"), and
