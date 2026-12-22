@@ -1060,6 +1060,13 @@ def news_list(request):
     })
 
 
+def _tag_choices():
+    """(code, label, logo url or "") for every story tag."""
+    from catalog.models import Series
+    return [(val, label, Series.LOGOS.get(NewsPost.TAG_SLUGS.get(val, val.lower()), ""))
+            for val, label in NewsPost.TAG_CHOICES]
+
+
 def _editor_context(post, *, is_new: bool, featured=None) -> dict:
     """What every render of the story editor needs, however it got there.
 
@@ -1083,7 +1090,9 @@ def _editor_context(post, *, is_new: bool, featured=None) -> dict:
         # what was just POSTED — files already uploaded must not vanish because
         # the headline was left blank.
         "featured_items": featured if featured is not None else _featured_items(post),
-        "tag_choices": NewsPost.TAG_CHOICES,
+        # Each tag with its league's logo, so the editor shows the NBA's
+        # mark beside "NBA" rather than letters alone (client, 22 Dec 2026).
+        "tag_choices": _tag_choices(),
         # A set, so `{% if val in selected_tags %}` is a membership test rather
         # than a list scan per checkbox.
         "selected_tags": set(post.tag_list) or {"NEWS"},

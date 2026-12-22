@@ -2181,3 +2181,10 @@ html.gx-fill .gx > .gx-sheet.sp-sheet { overflow: hidden; }
   .sp-pick { flex: none; }
   .sp-stage .sp-comps { grid-template-columns: 1fr; }
 }
+
+/* Story tags carry their league's logo (22 Dec 2026). */
+.ned-tag-check .ntc-logo { width: 18px; height: 18px; object-fit: contain; margin-right: 6px; vertical-align: -4px; }
+.ned-tag-check input:checked + span .ntc-logo { background: #fff; border-radius: 4px; padding: 1px; }
+/* A sheet with more below it (Security's cards above its two feeds) is only
+   as tall as what is in it — no white field to scroll past (22 Dec 2026). */
+.gx > .gx-sheet:has(~ .gx-sheet, ~ .gx-twin) { min-height: 0; }

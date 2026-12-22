@@ -99,13 +99,13 @@ admin_panel.views.news_new / news_edit.
       <div class="fld ned-tags">
         <label class="fld-label-plain">Tags <span class="ned-hint">tick every competition this story is about</span></label>
         <div class="ned-tagbox">
-          {% for val, label in tag_choices %}
+          {% for val, label, logo in tag_choices %}
           <label class="ned-tag-check t-{{ val|lower }}">
             <input type="checkbox" name="tags" value="{{ val }}"
                    {% if val in selected_tags %}checked{% endif %}>
             <span>
               <svg class="ntc-tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.4 3.2 3.2L13 4.8"/></svg>
-              {{ label }}
+              {% if logo %}<img class="ntc-logo" src="{{ logo }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}{{ label }}
             </span>
           </label>
           {% endfor %}
