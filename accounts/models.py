@@ -134,6 +134,24 @@ class User(AbstractUser):
     def __str__(self):
         return self.display_name or self.email
 
+    @property
+    def photo(self) -> str:
+        """The profile picture's address, or "" when there is none to show —
+        "" too when the row names a file that is not there, so a lost upload
+        draws the initial instead of a broken image (Ian, 22 Dec 2026)."""
+        cached = getattr(self, "_photo_cache", None)
+        if cached is not None:
+            return cached
+        url = ""
+        if self.avatar:
+            try:
+                if self.avatar.storage.exists(self.avatar.name):
+                    url = self.avatar.url
+            except Exception:  # noqa: BLE001 — a storage hiccup must not break a page
+                url = ""
+        self._photo_cache = url
+        return url
+
 
 class LoginCode(models.Model):
     """A one-time 6-digit code emailed to prove someone holds the address.

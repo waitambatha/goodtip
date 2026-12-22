@@ -23,7 +23,9 @@
     var p = a.pathname;
     // "/" is the trailer; "/#start" and the like are sections of the
     // launched home page, which the trailer does not have.
-    if (p === '/') return !a.hash || location.pathname === '/';
+    // #join is the exception: the trailer opens its waiting-list form
+    // from that hash, so "/#join" in a blog article works (Ian, 22 Dec 2026).
+    if (p === '/') return !a.hash || a.hash === '#join' || location.pathname === '/';
     if (p === location.pathname) return true;
     return openPaths.some(function (o) { return p.indexOf(o) === 0; });
   }

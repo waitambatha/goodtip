@@ -19,7 +19,7 @@ from billing.pricing import (
     FOUNDING_WINDOW_CLOSES, founding_seasons, founding_stub_ends, public_cards,
 )
 from goodtip.legal import TERMS_TOP_THREE, TERMS_VERSION
-from goodtip.staging_gate import gate_view, robots_view
+from goodtip.staging_gate import gate_view, live_robots_view, robots_view
 from orgs.views import join_view, public_wall_reply, public_wall_view
 from sysadmin.invite_views import accept as admin_invite_accept
 
@@ -154,7 +154,10 @@ urlpatterns = [
 ]
 
 
-# Staging only. Production keeps whatever its own nginx serves at /robots.txt;
-# nothing here should change what a crawler is told about the live site.
+# Staging says "index nothing". Live says "crawl the public site, here is the
+# sitemap" (22 Dec 2026: it had no robots.txt at all, and Ian's search team
+# needs the Sitemap line).
 if getattr(settings, "IS_STAGING", False):
     urlpatterns += [path("robots.txt", robots_view, name="robots")]
+else:
+    urlpatterns += [path("robots.txt", live_robots_view, name="robots")]

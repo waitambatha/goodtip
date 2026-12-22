@@ -57,6 +57,12 @@ class StaticPageSitemap(_PageSeoLookup, Sitemap):
             except NoReverseMatch:
                 continue
             out.append((page, location))
+        # While the trailer is up, list only what a crawler can actually
+        # reach; the rest would redirect to the coming-soon page.
+        from goodtip.staging_gate import holding_is_on, is_public_while_holding
+
+        if holding_is_on():
+            out = [(page, loc) for page, loc in out if is_public_while_holding(loc)]
         return out
 
     def location(self, item):

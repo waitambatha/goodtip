@@ -279,8 +279,8 @@ class HoldingLockdownTests(TestCase):
 
     def test_every_other_page_goes_to_the_trailer_not_to_a_password_box(self):
         for path in ("/pricing/", "/pricing", "/login/", "/signup/", "/dashboard/", "/admin/",
-                     "/manage/", "/gate/", "/gate/?next=/dashboard/", "/sitemap.xml",
-                     "/media/messages/x.pdf", "/no-such-page/"):
+                     "/manage/", "/gate/", "/gate/?next=/dashboard/",
+                     "/media/messages/x.pdf", "/media/avatars/someone.jpg", "/no-such-page/"):
             with self.subTest(path=path):
                 resp = self.client.get(path)
                 self.assertEqual(resp.status_code, 302)
@@ -289,6 +289,37 @@ class HoldingLockdownTests(TestCase):
     def test_a_storys_own_pictures_are_not_gated_under_lockdown_either(self):
         resp = self.client.get("/media/news/x.jpg")
         self.assertNotEqual(resp.url if resp.status_code == 302 else None, "/coming-soon/")
+
+    def test_share_cards_are_not_gated(self):
+        """Facebook fetches a story's og:image like any visitor (Ian, 22 Dec 2026)."""
+        resp = self.client.get("/media/seo/card.jpg")
+        self.assertNotEqual(resp.url if resp.status_code == 302 else None, "/coming-soon/")
+
+    def test_a_published_authors_photo_is_not_gated_but_other_photos_are(self):
+        from django.core.cache import cache
+
+        from accounts.models import User
+        from admin_panel.models import NewsPost
+        from goodtip.staging_gate import AUTHOR_PHOTOS_KEY
+
+        cache.delete(AUTHOR_PHOTOS_KEY)
+        ian = User.objects.create_user(email="ian@example.com", password="x", display_name="Ian",
+                                       avatar="avatars/ian.jpg")
+        User.objects.create_user(email="pat@example.com", password="x", display_name="Pat",
+                                 avatar="avatars/pat.jpg")
+        NewsPost.objects.create(title="A story", slug="a-story", created_by=ian, is_published=True)
+        resp = self.client.get("/media/avatars/ian.jpg")
+        self.assertNotEqual(resp.url if resp.status_code == 302 else None, "/coming-soon/")
+        self.assertEqual(self.client.get("/media/avatars/pat.jpg").url, "/coming-soon/")
+        cache.delete(AUTHOR_PHOTOS_KEY)
+
+    def test_the_sitemap_opens_and_lists_only_what_a_visitor_can_reach(self):
+        resp = self.client.get("/sitemap.xml")
+        self.assertEqual(resp.status_code, 200)
+        body = resp.content.decode()
+        self.assertIn("/news/", body)
+        self.assertNotIn("/pricing/", body)
+        self.assertNotIn("/how-it-works/", body)
 
     def test_the_showcased_pages_still_open_their_showcase(self):
         for path, slug in (("/how-it-works/", "how-it-works"), ("/about/", "about")):
@@ -518,22 +549,18 @@ class StagingRobotsTests(SimpleTestCase):
         # Nothing that could be read as permitting a path.
         self.assertNotIn("Allow:", body)
 
-    def test_robots_route_is_registered_only_on_staging(self):
-        # goodtip/urls.py adds this route at import time, so override_settings
-        # cannot flip it -- whichever environment the suite runs in decides
-        # which half of the invariant is checkable here, and we assert that
-        # half rather than demanding a non-staging env. The half that matters,
-        # "production must not gain a robots.txt it never had", is still
-        # enforced: production's own deploy gate runs this same suite with
-        # IS_STAGING false. Asserting it unconditionally is what made the
-        # staging deploy gate unusable above `warn`.
-        from django.urls import NoReverseMatch, reverse
+    def test_robots_route_says_the_right_thing_for_each_site(self):
+        # goodtip/urls.py picks the view at import time, so whichever
+        # environment the suite runs in decides which half is checkable.
+        # Staging: index nothing. Live (22 Dec 2026): crawl, here is the sitemap.
+        from django.test import Client
 
+        body = Client().get("/robots.txt").content.decode()
         if settings.IS_STAGING:
-            self.assertEqual(reverse("robots"), "/robots.txt")
+            self.assertIn("Disallow: /\n", body)
         else:
-            with self.assertRaises(NoReverseMatch):
-                reverse("robots")
+            self.assertIn("Sitemap: https://goodtip.com.au/sitemap.xml", body)
+            self.assertNotIn("Disallow: /\n", body)
 
 
 class NoTestMayDeleteRealUploadsTests(SimpleTestCase):

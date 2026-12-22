@@ -88,6 +88,53 @@ HOLDING_REAL_PAGES = ("/news/",)
 # /media/" was written to keep closed, and stays closed.
 NEWS_MEDIA_PREFIX = "/media/news/"
 
+# THE BLOG'S OTHER PICTURES (Ian, 22 Dec 2026: his author photo broken and
+# Facebook showing an old screenshot instead of the share card). A story also
+# shows its author's photo and names a share card under /media/seo/; both
+# were sent to the trailer like any private upload. Share cards exist to be
+# fetched by anyone (Facebook, Google), so that folder opens. Profile photos
+# stay closed except the few that sign a published story.
+SEO_MEDIA_PREFIX = "/media/seo/"
+AVATAR_MEDIA_PREFIX = "/media/avatars/"
+AUTHOR_PHOTOS_KEY = "holding:author-photos"
+
+# Read by the sitemap: a page listed there that sends crawlers to the trailer
+# is an error in Search Console.
+SITEMAP_PATH = "/sitemap.xml"
+
+
+def _is_author_photo(path: str) -> bool:
+    """Whether `path` is the photo of someone who wrote a published story.
+    The set is cached for five minutes, so this is no query per request."""
+    if not path.startswith(AVATAR_MEDIA_PREFIX):
+        return False
+    from django.core.cache import cache
+
+    photos = cache.get(AUTHOR_PHOTOS_KEY)
+    if photos is None:
+        from admin_panel.models import NewsPost
+
+        photos = set(
+            NewsPost.objects.filter(is_published=True, created_by__isnull=False)
+            .exclude(created_by__avatar="")
+            .values_list("created_by__avatar", flat=True)
+        )
+        cache.set(AUTHOR_PHOTOS_KEY, photos, 300)
+    return path[len("/media/"):] in photos
+
+
+def holding_is_on():
+    """Whether the trailer stands in front of the site for the public."""
+    return _locked_down() or (
+        getattr(settings, "STAGING_GATE", False) and getattr(settings, "HOLDING_PAGE", False)
+    )
+
+
+def is_public_while_holding(path: str) -> bool:
+    """Whether someone without the gate password gets `path` itself rather
+    than the trailer. The sitemap lists only these while holding_is_on()."""
+    return path == "/" or path.startswith(HOLDING_REAL_PAGES)
+
 # LOCKDOWN (HOLDING_LOCKDOWN=true): the trailer and nothing else, for everyone.
 #
 # Holding mode still lets anyone with the gate password through to the real
@@ -185,6 +232,12 @@ class StagingGateMiddleware:
             return self.get_response(request)
         if request.path.startswith(NEWS_MEDIA_PREFIX) and request.method in ("GET", "HEAD"):
             return self.get_response(request)
+        if request.method in ("GET", "HEAD") and (
+            request.path.startswith(SEO_MEDIA_PREFIX)
+            or request.path == SITEMAP_PATH
+            or _is_author_photo(request.path)
+        ):
+            return self.get_response(request)
         slug = _showcase_for(request.path)
         if slug and request.method in ("GET", "HEAD"):
             return redirect(f"{HOLDING_HOME_PATH}#{slug}")
@@ -219,6 +272,19 @@ def gate_view(request):
         error = True
 
     return render(request, "staging_gate.html", {"error": error, "next": next_url}, status=401)
+
+
+def live_robots_view(request):
+    """Production's robots.txt: crawl everything public, here is the map.
+    (Ian, 22 Dec 2026: live had none at all, a 404, and his search team
+    needs the Sitemap line.) Same words as staging's branch."""
+    return HttpResponse(
+        "User-agent: *\n"
+        "Disallow: /admin/\n"
+        "Allow: /\n\n"
+        "Sitemap: https://goodtip.com.au/sitemap.xml\n",
+        content_type="text/plain",
+    )
 
 
 @never_cache
