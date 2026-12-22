@@ -146,7 +146,11 @@ def _compare_round(svc, competition, series, year, round_number, rows, org_ids, 
                 per_kind[("kickoff_drift", f"{game}: feed "
                           f"{timezone.localtime(r['kickoff_at']):%a %d %b %H:%M}, here "
                           f"{timezone.localtime(match.kickoff_at):%a %d %b %H:%M}")].append(org_id)
+            # Both scores, or it is not a result yet: a feed row with one side
+            # blank (client's alert, 22 Dec 2026: "int() argument must be ...
+            # not 'NoneType'") stopped the whole hourly check.
             finished = (r["status"] == "complete" and r["home_score"] is not None
+                        and r["away_score"] is not None
                         and r["kickoff_at"] < now - RESULT_GRACE)
             if finished:
                 if match.result is None:
@@ -231,7 +235,14 @@ def _compare(full_season, *, only=None, services=None):
                     continue
                 if not rows:
                     continue
-                found, n = _compare_round(svc, competition, series, year, rn, rows, org_ids, now)
+                try:
+                    found, n = _compare_round(svc, competition, series, year, rn, rows, org_ids, now)
+                except Exception as e:  # noqa: BLE001 — one odd round is a finding, not the end of the check
+                    logger.exception("feed check: comparing %s %s round %s failed", competition, series_name, rn)
+                    issues.append(_issue("feed_error", competition=competition, series=series_name,
+                                         year=year, round_number=rn, orgs=org_ids,
+                                         detail=f"{type(e).__name__}: {e}"[:300]))
+                    continue
                 issues.extend(found)
                 games += n
     return issues, games, services

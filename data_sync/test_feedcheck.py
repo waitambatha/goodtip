@@ -152,6 +152,22 @@ class CompareRoundTests(_Base):
         )
         self.assertEqual([i["kind"] for i in issues], ["score_mismatch"])
 
+    def test_a_feed_row_with_one_score_blank_is_not_a_result_and_does_not_crash(self):
+        """The 22 Dec 2026 alert: int(None) on a half-filled row stopped the whole check."""
+        r = Round.objects.create(org=self.org, round_number=1, series=self.series,
+                                 competition=self.comp, lockout_at=self.kickoff)
+        Match.objects.create(round=r, home_team=self.home, away_team=self.away,
+                             kickoff_at=self.kickoff, external_id="ext-1",
+                             status=Match.STATUS_COMPLETE, result="home",
+                             home_score=20, away_score=10)
+        issues, n = feedcheck._compare_round(
+            self.svc, "AFL", self.series, 2098, 1,
+            [_row("Carlton", "Richmond", kickoff=self.kickoff, home_score=20, away_score=None)],
+            [self.org.id], timezone.now(),
+        )
+        self.assertEqual(issues, [])
+        self.assertEqual(n, 1)
+
     def test_a_finished_game_within_the_grading_grace_period_is_not_flagged(self):
         """Just finished — give the next results poll a chance before alarming."""
         r = Round.objects.create(org=self.org, round_number=1, series=self.series,
